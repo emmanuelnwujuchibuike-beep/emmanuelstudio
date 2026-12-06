@@ -6,21 +6,51 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "check": "npm run typecheck && npm run lint && npm run build",
+    "db:push": "node scripts/db.mjs push",
+    "db:status": "node scripts/db.mjs status",
+    "db:advisors": "node scripts/db.mjs advisors",
+    "test:brand": "node scripts/verify-brand.mjs",
+    "test:brand:e2e": "node scripts/e2e-brand.mjs",
+    "test:nav": "node scripts/e2e-navigation.mjs",
+    "test:hero": "node scripts/e2e-hero.mjs",
+    "hero:poster": "node scripts/capture-hero-poster.mjs"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "@hookform/resolvers": "^7.0.12",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "clsx": "^2.1.1",
+    "gsap": "^3.15.1",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.1",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.93.0",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.3",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
+    "@types/three": "^0.187.0",
+    "eslint": "^10.16.0",
     "eslint-config-next": "16.5.0",
+    "supabase": "^2.101.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }

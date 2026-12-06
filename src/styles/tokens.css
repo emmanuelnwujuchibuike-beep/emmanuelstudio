@@ -1,0 +1,183 @@
+/*
+ * ============================================================================
+ * DESIGN TOKENS — Cinematic Luxury Technology
+ * ----------------------------------------------------------------------------
+ * Source of truth for colour, type, spacing, radius, elevation and motion.
+ *
+ * Layer 1 (raw values) lives in :root as --es-* custom properties.
+ * Layer 2 (semantic roles) is exposed to Tailwind through @theme in
+ * globals.css, so utilities like `bg-surface` and `text-ink-muted` resolve
+ * to these variables and automatically follow surface scopes.
+ *
+ * Surface scopes:
+ *   default            → dark (near-black) surfaces
+ *   [data-surface="light"] → warm ivory "paper" surfaces for editorial
+ *                            contrast sections. Nest freely.
+ * ============================================================================
+ */
+
+:root {
+  /* ---- Raw palette ------------------------------------------------------ */
+  --es-black: #08080a;
+  --es-graphite-950: #0d0d11;
+  --es-graphite-900: #131318;
+  --es-graphite-850: #1a1a21;
+  --es-graphite-800: #23232c;
+  --es-graphite-700: #34343f;
+
+  --es-ivory-50: #faf8f3;
+  --es-ivory-100: #f3f0e9;
+  --es-ivory-200: #e8e3d8;
+  --es-ivory-300: #d9d2c3;
+
+  --es-violet-300: #b7abff;
+  --es-violet-400: #9584ff;
+  --es-violet-600: #6249e0;
+  --es-electric-300: #8db5ff;
+  --es-electric-400: #4f8dff;
+  --es-electric-600: #2563e0;
+  --es-champagne-200: #ebdfc4;
+  --es-champagne-300: #d8c6a0;
+  --es-champagne-500: #a8915f;
+
+  --es-green-400: #5cc79a;
+  --es-amber-400: #e2b65e;
+  --es-red-400: #e4646c;
+  --es-red-600: #b8363f;
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --duration-instant: 120ms;
+  --duration-fast: 240ms;
+  --duration-base: 450ms;
+  --duration-slow: 800ms;
+  --duration-cinematic: 1200ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---- Layout ----------------------------------------------------------- */
+  /* Height of the public header bar (excluding the iOS safe-area inset). */
+  --header-height: 4rem;
+
+  /* ---- Layering --------------------------------------------------------- */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-header: 50;
+  --z-overlay: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-height: 4.5rem;
+  }
+}
+
+/* Dark semantic roles — the default, and re-applicable inside a light
+   scope with [data-surface="dark"] (e.g. previews of the dark site). */
+:root,
+[data-surface="dark"] {
+  color-scheme: dark;
+
+  /* ---- Semantic roles: dark (default) ----------------------------------- */
+  --canvas: var(--es-black);
+  --canvas-raised: var(--es-graphite-950);
+  --surface: var(--es-graphite-900);
+  --surface-raised: var(--es-graphite-850);
+  --surface-overlay: var(--es-graphite-800);
+  --surface-glass: rgb(20 20 26 / 0.62);
+
+  --ink: #f2f0eb;
+  --ink-secondary: #b3b0ab;
+  --ink-muted: #76747d;
+  --ink-inverse: var(--es-black);
+
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --line-accent: rgb(149 132 255 / 0.45);
+
+  --accent-violet: var(--es-violet-400);
+  --accent-violet-soft: var(--es-violet-300);
+  --accent-electric: var(--es-electric-400);
+  --accent-electric-soft: var(--es-electric-300);
+  --champagne: var(--es-champagne-300);
+  --champagne-soft: var(--es-champagne-200);
+
+  --success: var(--es-green-400);
+  --warning: var(--es-amber-400);
+  --danger: var(--es-red-400);
+
+  /* Primary action: champagne on dark reads as luxurious, not "app blue". */
+  --action: var(--es-ivory-100);
+  --action-ink: var(--es-black);
+  --action-hover: #ffffff;
+
+  --focus-ring: var(--es-champagne-300);
+
+  /* ---- Elevation -------------------------------------------------------- */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 24px 64px -16px rgb(0 0 0 / 0.75);
+  --shadow-inset-top: inset 0 1px 0 rgb(255 255 255 / 0.06);
+
+  /* ---- Signature iridescent sheen (used sparingly: one element per view) */
+  --sheen-iridescent: linear-gradient(
+    115deg,
+    var(--es-violet-300) 0%,
+    var(--es-electric-300) 35%,
+    var(--es-champagne-200) 70%,
+    var(--es-violet-300) 100%
+  );
+}
+
+[data-surface="dark"] {
+  background-color: var(--canvas);
+  color: var(--ink);
+}
+
+/* Light "paper" surface scope — editorial contrast sections. */
+[data-surface="light"] {
+  color-scheme: light;
+
+  --canvas: var(--es-ivory-100);
+  --canvas-raised: var(--es-ivory-50);
+  --surface: var(--es-ivory-50);
+  --surface-raised: #ffffff;
+  --surface-overlay: var(--es-ivory-200);
+  --surface-glass: rgb(250 248 243 / 0.72);
+
+  --ink: #121216;
+  --ink-secondary: #4a4852;
+  --ink-muted: #7b7884;
+  --ink-inverse: var(--es-ivory-100);
+
+  --line: rgb(18 18 22 / 0.1);
+  --line-strong: rgb(18 18 22 / 0.2);
+  --line-accent: rgb(98 73 224 / 0.4);
+
+  --accent-violet: var(--es-violet-600);
+  --accent-violet-soft: var(--es-violet-400);
+  --accent-electric: var(--es-electric-600);
+  --accent-electric-soft: var(--es-electric-400);
+  --champagne: var(--es-champagne-500);
+  --champagne-soft: var(--es-champagne-300);
+
+  --success: #2f8f66;
+  --warning: #a87a1f;
+  --danger: var(--es-red-600);
+
+  --action: var(--es-black);
+  --action-ink: var(--es-ivory-100);
+  --action-hover: var(--es-graphite-850);
+
+  --focus-ring: var(--es-violet-600);
+
+  --shadow-sm: 0 1px 2px rgb(18 18 22 / 0.08);
+  --shadow-md: 0 8px 24px -8px rgb(18 18 22 / 0.16);
+  --shadow-lg: 0 24px 64px -16px rgb(18 18 22 / 0.22);
+  --shadow-inset-top: inset 0 1px 0 rgb(255 255 255 / 0.8);
+
+  background-color: var(--canvas);
+  color: var(--ink);
+}

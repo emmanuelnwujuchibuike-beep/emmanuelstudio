@@ -1,0 +1,749 @@
+# Emmanuel Chris — Build Report
+
+Project: Premium technology portfolio & consultancy platform
+Process: 18 controlled stages. Each is finished, verified and reported before the next begins.
+Last updated: 2026-12-06
+
+> Updated at the end of every part. Each part follows the template at the bottom of this file.
+
+## Stage tracker
+
+| Part | Title                                            | Status      | Completed  |
+|------|--------------------------------------------------|-------------|------------|
+| 01   | Project foundation, architecture & design system | ✅ Complete  | 2026-12-05 |
+| 02   | Dynamic brand identity & brand management        | ✅ Complete  | 2026-12-06 |
+| 03   | Global navigation, page transitions & layout     | ✅ Complete  | 2026-12-06 |
+| 04   | Signature 3D hero & cinematic visual experience  | ✅ Complete  | 2026-12-06 |
+| 05   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 06   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 07   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 08   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 09   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 10   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 11   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 12   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 13   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 14   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 15   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 16   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 17   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 18   | (awaiting brief)                                 | ⏳ Pending   |            |
+
+## Open issues (all parts)
+
+| #  | Issue | Raised | Planned fix |
+|----|-------|--------|-------------|
+| 1  | Speed targets: **LCP and CLS measured in Part 04** (home: LCP ≈0.2 s desktop / ≈0.5–0.65 s throttled mobile, CLS 0). INP and real-device (iPhone/Android) numbers not yet measured | Part 01 | Real-device pass and field data (e.g. Vercel Speed Insights) after deployment |
+| 2  | npm warns that ESLint 10 is outside `eslint-plugin-react`'s declared range; lint works fine | Part 01 | Clears when the plugin updates; ESLint 9 is end-of-life |
+| 3  | "THREE.Clock deprecated" console warning from inside React Three Fiber. Still present in R3F 9.8.2 (latest stable, checked 2026-12-06); now appears on the homepage. Harmless; the test scripts ignore this one exact message | Part 01 | Clears when R3F switches to THREE.Timer (v10) |
+| 4  | Full Content-Security-Policy not yet set | Part 01 | Once external sources (storage, analytics) are final |
+| 5  | ~~`/admin`~~ protected in Part 02; `/client` still has no login protection | Part 01 | Client authentication stage |
+| 6  | `/foundation` preview page is temporary | Part 01 | Remove before launch |
+| 7  | ~~Intermittent browser-test sign-in failure~~ **Resolved 2026-12-06.** Two causes, see Part 02 "Follow-up verification" | Part 02 | Done |
+| 8  | Editing `brand_settings` directly in the database doesn't refresh a *running* site until the daily cache expires (publishing from the admin refreshes immediately). Since Part 03, a new build/deploy does pick the change up | Part 02 | Always publish from the admin; optionally add a "refresh cache" button |
+| 9  | Images that are replaced or removed stay in storage (unused files build up) | Part 02 | Clean-up job or delete-on-replace in a later part |
+| 10 | Public sign-ups are **on** (confirmed: `disable_signup: false`). New accounts need email confirmation and get no admin rights, but there's no reason to allow them | Part 02 | Owner: turn off "Allow new users to sign up" in Authentication → Sign In / Providers |
+| 11 | ~~Supabase advisors not run~~ **Resolved 2026-12-06.** Run via the Supabase tool and `npm run db:advisors`; everything fixable was fixed | Part 02 | Done |
+| 12 | The database password was shared in chat | Part 02 | Owner: reset it in Project Settings → Database, then update `SUPABASE_DB_URL` in `.env.local` |
+| 13 | Supabase "Leaked password protection" is off (checks new passwords against known breaches) | Part 02 | Owner: Authentication → Policies / Password settings → enable. This may need a paid plan |
+| 14 | Mobile menu, safe areas and transitions were tested in Chrome with emulated phones and notch; not yet on a real iPhone (Safari) or as an installed home-screen app. No web app manifest exists yet | Part 03 | Real-device pass before launch; manifest in a later stage |
+| 15 | Page transitions animate only in browsers with View Transitions support; others swap pages instantly (by design). Back/Forward never animate (by design, keeps scroll restoration exact) | Part 03 | None needed |
+| 16 | Footer "Services" and "Projects" columns link to section pages until the catalogues exist | Part 03 | Replace with real items when those stages are built |
+| 17 | `/privacy` and `/terms` are placeholders (noindex) with no policy text | Part 03 | Real legal content before launch |
+| 18 | The 3D hero was tested in Chrome (Windows, Intel HD 620 GPU, real WebGL) only. Not yet on Safari/iOS, Firefox or Android hardware. Pointer tilt and return-to-rest were checked visually and in code review, not by an automated assertion | Part 04 | Real-device pass before launch |
+| 19 | The hero headline lives in `src/features/home/hero/hero-content.ts`: the brand schema has no headline field, so it can't be edited in the admin yet | Part 04 | Add a headline field to brand settings (or a homepage content editor) in a later stage |
+| 20 | When the deferred 3D scene mounts (after load) there is a one-off ~0.85 s main-thread task on a weak integrated GPU (238 ms on throttled mobile), mostly generating the studio-lighting environment. First paint is unaffected | Part 04 | If needed: precompute the environment map or move geometry building to a worker |
+| 21 | The poster is a fixed render of the sculpture. If the scene changes it must be re-captured (`npm run hero:poster` against a running server) | Part 04 | Run after any sculpture change |
+
+---
+
+## Part 01 — Project foundation, architecture & design system
+
+**Status:** ✅ Complete and verified (2026-12-05)
+
+### Starting point
+- The folder was empty, so there was no existing work to preserve.
+- Created a fresh Next.js 16.5 project (App Router, TypeScript, Tailwind CSS 4, Turbopack).
+- Cache Components and Partial Prefetching are on. Middleware is called `proxy.ts` in this Next.js version.
+
+### Technology
+- **Framework:** Next.js 16.5, React 19.3, TypeScript (strict + `noUncheckedIndexedAccess`)
+- **Styling:** Tailwind CSS 4.3 with centralised design tokens
+- **Animation:** GSAP 3.15 + ScrollTrigger + `@gsap/react`; Motion 15 (Framer Motion)
+- **3D:** three 0.187, `@react-three/fiber` 9, `@react-three/drei` 10
+- **Data/auth:** `@supabase/supabase-js`, `@supabase/ssr`
+- **Forms:** react-hook-form, zod 4, `@hookform/resolvers`
+- **Utilities:** lucide-react, clsx, tailwind-merge, server-only
+- No UI kits, global state libraries or scroll-jacking libraries.
+
+### Design system — "Cinematic Luxury Technology"
+- **Colours:** near-black and charcoal surfaces; text (primary, secondary, muted); borders; violet, electric blue and champagne accents; success, warning and error states.
+- Tailwind's default colour palette is disabled, so only brand tokens can be used.
+- **Light "paper" surface:** add `data-surface="light"` (or `<Section surface="light">`) to switch a section to warm ivory.
+- **Typography:** Inter everywhere, the same face and `cv11`/`ss01` settings as the FrenzSave project.
+  Emphasis comes from a lighter weight (`type-editorial`), not a second font. One font file for the whole site.
+- **Type styles:** `type-display`, `type-h1`, `type-h2`, `type-h3`, `type-body-lg`, `type-body`, `type-body-sm`, `type-label`, `type-nav`, `type-meta`, `type-editorial` (all sizes scale fluidly).
+- **Spacing tokens:** `py-section`, `py-section-sm`, `px-gutter`, `p-card`, `gap-component`.
+- Also defined: corner radius, shadows, motion durations and easing curves.
+- **Signature effects** (used sparingly): iridescent text sheen, restrained glass, faded hairline dividers.
+- **Source of truth:** `src/styles/tokens.css`. JavaScript mirror for GSAP and Three.js: `src/config/design-tokens.ts`.
+
+### Components
+- **Interface:** Button (primary, secondary, ghost, accent, danger; sm/md/lg/icon; loading state), ButtonLink, TextLink, Card (solid, outline, glass, feature), Badge, Divider, Input, Select (native), Textarea, Field (accessible label, hint and error), Modal (native `<dialog>`), Tooltip (CSS only), Spinner, Skeleton
+- **Layout:** Container, Section, Eyebrow, SkipLink, AmbientBackground
+- **Navigation:** NavLink (marks the active page)
+- **Shared:** ErrorState
+
+### Application architecture
+- **Route sections:** `(public)`, `/admin`, `/client`, `/api/health`
+- **Root layout:** fonts, page metadata, skip link, background, motion provider
+- **Error handling:** error pages for each section, a site-wide fallback, a custom 404, `robots.txt`
+- `/admin` and `/client` are hidden from search engines and are placeholders only.
+
+```
+src/
+  app/          (public)/  admin/  client/  api/health/  layout.tsx  globals.css
+  components/   ui/ layout/ navigation/ forms/ animations/ 3d/ shared/
+  features/     branding/ projects/ products/ services/ inquiries/ quotations/ contracts/ clients/
+  lib/          supabase/ animation/ three/ validation/ security/ utils/
+  hooks/  config/  types/  styles/
+  proxy.ts
+public/         images/ fonts/ models/ icons/
+```
+
+### Animation foundation
+- One GSAP setup file (`src/lib/animation/gsap.ts`) with clean-up rules: `useGSAP`, scoped selectors, transform and opacity only.
+- **Reveal:** scroll-triggered and staggered; skipped when the visitor prefers reduced motion.
+- **Motion setup:** lazy-loaded features; respects reduced-motion settings.
+- **Page transition:** runs only on navigation between pages, never on first load (protects load speed).
+- Smooth scrolling uses the browser's native behaviour and is off for reduced-motion visitors.
+
+### 3D foundation (the hero itself is reserved for Part 04)
+- **SceneSlot:** checks WebGL support, loads the scene only as it nears view, pauses off-screen, shows a fallback.
+- **SceneCanvas:** caps pixel density on weaker devices, transparent background, fades in on the first frame.
+- Three.js loads in a separate chunk, never in the first download.
+- A temporary test object on `/foundation` confirms the 3D pipeline works.
+
+### Supabase foundation
+- **Connections:** browser, server (per visitor, using cookies), server public (cacheable), admin (server only).
+- Session refresh runs on `/admin`, `/client` and `/api` (`src/proxy.ts`).
+- `getSessionClaims()` verifies the visitor's login token.
+- Storage bucket registry and placeholder database types (to be replaced once the schema is designed).
+- With no credentials, the site runs normally and Supabase features are simply off.
+
+### Security
+- Headers on every response: `nosniff`, Referrer-Policy, `X-Frame-Options: DENY`, Permissions-Policy; the "powered by Next.js" header is removed.
+- The admin key can never reach browser code (`server-only`, no `NEXT_PUBLIC_` prefix).
+- Login redirects are checked so they can't send visitors to another site.
+- Shared Zod validation rules are used both in the browser and on the server.
+
+### Environment variables (all optional)
+
+| Variable | Exposed to browser | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | yes | Canonical URLs and link previews |
+| `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project address |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | yes | Preferred browser key |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Older fallback browser key |
+| `SUPABASE_SECRET_KEY` | **no** | Admin key, server only (preferred) |
+| `SUPABASE_SERVICE_ROLE_KEY` | **no** | Older fallback admin key, server only |
+
+### Supabase setup
+1. Create a project at supabase.com (Free plan).
+2. Project Settings → API: copy the Project URL and publishable key into `.env.local`.
+3. Restart the dev server. `/api/health` should then show `supabaseConfigured: true`.
+4. After the schema exists: `npx supabase gen types typescript --project-id <ref> > src/types/database.ts`
+
+### Verification results
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | ✅ Pass |
+| `npm run lint` | ✅ Pass (0 problems) |
+| `npm run build` | ✅ Pass (all pages static except `/api/health`) |
+| `npm run dev` / `npm start` | ✅ All routes return 200; unknown pages return 404 |
+| `npm audit` | ✅ 0 vulnerabilities |
+| Security headers | ✅ Present on every response |
+| Desktop 1440px / mobile 390px | ✅ No sideways scrolling; all fonts load |
+| Browser console (dev) | ✅ No errors, no hydration warnings |
+| Three.js in first download | ✅ No (loads only when the 3D section is reached) |
+| Homepage JavaScript | About 205 KB compressed (about 155 KB is the framework) |
+
+### Outstanding issues
+Issues 1–6 in the open issues table at the top of this file. The Part 01 changes are not committed to git yet.
+
+### Local URLs
+- `/`: temporary holding page
+- `/foundation`: design system preview (temporary)
+- `/admin`, `/client`: placeholders
+- `/api/health`: status check
+
+---
+
+## Part 02 — Dynamic brand identity & brand management
+**Status:** ✅ Complete and verified (2026-12-06)
+
+### Summary of completed work
+The site's name, logos, favicon, profile image, contact details, social links, regional settings and SEO text now come from the database, not from code. An administrator edits them at `/admin/brand`, sees a live preview, saves a draft, and publishes. Publishing updates the whole site at once. If Supabase isn't configured or nothing has been published, the site uses a built-in default identity ("Emmanuel Chris").
+
+- **Draft and publish.** At most one draft and one published identity exist at a time (the database enforces this). Visitors only ever see the published one.
+- **Admin editor.** Six sections:
+  1. Identity (name, tagline, studio name, title, short and long description)
+  2. Visual assets (logo, light logo, dark logo, favicon, profile image, social share image)
+  3. Contact (email, phone, WhatsApp, location)
+  4. Social links
+  5. Regional (currency, locale, time zone)
+  6. SEO (title template, description, keywords, website URL)
+- **Editor behaviour.** A section index; an Edit/Preview toggle on mobile; a fixed action bar (Discard, Save draft, Publish with a confirmation); a warning before leaving with unsaved changes.
+- **Live preview.** Four tabs (navigation, homepage, footer, social share card). Updates as you type.
+- **Uploads.**
+  - Drag and drop or browse, with checks on file type and size, a progress bar, a preview, and Replace and Remove buttons.
+  - Files go straight from the browser to Supabase Storage through a one-time signed upload link. Only the server can create that link, after checking that the user is an admin.
+- **Brand service.** A single cached `getBrand()` serves every page.
+  - The cache refreshes immediately on publish, otherwise daily.
+  - After an error it retries within minutes and falls back to the defaults.
+  - Helper functions cover social links, initials, page titles, WhatsApp link, currency and date formatting.
+- **Metadata.** Built from the brand on every page: title template, description, keywords, canonical URL, Open Graph, Twitter card and favicon. When no share image is uploaded, a generated branded card is used.
+- **Admin access.**
+  - New sign-in page at `/admin/sign-in`; every page under `/admin` is protected.
+  - The sign-in form submits to the server and works before JavaScript loads, so credentials never appear in the URL.
+  - Non-admin accounts are signed straight back out. A sign-out button is in the admin bar.
+
+### Files added / changed
+**Added**
+- `supabase/migrations/20261206120000_brand_identity.sql`: tables, rules, row-level security, publish function, audit log, storage bucket and storage policies
+- `supabase/migrations/20261206130000_brand_identity_advisor_fixes.sql`, `supabase/migrations/20261206140000_security_advisor_fixes.sql`: advisor fixes
+- `src/features/branding/`
+  - Logic: `types.ts`, `defaults.ts`, `schema.ts`, `mappers.ts`, `assets.ts`, `regional.ts`, `utils.ts`, `metadata.ts`
+  - Server side: `queries.ts` (cached reads), `actions.ts` (save, publish, upload link)
+  - Barrels: `server.ts`, `index.ts`
+  - `components/`: `brand-mark.tsx`, `brand-provider.tsx`, `editor/brand-editor.tsx`, `editor/brand-preview.tsx`, `editor/asset-field.tsx`, `editor/upload.ts`
+- `src/features/auth/actions.ts`, `src/features/auth/components/sign-in-form.tsx`
+- `src/lib/auth/admin.ts`: server-side admin check (`getAdminSession`, `requireAdmin`, `getAdminForAction`)
+- `src/lib/actions.ts`: shared result type for server actions
+- `src/lib/supabase/storage.ts`: bucket names
+- `src/app/admin/sign-in/page.tsx`
+- `src/app/admin/(protected)/layout.tsx`, `src/app/admin/(protected)/page.tsx`, `src/app/admin/(protected)/brand/page.tsx`
+- `src/components/layout/admin-shell.tsx`
+- `src/app/opengraph-image.tsx`, `src/app/twitter-image.tsx`, `public/icons/favicon.svg`
+- Scripts:
+  - `scripts/db.mjs`: apply or list migrations
+  - `scripts/verify-brand.mjs`: database and security tests
+  - `scripts/e2e-brand.mjs`: browser test of the admin UI
+
+**Changed**
+- `src/app/layout.tsx`: metadata from the brand; `BrandProvider`
+- `src/app/(public)/page.tsx`: reads the brand
+- `src/app/admin/layout.tsx`: noindex
+- `src/types/database.ts`: real schema types
+- `src/config/site.ts`: now only `getSiteUrl()`; the hard-coded identity was removed
+- `src/styles/tokens.css`: dark tokens also apply under `[data-surface="dark"]`
+- `src/components/ui/field.tsx`: new `aside` slot
+- `next.config.ts`: allows images from the Supabase storage host
+- `src/proxy.ts`, `src/lib/supabase/proxy.ts`: HTTP redirect to sign-in for signed-out admin page visits
+- `.env.example`, `package.json` (`db:advisors` added), `README.md`
+
+**Removed**
+- `src/app/admin/page.tsx`: the placeholder, replaced by the protected admin overview
+- `src/app/favicon.ico`: replaced by the brand favicon
+
+### Dependencies added
+- `supabase` (CLI, development only), used to apply migrations
+
+### Environment variables added
+| Variable | Exposed to browser | Purpose |
+|---|---|---|
+| `SUPABASE_DB_URL` | **no** | Database connection, used only by `npm run db:push` / `db:status`. Use the **Session pooler** string, because the direct host is IPv6-only. |
+
+`SUPABASE_SECRET_KEY` is now needed for the test scripts and for the storage health check on the brand page. It is still server-only.
+
+### Database / Supabase changes
+Project: `iotmsddtwuopocedahgr` (eu-west-1). Migrations `20261206120000_brand_identity`, `20261206130000_brand_identity_advisor_fixes` and `20261206140000_security_advisor_fixes` applied; local and remote match.
+
+| Object | Purpose | Access |
+|---|---|---|
+| `admin_users` | Who is an administrator | Users can read only their own row. Nobody can add rows through the API; admins are granted in SQL. |
+| `brand_settings` | Draft and published identity (max one of each) | Public: published row only, read-only. Admins: full access. |
+| `brand_settings_audit` | Every change: who, when, which fields, old and new values | Admins can read. Written only by a trigger and cannot be forged. |
+| `is_admin()` | Checks the signed-in user | Used by all policies |
+| `publish_brand_settings()` | Copies the draft to published | Admins only (others get error 42501) |
+| Bucket `brand-assets` | Logos and images | Public read. Upload, replace and delete are admin-only. Max 5 MB; PNG, JPEG, WebP, AVIF, SVG and ICO only. |
+
+Database rules also reject:
+- non-https asset or website links
+- invalid email or phone formats
+- currency codes that are not three capital letters
+- more than 20 keywords
+- text over its length limit
+
+**No administrator is created automatically.** To grant one:
+1. In Supabase, open Authentication → Users → **Add user** and tick auto-confirm.
+2. In SQL Editor, run:
+   ```sql
+   insert into public.admin_users (user_id, note)
+   select id, 'owner' from auth.users where email = 'you@example.com';
+   ```
+
+### Security
+- **Every admin action is checked on the server.** Each server action and admin page checks the signature on the user's session token, then calls `is_admin()`. Row-level security checks again in the database. The browser's view of the role is never trusted.
+- **No admin keys in the browser.** The secret key is used only in server-only modules and the test scripts.
+- **Public visitors can't see drafts**, the admin list or the audit log.
+- **Uploads:** a signed link for one file path is issued only to an admin, after the file type and size are checked. The bucket enforces the type and size again. Uploaded file links are only accepted if they point into the brand bucket.
+- **Brand bucket holds public images only.** Nothing private belongs in it; private documents will get a separate private bucket in a later part.
+- **Sign-in:**
+  - Uses one generic error message, so it doesn't reveal whether an account exists. Rate-limit errors are reported.
+  - The redirect after sign-in only goes to safe internal pages.
+  - Admin pages are noindex.
+
+### Verification results
+| Check | Result |
+|---|---|
+| `npm run typecheck` | ✅ Pass |
+| `npm run lint` | ✅ Pass |
+| `npm run build` | ✅ Pass (admin pages partially prerendered; the shell is static and the session check is streamed) |
+| `npm audit --omit=dev` | ✅ 0 vulnerabilities |
+| Migration applied (`npm run db:status`) | ✅ Local and remote match |
+| Database & security tests (`npm run test:brand`) | ✅ 36/36, run against the real project |
+| Browser test of admin UI (`npm run test:brand:e2e`) | ✅ 22/22 on 3 consecutive runs after the sign-in fix (issue 7 resolved) |
+| Supabase advisors | ✅ 0 performance issues; 1 security warning (dashboard setting, issue 13) |
+| Without Supabase configured | ✅ Site uses the default identity, metadata, share card and favicon; `/admin` sends you to sign-in with a "not configured" notice; `/api/health` reports `false` |
+| Test data clean-up | ✅ After testing: 0 brand rows, 0 audit rows, 0 files; only the owner's user and admin row remain |
+
+The 36 database tests cover:
+- the tables and bucket exist with the right settings
+- the default identity is used when nothing is published
+- anonymous visitors and signed-in non-admins cannot insert, publish, upload, list admins, grant themselves admin, read the audit log or write to it
+- an admin can save a draft, which records who saved it
+- drafts are hidden from the public and from signed-in non-admins; admins can read them
+- only one draft and one published identity can exist
+- unsafe links are rejected
+- publish and rename both show up publicly
+- a signed upload succeeds and the file is publicly readable
+- non-images and files over 5 MB are rejected
+- changes are logged with the admin and the changed fields
+
+The 22 browser tests cover, through real Chrome:
+- signing in through the real form, and credentials never appearing in the URL
+- editing the name and seeing the preview update live
+- warnings for invalid fields
+- uploading a logo with the progress bar and a preview
+- saving a draft that the public can't see
+- publishing, after which the new name appears on the homepage and in the page title
+- the mobile layout at 390 px
+
+### Follow-up verification (2026-12-06, with the Supabase tool connected to this project)
+- **Supabase advisors.**
+  - Security: initially 3 warnings, now 1 (leaked-password protection, a dashboard setting; issue 13).
+  - Performance: initially 3 notes, now 0 (apart from two "unused index" notices on indexes created that day).
+  - Fixed by:
+    - `20261206130000_brand_identity_advisor_fixes.sql`: the two brand SELECT policies merged into one with the same meaning; indexes added on `brand_settings.updated_by` and `brand_settings_audit.actor`.
+    - `20261206140000_security_advisor_fixes.sql`: `is_admin()` changed from SECURITY DEFINER to SECURITY INVOKER (it relies on the "read your own admin row" policy; keep that policy). Public execute access removed from Supabase's own `rls_auto_enable()` event-trigger function.
+- **Migrations.** All 3 are applied, and local matches remote.
+- **Database tests: 36/36.** Two checks were added: signed-in non-admins can't see the draft, and admins can.
+- **Sign-in failure found and fixed (issue 7).** There were two causes:
+  1. **A real bug.** A signed-out visit to an admin page returned a page that redirected during streaming, with a 1-second meta-refresh fallback. That refresh could reload the sign-in page while someone was typing. Fix: `src/proxy.ts` now sends signed-out visitors to `/admin/sign-in?next=…` with an HTTP 307 before any page renders, for GET/HEAD requests only. Admin rights are still checked by the layout, the server actions and RLS.
+  2. **A test bug.** Streamed content first arrives in a hidden container, and the test sometimes typed into that hidden copy. The test now waits until the form is on screen.
+  - Diagnostic result: 15/15 sign-ins passed, including sign-ins before the page became interactive (which shows the form works without JavaScript).
+  - Full browser test: 22/22 on three runs in a row.
+- **Clean-up.** One temporary diagnostic user hadn't been deleted (the delete call failed without an error showing). I removed it, and the test scripts now check every user delete, retry once, and fail loudly.
+- **Final state.**
+  - Database: one admin (the owner), one auth user, 0 brand rows, 0 audit rows, 0 files.
+  - Build output: rebuilt from scratch, with no cached test brand left in it.
+
+### Outstanding issues
+Issues 8–10, 12 and 13 in the open issues table at the top of this file. The Part 02 changes are not committed to git yet; this folder is not a git repository.
+
+### Local URLs
+- `/admin/sign-in`: administrator sign-in
+- `/admin`: overview (protected)
+- `/admin/brand`: Brand Identity editor (protected)
+- `/opengraph-image`, `/twitter-image`: generated share cards
+
+---
+
+## Part 03 — Global navigation, page transitions & responsive layout
+**Status:** ✅ Complete and verified (2026-12-06)
+
+### Summary of completed work
+Every public page now shares one structure: a sticky header, the page content, a footer and a floating layer. The header and footer take the brand name, logo and contact details from the brand service (Part 02); nothing is hard-coded. All six planned routes exist, plus placeholder privacy and terms pages for the footer links. Moving between pages uses a fast native transition that never blocks clicks or typing.
+
+### Navigation architecture
+- **One source of truth.** `src/config/navigation.ts` holds the main links (Home, Work, Products, Services, About, Contact), the "Start a project" call to action, the footer columns and the legal links. The header, mobile menu and footer all read from it.
+- **Header (`SiteHeader`, server-rendered).**
+  - Sticky and part of the normal page flow, so it reserves its own height and nothing jumps.
+  - Transparent at the top of every page. After scrolling it gets a quiet 80% surface, a light blur and a hairline border.
+  - Desktop (from 1024 px): logo, centred links with an active-page dot, and the CTA.
+  - Below 1024 px: logo and menu button. From 768 px the CTA also shows.
+- **Mobile menu (`MobileMenu`).** A full-screen native `<dialog>`, which gives:
+  - Built in: focus trap, inert background, Escape to close, focus returned to the menu button.
+  - Background scrolling locked in CSS while open and restored on close. The menu scrolls internally on very short screens.
+  - Large numbered links with short descriptions, the current page marked, the CTA, and the brand email and social links when they're set.
+  - Closes when a link is chosen, on any route change (including Back), and if the window grows to desktop width.
+  - Respects iOS safe areas at the top and bottom.
+- **Scroll state (`ScrollState`).** Two invisible markers observed with IntersectionObserver set `data-scrolled` and `data-scrolled-far` on `<html>`. CSS styles the header and the back-to-top button from these. There are no scroll listeners and no re-renders.
+- **Footer (`SiteFooter`, server-rendered, no JavaScript).**
+  - Brand logo or name, short description and CTA.
+  - Studio, Services and Projects link columns.
+  - Contact block (email, phone, WhatsApp, location) and "Elsewhere" social links. Each appears only when the brand has those details, so there are never empty or broken links.
+  - Current year, from a function cached daily so pages stay static, and Privacy / Terms links.
+- **Floating layer (`FloatingLayer` + `BackToTop`).** Safe-area-aware and never blocks clicks. The back-to-top button appears after one screen of scrolling, returns to the top (instantly under reduced motion) and moves focus to the main content.
+- **Admin and client portal** keep their own layouts and never show the public navigation (checked).
+
+### Page transitions
+- Built on React's `<ViewTransition>` and the browser View Transitions API, inside `(public)/template.tsx`. It adds no JavaScript library.
+- The old page fades out (120 ms); the new page fades in and rises 12 px (240 ms / 400 ms). Measured: 460 ms of animation, 550 ms in total.
+- The header is anchored, so only the content moves.
+- Clicks pass through during the animation, so navigation is never blocked.
+- Only link navigations animate. Back/Forward, refresh and the first load don't, which keeps scroll restoration instant and protects first paint.
+- Under reduced motion all transition animation is removed (measured: 0 ms). Browsers without support swap pages instantly.
+- The Part 01 Motion-based enter fade was replaced (its preset was removed). The Motion provider stays for later stages.
+
+### Scroll behaviour
+- **Fixed a real Back-button problem.** The site-wide `scroll-behavior: smooth` from Part 01 made Next.js 16 *animate* scroll restoration: going Back visibly glided from the top to the old position. Smooth scrolling now applies only to same-page anchor links, through `AnchorScroll` (one click listener). That component:
+  - respects reduced motion
+  - lands below the sticky header
+  - updates the hash
+  - moves focus to the target
+- Route changes start at the top; Back/Forward restore the old position instantly (checked: 1200 px restored after 120 ms).
+- `scroll-padding-top` follows the header height, including the safe-area inset.
+
+### Responsive layout system
+- **Breakpoints:** sm 640 · md 768 (tablet) · lg 1024 (desktop navigation) · xl 1280 · 2xl 1536 · **3xl 1920 (new)**.
+- **Gutters** never go narrower than the notch / home-indicator safe area (`--spacing-gutter` uses `max()` with `env(safe-area-inset-*)`). `viewport-fit=cover` is set so installed PWAs and notched phones draw edge to edge.
+- **`--header-height`:** 4 rem on mobile, 4.5 rem on desktop. Used by the header, the mobile menu bar, anchor offsets and the homepage height.
+- **New building blocks:**
+  - `Grid` with presets for later stages: cards, showcase, dense, pricing and a 12-column editorial grid.
+  - `PageIntro`: the standard page opening (eyebrow, single `<h1>`, lead).
+  - `InPreparation`: an honest placeholder block.
+  - `FloatingLayer`.
+- **Existing building blocks reused:** `Container`, `Section` / `Eyebrow`, `ButtonLink`, `NavLink`, `BrandMark`.
+
+### Routes created
+`/work`, `/products`, `/services`, `/about`, `/contact`, plus `/privacy` and `/terms`. All are static (prerendered), use the public layout and get dynamic brand metadata (title, description, canonical, Open Graph, Twitter).
+- `/about` uses the brand's about text and professional title.
+- `/contact` shows the brand email when one is set.
+- `/privacy` and `/terms` are noindex until real policies exist. No legal content was written.
+- No catalogues, case studies, services content or inquiry form were built; those belong to later stages.
+
+### Accessibility
+- **Landmarks:** banner (header), `main#main-content` (focusable target of the skip link), contentinfo (footer), and navigation regions "Main" and "Footer". Each page has exactly one `<h1>`.
+- **Keyboard order:** skip link → home link → nav links → CTA. Visible focus rings throughout.
+- **Menu button state:** `aria-expanded`, `aria-controls` and `aria-haspopup="dialog"`. The menu is labelled "Site menu".
+- **Active links** use `aria-current="page"`.
+- **Touch targets** are at least 44 px; mobile menu links are 61–106 px tall.
+- **New-tab links** carry a screen-reader "(opens in a new tab)" hint.
+- **Reduced motion:** page transitions, anchor scrolling, the menu animation and back-to-top all respect it.
+
+### Performance
+- New client JavaScript is small: the nav links (already existed), the mobile menu, the scroll-state observer, the anchor handler and back-to-top. The header, footer, pages and layout pieces are server-rendered.
+- Homepage JavaScript: about **200 KB compressed**, roughly the same as Part 01 (~205 KB). Three.js is still not loaded globally.
+- **No layout shift:** CLS was 0.0000 on all 8 public routes.
+- **Brand data caching fix (affects Part 02 issue 8).**
+  - **The problem:** Supabase reads inside `getBrand()` were also stored in Next's persistent fetch cache, which survives rebuilds and deploys. A new build could keep serving brand data from before a change.
+  - **The fix:** the public Supabase client now bypasses that cache, so `"use cache"` (tagged and refreshed on publish) is the only cache.
+  - **Checked:** a directly published brand appeared after a normal rebuild, and the default returned after it was removed, without clearing any cache by hand.
+
+### Files added / changed
+**Added**
+- `src/config/navigation.ts`
+- `src/components/navigation/`: `site-header.tsx`, `mobile-menu.tsx`, `back-to-top.tsx`, `anchor-scroll.tsx`
+- `src/components/layout/`: `site-footer.tsx`, `scroll-state.tsx`, `floating-layer.tsx`, `grid.tsx`, `page-intro.tsx`
+- `src/components/shared/in-preparation.tsx`
+- `src/app/(public)/`: `work/`, `products/`, `services/`, `about/`, `contact/`, `privacy/`, `terms/` (one `page.tsx` each)
+- `scripts/e2e-navigation.mjs` (`npm run test:nav`) and `scripts/lib/cdp.mjs` (shared headless-Chrome driver)
+
+**Changed**
+- `src/app/(public)/layout.tsx`: header, main, footer, floating layer
+- `src/app/(public)/template.tsx` and `src/components/animations/page-transition.tsx`: View Transitions
+- `src/app/(public)/page.tsx`: holding page fits under the header; CTAs point to contact and work
+- `src/app/layout.tsx`: `viewportFit: "cover"`
+- `src/app/globals.css`: smooth scroll limited to anchors, scroll padding, 3xl breakpoint, safe-area gutters, transition and mobile-menu styles
+- `src/styles/tokens.css`: `--header-height`
+- `src/components/navigation/nav-link.tsx`: shared `isNavActive()` helper
+- `src/lib/animation/presets.ts`: unused page-transition preset removed
+- `src/lib/supabase/server.ts`: public client bypasses the persistent fetch cache
+- `package.json`: `test:nav`; `README.md`
+
+### Dependencies / environment / database
+None added. No database changes.
+
+### Verification results
+| Check | Result |
+|---|---|
+| `npm run typecheck` | ✅ Pass |
+| `npm run lint` | ✅ Pass |
+| `npm run build` | ✅ Pass; all 8 public routes static |
+| `npm audit --omit=dev` | ✅ 0 vulnerabilities |
+| Navigation browser test (`npm run test:nav`), default brand | ✅ 93/93, several runs |
+| Same test with a fully populated brand (logo, contact, socials) | ✅ 93/93: uploaded logo in header, contact and social blocks shown |
+| Part 02 regression: brand admin UI (`test:brand:e2e`) | ✅ 22/22 |
+| Part 02 regression: database & security (`test:brand`) | ✅ 36/36 |
+| Admin routes still protected | ✅ `/admin/brand` → 307 to sign-in; admin pages show no public navigation |
+| Desktop 1280 / 1440 / 1920 and 1024 | ✅ Full nav; no overlap (gaps 56–255 px); no overflow |
+| Mobile 320 / 360 / 390 / 430 and tablet 768 | ✅ Compact header; menu opens, traps focus, locks scroll; Escape closes and restores focus; no overflow |
+| Keyboard only | ✅ Skip link, nav order, Enter navigates, mobile menu fully usable without a mouse |
+| Page transitions | ✅ Client-side navigation (no reload); 460 ms animation; clicks pass through; 0 ms under reduced motion |
+| Scroll | ✅ New page at top; Back restores instantly; anchors glide (instant under reduced motion) and land below the header |
+| Safe areas (emulated iPhone notch 47 px / home bar 34 px) | ✅ Header, menu and footer clear both |
+| Layout shift | ✅ CLS 0.0000 on every public route |
+| Console / hydration | ✅ No errors or warnings across the full run |
+| Test data | ✅ Temporary brand, logo file and audit rows removed; database back to owner only |
+
+### Outstanding issues
+Issues 14–17 in the open issues table at the top of this file. Not committed to git (this folder is not a git repository).
+
+### Local URLs
+`/`, `/work`, `/products`, `/services`, `/about`, `/contact`, `/privacy`, `/terms`
+
+---
+
+## Part 04 — Signature 3D hero & cinematic visual experience
+**Status:** ✅ Complete and verified (2026-12-06)
+
+### Summary of completed work
+The homepage now opens with the signature hero:
+- a large editorial statement on the left
+- an original 3D sculpture, **"Chrysalis"**, as the centrepiece on the right
+
+The sculpture is built entirely from code: real Three.js geometry, materials and light, with no model files, textures or HDR downloads. It sits in a reserved square, so nothing shifts. A still of the real scene appears straight away. The live scene mounts only after the page has loaded and the browser is idle, then replaces the still after its first frame.
+
+On phones the sculpture sits above the text in its own space; copy never overlaps the object. The rest of the homepage (showcase, products, services, pricing, testimonials, inquiry form) is not built, and the navigation was not changed.
+
+### Font change (requested during this part)
+Fonts now match FrenzSave's download page, as the user chose:
+
+| Role | Font | FrenzSave equivalent |
+|---|---|---|
+| Hero headline, page titles, large headings, brand name | **Outfit** (bold, tight tracking) | `font-brand` on its download headline |
+| Body, labels, buttons, navigation | **Hanken Grotesk** | `.frenz-ui` body |
+| Small section/card headings (`type-h3`) | **Sora** (bold) | `font-heading` |
+
+- All three are variable fonts, self-hosted by `next/font` with size-matched fallbacks (CLS stayed 0).
+- Sora is loaded only by pages that use it.
+- This replaces "Inter only" from Part 01. The Inter-specific `cv11`/`ss01` settings were removed.
+
+### 3D architecture
+| Layer | Where | What it does |
+|---|---|---|
+| `Hero` (server) | `src/features/home/hero/hero.tsx` | Reads `getBrand()`; renders eyebrow, `<h1>`, lead, CTAs and the supporting row; lays out desktop and mobile |
+| `HeroVisual` (client) | `hero-visual.tsx` | `SceneSlot` plus `next/dynamic(..., { ssr:false })` for the scene; the priority poster `<Image>` is the fallback |
+| `SceneSlot` (extended) | `src/components/3d/scene-slot.tsx` | New `deferUntilIdle` mounts after `load` and `requestIdleCallback`; new `onReady` fades the poster after the first real frame; tears the scene down when unmounted or hidden by Next's route `<Activity>`; still detects WebGL and pauses off screen |
+| `SculptureScene` | `scene/sculpture-scene.tsx` | Canvas, lights, studio environment, sculpture, animation, quality tiers, shader warm-up, disposal |
+| Geometry | `scene/geometry.ts` | Procedural petals, rolled lips and organic blobs (seeded, so identical on every load) |
+| Core shaders | `scene/core-material.ts` | Emissive churning core and additive halo |
+
+Three.js loads only on the homepage, and only after load. The test checks that it is absent from the initial HTML, from every other public page, and from the no-WebGL fallback.
+
+### Sculpture: geometry and materials
+**Original form, "Chrysalis":** three curved chrome petals wrapped round a translucent glass body that holds a glowing core.
+
+- **Petals (3):**
+  - Built as parametric sheets wrapped part-way round a sphere. Each spans a different arc and band of latitude, with a drifting centre line and tapered, rounded tips.
+  - Their surfaces are shaped by domain-warped simplex noise: broad lobes, medium liquid folds and a few soft ridged creases. That gives the folded-metal look.
+  - The edges curl outward slightly and ripple gently.
+  - High detail is 260 × 72 segments per petal; low detail is 150 × 40.
+- **Rolled lips:** a thin tube runs round every petal's edge and catches highlights like a polished hem. This is what stops the petals reading as paper-thin slices.
+- **Petal material:**
+  - `MeshPhysicalMaterial`: metalness 1, roughness 0.13, full **iridescence** with a different thin-film range per petal (≈140–1100 nm), so the colours run from violet and blue through magenta to warm gold.
+  - Clearcoat, double-sided, with slightly different tints (cool white, champagne, ice blue).
+- **Glass body:**
+  - A noise-lobed blob using drei's `MeshTransmissionMaterial`: real refraction of the core and petals behind it, chromatic aberration, anisotropic blur, light iridescence and slow temporal distortion.
+  - On low-tier devices it switches to a cheap translucent physical material.
+- **Core:**
+  - A custom shader. Its surface churns through layered sine-field vertex displacement, with no textures.
+  - It glows hot electric-white where it faces the viewer and cools to violet at the rim, with slow internal bands.
+  - A camera-facing halo and a pulsing internal point light make it light the petals from inside.
+
+### Animation
+- **Slow multi-axis rotation:** a continuous turn (≈105 s per revolution), plus gentle x and z sway and a slow float.
+- **Independent parts:**
+  - each petal spins at its own speed and direction and wobbles on its own axes
+  - the petals breathe apart and together by about 1%
+  - the glass counter-rotates
+- **Internal movement:** the core surface churns and its light pulses.
+- **Travelling reflections:** a warm light orbits the sculpture, so highlights move across the chrome even when the form is barely moving.
+- **Pointer:**
+  - Fine pointers only. Tilt is limited to ±0.18 / ±0.28 rad and damped.
+  - The sculpture eases back to rest 1.4 s after the pointer stops.
+  - The listener is passive and the canvas has `pointer-events: none`, so it never blocks clicks.
+- **Scroll:** as the hero leaves the screen the sculpture lifts and turns slightly. It only reads the scroll position; scrolling is never hijacked.
+- **Reduced motion:** one still frame is rendered on demand, with no render loop and no pointer or scroll response (measured: 0 draw calls while idle).
+
+### Lighting
+- **Custom studio environment:** built from drei `Lightformer` panels and rendered once into the environment map. No HDR file is downloaded.
+  - long white key overhead
+  - electric-blue wall (left)
+  - violet ring (right, behind)
+  - champagne floor bounce
+  - small magenta and amber accents for the full thin-film range
+  - faint fill from behind the camera
+- **Scene lights:** a low ambient, a champagne key, an electric-blue rim spotlight, the orbiting champagne light and the core's internal light.
+- No bloom pass, no particles. The glow comes from the core shader, which goes above 1.0 and is shaped by tone mapping.
+- **CSS atmosphere:** a cool radial wash and a warm floor glow sit behind the canvas, so the lighting mood is there on first paint.
+
+### Hero content (dynamic)
+| Element | Source |
+|---|---|
+| Eyebrow | Brand **name** + **professional title** (brand service) |
+| Headline | "I design and build digital experiences, products and technology *that move businesses* **forward.**" from `hero-content.ts`. The brand schema has no headline field yet (issue 19). "forward." is the page's one iridescent sheen phrase |
+| Lead | Brand **short description** |
+| CTAs | Primary = the site-wide `primaryCta` ("Start a project" → `/contact`); secondary "View work" → `/work` |
+| Supporting row | Brand **tagline** ("Practice"), brand **location** ("Based in", shown only when set), focus (Strategy · Design · Engineering) |
+
+### Layout
+- **Desktop (≥ 1024):** 12-column grid. Text spans 7 columns and the sculpture's square spans the right 5, extended slightly into the gutter. The supporting row is visible in the first screen at 1440 × 900 and 1920 × 1080.
+- **Mobile (< 1024):** the sculpture comes first (max 19 rem, or 26 rem from 640 px), then the text. CTAs are full width and stacked. The headline starts inside the first screen, and at 430 px both CTAs are on the first screen.
+
+### Performance
+| Measure | Desktop 1440 (no throttling) | Mobile 390 (4× CPU, fast 4G) |
+|---|---|---|
+| LCP (the poster image) | **192–212 ms** | **496–636 ms** |
+| CLS | **0.0000** | **0.0000** |
+| Blocking time before load | **0–9 ms** | **37–41 ms** |
+| One-off blocking while the deferred scene mounts (after load) | 848–942 ms | 238–244 ms |
+
+**JavaScript and assets**
+- Homepage initial JavaScript is **210 KB gzip**. Part 03 was 200 KB; the difference is the hero wrapper and slot.
+- The 3D code is two deferred chunks, **238 KB + 35 KB gzip**, never in the initial HTML.
+- The poster is a 63 KB WebP, served resized by `next/image`.
+
+**Shader warm-up (new)**
+- On first build the scene blocked the main thread for 3.8 s, of which 2.4 s was 70 shader programs linking synchronously.
+- The sculpture's meshes now stay hidden until both program variants (screen, and the glass's offscreen pass) are compiled with `KHR_parallel_shader_compile`.
+- Result: 3.8 s → 0.85 s. The remainder is the one-off studio-lighting generation on a 2017 Intel HD 620. It happens after load and never affects first paint.
+
+**Other optimisations**
+- Quality tiers by device and screen size: geometry detail, transmission samples and resolution, and environment resolution.
+- Pixel ratio is capped at 2 (1.5 on lower tiers). `PerformanceMonitor` lowers it if the frame rate drops.
+- Rendering pauses off screen (0 draw calls measured) and resumes on return.
+- GPU cleanup when navigating away: the canvas is removed and the WebGL context is lost (measured). Geometries and materials are disposed.
+
+### Fallbacks
+- **No WebGL:** the poster (a real render of the sculpture) stays; no canvas is created and Three.js is never downloaded (checked with WebGL disabled in Chrome).
+- **Before the scene loads:** the same poster, with no layout change.
+- **Reduced motion:** a single still frame.
+- **Low-tier devices:** lighter geometry, and cheaper glass on small screens.
+
+### Visual review
+Screenshots were captured and reviewed at 1440, 1920, 390 and 430 px. Iterations:
+1. Folds were too crumpled, like foil, so I lowered the noise frequency and softened the creases into liquid folds.
+2. The glowing core was hidden, so I enlarged it, strengthened the halo and made the glass clearer.
+3. The camera moved closer so the object fills its space.
+4. The mobile object was shrunk so the headline starts in the first screen.
+5. At 1920 the slot came too close to the headline, so I reduced the bleed.
+6. The new fonts were applied.
+
+A motion strip (frames 5 s apart) confirms the slow turn and the independently moving parts.
+
+### Files added / changed
+**Added**
+- `src/features/home/hero/`:
+  - `hero.tsx`, `hero-visual.tsx`, `hero-content.ts`, `hero-poster.webp`
+  - `scene/sculpture-scene.tsx`, `scene/geometry.ts`, `scene/core-material.ts`
+- `scripts/e2e-hero.mjs` (`npm run test:hero`)
+
+**Changed**
+- `src/app/(public)/page.tsx`: holding page replaced by the hero
+- `src/components/3d/scene-slot.tsx`: `deferUntilIdle`, `onReady` poster crossfade, teardown when hidden
+- `src/app/globals.css`: hero title, atmosphere and floor glow; font variables; heading weights; `type-h3` uses Sora
+- `src/app/layout.tsx`: Outfit, Hanken Grotesk and Sora instead of Inter
+- `src/features/branding/components/brand-mark.tsx`: brand name in Outfit Bold
+- `src/app/(public)/foundation/page.tsx`: type sample text
+- `scripts/lib/cdp.mjs`: accepts extra Chrome flags (GPU, WebGL off)
+- `scripts/e2e-navigation.mjs`: ignores the known upstream `THREE.Clock` notice (issue 3)
+- `scripts/e2e-brand.mjs`: brand-name check moved to the hero eyebrow
+- `package.json`: `test:hero`
+- `README.md`
+
+### Dependencies / environment / database
+- No new packages. The fonts come from `next/font`.
+- No environment variables added.
+- No database changes.
+
+### Verification results
+| Check | Result |
+|---|---|
+| `npm run typecheck` / `lint` / `build` (`npm run check`) | ✅ Pass; `/` still static |
+| Hero browser test (`npm run test:hero`), real GPU (ANGLE D3D11) | ✅ **44/44** |
+| Server HTML | ✅ One `<h1>`, priority poster, no canvas |
+| 1440 / 1920 / 390 / 430 | ✅ Scene mounts and crossfades; no overflow; headline clear of the object (desktop); object above the text (mobile); CTAs clickable and on screen |
+| Animation | ✅ ~1,080 draw calls/s while visible; **0** off screen; resumes on return |
+| Reduced motion | ✅ Still frame; **0** draw calls idle; pointer ignored; no infinite CSS animations |
+| WebGL disabled | ✅ Poster shown, no canvas, Three.js never downloaded (desktop and phone) |
+| Three.js on other pages | ✅ Absent from all 7 other public pages and from the home page's initial scripts |
+| GPU cleanup | ✅ After navigating to /work the canvas is removed, the WebGL context is lost and nothing renders; returning home re-mounts cleanly |
+| Console / hydration | ✅ No errors or hydration warnings (only the known upstream `THREE.Clock` notice, issue 3) |
+| LCP / CLS | ✅ 192–212 ms / 0 (desktop); 496–636 ms / 0 (throttled mobile); two final runs |
+| Part 03 regression (`test:nav`) | ✅ 93/93 in the last 3 runs in a row. One earlier run on the final build had a single failed check that didn't recur and wasn't identified (the run printed only the summary); likely a timing check overlapping the scene mount |
+| Part 02 regression (`test:brand`, `test:brand:e2e`) | ✅ 36/36, 22/22; temporary data removed |
+
+### Outstanding issues
+Issues 1 and 3 updated; new issues 18–21 in the open issues table at the top of this file.
+
+### Local URLs
+`/` (hero). Other routes unchanged.
+
+## Part 05 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 06 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 07 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 08 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 09 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 10 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 11 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 12 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 13 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 14 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 15 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 16 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 17 — (awaiting brief)
+**Status:** ⏳ Pending
+
+## Part 18 — (awaiting brief)
+**Status:** ⏳ Pending
+
+---
+
+## Template for each part
+
+```markdown
+## Part NN — Title
+**Status:** ✅ Complete and verified (YYYY-MM-DD)
+
+### Summary of completed work
+### Files added / changed
+### Dependencies added
+### Environment variables added
+### Database / Supabase changes
+### Verification results
+| Check | Result |
+|---|---|
+| `npm run typecheck` | |
+| `npm run lint` | |
+| `npm run build` | |
+| Runtime / visual check | |
+### Outstanding issues
+```

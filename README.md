@@ -174,3 +174,5 @@ cache site-wide. With no published row (or no Supabase), `defaultBrand` is used.
 - Reduced motion renders one still frame; the scene pauses off screen and is
   torn down (WebGL context released) when you navigate away.
 
+#   e m m a n u e l s t u d i o  
+ 

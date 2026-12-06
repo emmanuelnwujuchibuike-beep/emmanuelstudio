@@ -641,6 +641,8 @@ A motion strip (frames 5 s apart) confirms the slow turn and the independently m
   - `hero.tsx`, `hero-visual.tsx`, `hero-content.ts`, `hero-poster.webp`
   - `scene/sculpture-scene.tsx`, `scene/geometry.ts`, `scene/core-material.ts`
 - `scripts/e2e-hero.mjs` (`npm run test:hero`)
+- `scripts/capture-hero-poster.mjs` (`npm run hero:poster`)
+- `docs/screenshots/`: the Part 02 admin screenshots, moved out of the project root
 
 **Changed**
 - `src/app/(public)/page.tsx`: holding page replaced by the hero
@@ -652,7 +654,7 @@ A motion strip (frames 5 s apart) confirms the slow turn and the independently m
 - `scripts/lib/cdp.mjs`: accepts extra Chrome flags (GPU, WebGL off)
 - `scripts/e2e-navigation.mjs`: ignores the known upstream `THREE.Clock` notice (issue 3)
 - `scripts/e2e-brand.mjs`: brand-name check moved to the hero eyebrow
-- `package.json`: `test:hero`
+- `package.json`: `test:hero`, `hero:poster`
 - `README.md`
 
 ### Dependencies / environment / database

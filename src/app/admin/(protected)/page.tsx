@@ -1,11 +1,26 @@
 import type { Metadata } from "next";
-import { ArrowRight, Palette } from "lucide-react";
+import { ArrowRight, Film, Palette } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireAdmin } from "@/lib/auth/admin";
 
 export const metadata: Metadata = { title: "Overview" };
+
+const sections = [
+  {
+    href: "/admin/brand",
+    title: "Brand identity",
+    description: "Name, assets, contact, SEO and regional settings.",
+    icon: Palette,
+  },
+  {
+    href: "/admin/motion-graphics",
+    title: "Motion graphics",
+    description: "Upload the videos shown on the Work page.",
+    icon: Film,
+  },
+];
 
 export default function AdminOverviewPage() {
   return (
@@ -23,17 +38,23 @@ async function Overview() {
         <p className="type-label text-ink-muted">Administration</p>
         <h1 className="type-h2">Overview</h1>
       </div>
-      <Link
-        href="/admin/brand"
-        className="group flex max-w-xl items-center gap-5 rounded-lg border border-line bg-surface p-card transition-colors hover:border-line-accent"
-      >
-        <Palette className="size-6 text-champagne" aria-hidden />
-        <span className="flex flex-1 flex-col gap-1">
-          <span className="type-h3">Brand identity</span>
-          <span className="type-body-sm text-ink-secondary">Name, assets, contact, SEO and regional settings.</span>
-        </span>
-        <ArrowRight className="size-5 text-ink-muted transition-transform group-hover:translate-x-1" aria-hidden />
-      </Link>
+      <ul className="flex max-w-xl flex-col gap-4">
+        {sections.map(({ href, title, description, icon: Icon }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="group flex items-center gap-5 rounded-lg border border-line bg-surface p-card transition-colors hover:border-line-accent"
+            >
+              <Icon className="size-6 shrink-0 text-champagne" aria-hidden />
+              <span className="flex flex-1 flex-col gap-1">
+                <span className="type-h3">{title}</span>
+                <span className="type-body-sm text-ink-secondary">{description}</span>
+              </span>
+              <ArrowRight className="size-5 shrink-0 text-ink-muted transition-transform group-hover:translate-x-1" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
       <p className="type-body-sm text-ink-muted">More sections arrive in later stages.</p>
     </div>
   );

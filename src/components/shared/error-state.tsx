@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button-classes";
 
 interface ErrorStateProps {
   error: unknown;
@@ -41,10 +42,12 @@ export function ErrorState({
       </p>
       {digest ? <p className="type-meta text-ink-muted">Reference: {digest}</p> : null}
       <div className="flex flex-wrap gap-3">
-        <Button onClick={() => retry()}>Try again</Button>
-        <ButtonLink href={homeHref} variant="secondary">
+        <button type="button" onClick={() => retry()} className={buttonClasses()}>
+          Try again
+        </button>
+        <Link href={homeHref} className={buttonClasses({ variant: "secondary" })}>
           Go home
-        </ButtonLink>
+        </Link>
       </div>
     </div>
   );

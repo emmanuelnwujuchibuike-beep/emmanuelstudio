@@ -24,7 +24,7 @@ export const primaryNav: readonly NavItem[] = [
 ];
 
 /** The one call to action that appears in the header, menu and footer. */
-export const primaryCta: NavItem = { label: "Start a project", href: "/contact" };
+export const primaryCta: NavItem = { label: "Start a project", href: "/start-a-project" };
 
 export interface FooterColumn {
   title: string;
@@ -45,7 +45,10 @@ export const footerColumns: readonly FooterColumn[] = [
     title: "Services",
     links: [
       { label: "All services", href: "/services" },
-      { label: "Start a project", href: "/contact" },
+      { label: "Start a project", href: "/start-a-project" },
+      { label: "Hire me", href: "/hire" },
+      { label: "Improve a product", href: "/improve" },
+      { label: "Collaborate", href: "/collaborate" },
     ],
   },
   {

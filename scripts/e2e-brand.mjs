@@ -170,8 +170,8 @@ try {
   // 8. Public site + metadata reflect the new brand
   let home = "";
   for (let i = 0; i < 10 && !home.includes("Aurora QA Studio"); i++) { home = await (await fetch(`${base}/`)).text(); await sleep(500); }
-  // Part 04 hero: the brand name leads the eyebrow above the headline.
-  check("Site: homepage hero shows the new brand name", /aria-labelledby="hero-title"[\s\S]*?Aurora QA Studio[\s\S]*?<h1/.test(home));
+  // Part 04 hero: the brand name is the page's heading.
+  check("Site: homepage hero shows the new brand name", /<h1[^>]*>\s*Aurora QA Studio/.test(home));
   check("Metadata: <title> uses the new brand", home.includes("<title>Aurora QA Studio — Live preview tagline</title>"));
   check("Metadata: og:site_name updated", home.includes('property="og:site_name" content="Aurora QA Studio"'));
   const og = await fetch(`${base}/opengraph-image`);

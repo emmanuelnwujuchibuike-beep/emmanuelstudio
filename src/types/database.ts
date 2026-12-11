@@ -91,6 +91,27 @@ type BrandSettingsInsert = Optional<
   | "updated_by"
 >;
 
+type PortfolioVideoRow = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  classification: "demonstration" | "commissioned" | "own-product";
+  year: number | null;
+  video_path: string;
+  video_type: string;
+  poster_path: string;
+  width: number;
+  height: number;
+  duration_seconds: number | null;
+  featured: boolean;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+  updated_by: string | null;
+};
+
 export interface Database {
   public: {
     Tables: {
@@ -104,6 +125,15 @@ export interface Database {
         Row: BrandSettingsRow;
         Insert: BrandSettingsInsert;
         Update: Partial<BrandSettingsRow>;
+        Relationships: [];
+      };
+      portfolio_videos: {
+        Row: PortfolioVideoRow;
+        Insert: Optional<
+          PortfolioVideoRow,
+          "id" | "year" | "duration_seconds" | "featured" | "published" | "created_at" | "updated_at" | "updated_by"
+        >;
+        Update: Partial<PortfolioVideoRow>;
         Relationships: [];
       };
       brand_settings_audit: {

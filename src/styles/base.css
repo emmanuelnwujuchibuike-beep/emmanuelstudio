@@ -1,0 +1,471 @@
+
+/*
+ * Remove Tailwind's default colour palette so every colour in the codebase
+ * comes from the design system. Use the semantic names below instead of
+ * `bg-zinc-900`, `text-blue-500` etc.
+ */
+@theme {
+  --color-*: initial;
+}
+
+/* Semantic tokens → Tailwind utilities. `inline` keeps them as live
+   var() references so they follow [data-surface] scopes. */
+@theme inline {
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-canvas: var(--canvas);
+  --color-canvas-raised: var(--canvas-raised);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-surface-glass: var(--surface-glass);
+
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-inverse: var(--ink-inverse);
+
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-accent: var(--line-accent);
+
+  --color-violet: var(--accent-violet);
+  --color-violet-soft: var(--accent-violet-soft);
+  --color-electric: var(--accent-electric);
+  --color-electric-soft: var(--accent-electric-soft);
+  --color-champagne: var(--champagne);
+  --color-champagne-soft: var(--champagne-soft);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-action-hover: var(--action-hover);
+  --color-focus: var(--focus-ring);
+
+  /* Typography families (variables provided by next/font in layout.tsx) */
+  /* As on the FrenzSave download page: Hanken Grotesk body, Outfit display
+     headings, Sora small headings. --font-mono is a system stack for code
+     only; nothing is downloaded. */
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-outfit), var(--font-sans);
+  --font-subheading: var(--font-sora), var(--font-sans);
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+  --ease-emphasized: var(--ease-emphasized);
+}
+
+/* Static tokens (not scope-dependent). */
+@theme {
+  /* Spacing — fluid, mobile-first.
+     Produces: py-section, px-gutter, p-card, gap-component, gap-stack … */
+  --spacing-section: clamp(5rem, 4rem + 6vw, 10rem);
+  --spacing-section-sm: clamp(3.5rem, 3rem + 3vw, 6rem);
+  /* Side gutter never smaller than the notch / home-indicator safe area
+     (landscape iPhones, installed PWAs with viewport-fit=cover). */
+  --spacing-gutter: max(
+    clamp(1.25rem, 0.75rem + 2.5vw, 3rem),
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
+  --spacing-card: clamp(1.25rem, 1rem + 1.25vw, 2rem);
+  --spacing-component: clamp(1rem, 0.75rem + 1vw, 1.5rem);
+  --spacing-stack: 0.75rem;
+
+  /* Breakpoints (mobile-first). Tailwind defaults, documented here as the
+     project standard, plus 3xl for very wide displays.
+     sm 640 · md 768 (tablet) · lg 1024 (desktop navigation) · xl 1280 ·
+     2xl 1536 · 3xl 1920 */
+  --breakpoint-3xl: 120rem;
+
+  /* Content widths — max-w-site, max-w-prose-wide … */
+  --container-site: 90rem;
+  --container-content: 72rem;
+  --container-prose-wide: 48rem;
+  --container-prose: 40rem;
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  --tracking-display: -0.04em;
+  --tracking-heading: -0.02em;
+  --tracking-label: 0.14em;
+
+  --animate-shimmer: shimmer 1.8s var(--ease-in-out) infinite;
+  --animate-spin-slow: spin 0.9s linear infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+}
+
+/* ============================================================================
+   TYPOGRAPHY SCALE
+   Fluid sizes via clamp(); every style sets size, leading, tracking, weight.
+   ============================================================================ */
+
+/* Display — hero statements. Sans, tight, heavy presence. */
+@utility type-display {
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 1.6rem + 6.4vw, 8.5rem);
+  line-height: 0.94;
+  letter-spacing: var(--tracking-display);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+/* Accent — a lighter weight for one or two words inside a heading,
+   creating contrast within the same (Outfit) family. */
+@utility type-editorial {
+  font-family: var(--font-heading);
+  font-weight: 300;
+}
+
+/* Large heading — page titles. */
+@utility type-h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 1.7rem + 3.6vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: var(--tracking-display);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+/* Section heading. */
+@utility type-h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.875rem, 1.4rem + 2vw, 3.25rem);
+  line-height: 1.06;
+  letter-spacing: var(--tracking-heading);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+/* Sub-section / card heading. */
+@utility type-h3 {
+  font-family: var(--font-subheading);
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+@utility type-body-lg {
+  font-family: var(--font-sans);
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+@utility type-body-sm {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+/* Small uppercase labels / eyebrows. */
+@utility type-label {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Navigation items. */
+@utility type-nav {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  font-weight: 450;
+}
+
+/* Metadata: dates, indices, file sizes, tabular figures. */
+@utility type-meta {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   SIGNATURE TREATMENTS — use sparingly
+   ============================================================================ */
+
+/* Iridescent metallic text — one phrase per view, at most. */
+@utility text-sheen {
+  background-image: var(--sheen-iridescent);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Controlled glass: low blur, real border, top highlight. Not frosted plastic. */
+@utility surface-glass {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-inset-top);
+}
+
+/* Hairline that fades out at the ends — for editorial section breaks. */
+@utility hairline-fade {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--line-strong) 20%,
+    var(--line-strong) 80%,
+    transparent
+  );
+}
+
+/* ============================================================================
+   BASE
+   ============================================================================ */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+  }
+
+  /* Scroll strategy: native scrolling only (no scroll-jacking library;
+     GSAP ScrollTrigger works directly with native scroll).
+     Deliberately NOT `scroll-behavior: smooth` on <html>: in Next.js 16 it
+     would also animate Back/Forward scroll restoration. Same-page anchor
+     links glide via <AnchorScroll>, which respects reduced motion. */
+
+  /* In-page anchors land below the sticky header, not under it. */
+  html {
+    scroll-padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 1.5rem);
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--accent-violet) 45%, transparent);
+    color: var(--ink);
+  }
+
+  /* Accessible focus: visible for keyboard users only, consistent everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+    border-radius: var(--radius-xs);
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Media never causes horizontal overflow. */
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  /* Global reduced-motion safety net. Component-level animation code also
+     checks the preference; this catches anything that slips through. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ============================================================================
+   PAGE TRANSITIONS — React <ViewTransition> (see PageTransition)
+   Old page leaves fast; new page arrives gently. The header is anchored so
+   only content moves. Opacity/transform only; never blocks input.
+   ============================================================================ */
+
+::view-transition {
+  /* Let clicks reach the live page while the animation runs. */
+  pointer-events: none;
+}
+
+::view-transition-old(.page-exit) {
+  animation: 120ms var(--ease-in-out) both page-fade-out;
+}
+
+::view-transition-new(.page-enter) {
+  animation:
+    240ms var(--ease-out) 60ms both page-fade-in,
+    400ms var(--ease-out) 60ms both page-rise;
+}
+
+/* Header and its surface stay perfectly still. */
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes page-rise {
+  from {
+    translate: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* ============================================================================
+   MOBILE NAVIGATION (native <dialog>, see MobileMenu)
+   ============================================================================ */
+
+/* Lock background scrolling while the menu is open; restored on close.
+   scrollbar-gutter: stable (above) prevents any width jump. */
+html:has(.mobile-nav[open]) {
+  overflow: hidden;
+}
+
+.mobile-nav {
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    overlay var(--duration-fast) allow-discrete,
+    display var(--duration-fast) allow-discrete;
+}
+.mobile-nav[open] {
+  opacity: 1;
+}
+.mobile-nav::backdrop {
+  background: transparent;
+}
+@starting-style {
+  .mobile-nav[open] {
+    opacity: 0;
+  }
+}
+
+/* Items rise in with a short stagger (--i is set per item). */
+.mobile-nav[open] .mobile-nav-item {
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    translate var(--duration-base) var(--ease-out);
+  transition-delay: calc(60ms + var(--i, 0) * 35ms);
+}
+@starting-style {
+  .mobile-nav[open] .mobile-nav-item {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+/* ============================================================================
+   HOMEPAGE HERO (Part 04)
+   ============================================================================ */
+
+/* Statement headline: display family, sized for ~5 lines beside the object. */
+.hero-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 1.3rem + 3.1vw, 5.5rem);
+  line-height: 1.02;
+  letter-spacing: var(--tracking-display);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+/* The name across the hero: one word to a line. */
+.hero-name {
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, min(16vw, 1.6rem + 5.4vw, 13.5svh), 8rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  max-width: min-content;
+}
+
+/* Cool light around the sculpture fading into the canvas — pure CSS so it
+   is there on first paint, behind both the poster and the live scene. */
+.hero-atmosphere {
+  background:
+    radial-gradient(42% 48% at 72% 46%, rgb(79 141 255 / 0.10), transparent 70%),
+    radial-gradient(30% 36% at 80% 38%, rgb(149 132 255 / 0.09), transparent 70%),
+    radial-gradient(60% 40% at 20% 110%, rgb(216 198 160 / 0.05), transparent 70%);
+}
+@media (width < 64rem) {
+  .hero-atmosphere {
+    background:
+      radial-gradient(70% 34% at 50% 24%, rgb(79 141 255 / 0.12), transparent 70%),
+      radial-gradient(50% 26% at 62% 18%, rgb(149 132 255 / 0.10), transparent 70%);
+  }
+}
+
+/* Warm reflection on an implied floor beneath the object. */
+.hero-floor {
+  background: radial-gradient(50% 50% at 50% 50%, rgb(216 198 160 / 0.16), transparent 72%);
+  filter: blur(6px);
+}

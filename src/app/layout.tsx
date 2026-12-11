@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Outfit, Sora } from "next/font/google";
-import { MotionProvider } from "@/components/animations/motion-provider";
 import { AmbientBackground } from "@/components/layout/background";
 import { SkipLink } from "@/components/layout/skip-link";
 import { palette } from "@/config/design-tokens";
@@ -31,8 +30,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: palette.canvas,
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: palette.carton },
+    { media: "(prefers-color-scheme: dark)", color: palette.canvas },
+  ],
+  colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
   // Draw edge to edge on notched phones / installed PWAs. Header, menu,
@@ -41,19 +43,27 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/*
+ * Light or dark, decided before anything is painted: the visitor's choice in
+ * the menu, else their device's setting. The admin area stays dark.
+ */
+const theme = `(function(){if(/^\\/(admin|client|foundation)/.test(location.pathname))return;var d=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)");function a(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}d.dataset.theme=t==="dark"||t==="light"?t:m.matches?"dark":"light"}a();m.addEventListener("change",a);addEventListener("theme",a);addEventListener("storage",a)})()`;
+
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const brand = await getBrand();
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${display.variable} ${body.variable} ${subheading.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: theme }} />
+      </head>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
         <SkipLink />
         <AmbientBackground />
-        <BrandProvider brand={brand}>
-          <MotionProvider>{children}</MotionProvider>
-        </BrandProvider>
+        <BrandProvider brand={brand}>{children}</BrandProvider>
       </body>
     </html>
   );

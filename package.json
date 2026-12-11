@@ -15,6 +15,9 @@
     "test:brand": "node scripts/verify-brand.mjs",
     "test:brand:e2e": "node scripts/e2e-brand.mjs",
     "test:nav": "node scripts/e2e-navigation.mjs",
+    "test:work": "node scripts/e2e-work.mjs",
+    "test:home": "node scripts/e2e-home.mjs",
+    "home:shots": "node scripts/capture-homepage.mjs",
     "test:hero": "node scripts/e2e-hero.mjs",
     "hero:poster": "node scripts/capture-hero-poster.mjs"
   },

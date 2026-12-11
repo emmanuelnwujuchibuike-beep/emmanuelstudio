@@ -1,3 +1,4 @@
+import "@/styles/full.css";
 import type { Metadata } from "next";
 
 /**

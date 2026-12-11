@@ -1,5 +1,3 @@
-import { primaryCta } from "@/config/navigation";
-
 /**
  * Editorial copy for the homepage hero.
  *
@@ -11,13 +9,11 @@ import { primaryCta } from "@/config/navigation";
 export const heroContent = {
   headline: {
     /** Set in the regular display weight. */
-    lead: "I design and build digital experiences, products and technology",
+    lead: "Websites, apps and video",
     /** Set lighter, with the one iridescent phrase allowed per view. */
-    accent: "that move businesses",
-    sheen: "forward.",
+    accent: "designed and built to",
+    sheen: "perform.",
   },
-  primaryCta,
-  secondaryCta: { label: "View work", href: "/work" },
   /** Short facts in the supporting row. Empty values are skipped. */
   disciplines: ["Strategy", "Design", "Engineering"],
 } as const;

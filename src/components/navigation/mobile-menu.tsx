@@ -3,15 +3,20 @@
 import { ArrowUpRight, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
-import { buttonStyles } from "@/components/ui/button";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { buttonClasses } from "@/components/ui/button-classes";
 import type { NavItem } from "@/config/navigation";
-import { BrandMark, getBrandContactEmail, getBrandSocialLinks, useBrand } from "@/features/branding";
+import type { BrandSocialLink } from "@/features/branding";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { cn } from "@/lib/utils";
 import { isNavActive } from "./nav-link";
+import { ThemeChoice } from "./theme-toggle";
 
 interface MobileMenuProps {
+  /** Rendered on the server by the header, like the two below. */
+  logo: ReactNode;
+  brandName: string;
+  email: string | null;
+  socials: BrandSocialLink[];
   items: readonly NavItem[];
   cta: NavItem;
 }
@@ -27,8 +32,7 @@ interface MobileMenuProps {
  * on any route change (including Back), and if the viewport grows to
  * desktop width.
  */
-export function MobileMenu({ items, cta }: MobileMenuProps) {
-  const brand = useBrand();
+export function MobileMenu({ logo, brandName, email, socials, items, cta }: MobileMenuProps) {
   const pathname = usePathname();
   const isDesktop = useMediaQuery("(min-width: 64rem)");
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -51,8 +55,6 @@ export function MobileMenu({ items, cta }: MobileMenuProps) {
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  const email = getBrandContactEmail(brand);
-  const socials = getBrandSocialLinks(brand);
   const close = () => setOpen(false);
 
   return (
@@ -88,8 +90,8 @@ export function MobileMenu({ items, cta }: MobileMenuProps) {
         <div className="relative flex min-h-full flex-col pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           {/* Mirrors the header bar so the logo and the button don't move. */}
           <div className="flex h-(--header-height) shrink-0 items-center justify-between gap-6 px-gutter">
-            <Link href="/" onClick={close} className="min-w-0 rounded-sm" aria-label={`${brand.brandName} — home`}>
-              <BrandMark brand={brand} size="sm" />
+            <Link href="/" onClick={close} className="min-w-0 rounded-sm" aria-label={`${brandName} — home`}>
+              {logo}
             </Link>
             <button
               type="button"
@@ -131,10 +133,7 @@ export function MobileMenu({ items, cta }: MobileMenuProps) {
                       </span>
                       <span
                         aria-hidden
-                        className={cn(
-                          "size-1.5 shrink-0 self-center rounded-full bg-champagne transition-opacity",
-                          active ? "opacity-100" : "opacity-0",
-                        )}
+                        className={`size-1.5 shrink-0 self-center rounded-full bg-champagne transition-opacity ${active ? "opacity-100" : "opacity-0"}`}
                       />
                     </Link>
                   </li>
@@ -147,10 +146,12 @@ export function MobileMenu({ items, cta }: MobileMenuProps) {
             className="mobile-nav-item flex flex-col gap-6 px-gutter pt-10"
             style={{ "--i": items.length } as React.CSSProperties}
           >
-            <Link href={cta.href} onClick={close} className={buttonStyles({ size: "lg", className: "w-full" })}>
+            <Link href={cta.href} onClick={close} className={`${buttonClasses({ size: "lg" })} w-full`}>
               {cta.label}
               <ArrowUpRight className="size-4" aria-hidden />
             </Link>
+
+            <ThemeChoice />
 
             {email || socials.length ? (
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">

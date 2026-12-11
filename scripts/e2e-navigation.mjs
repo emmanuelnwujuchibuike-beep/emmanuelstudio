@@ -64,7 +64,7 @@ try {
   await b.viewport(1440, 900);
   const brandName = await (async () => {
     await b.goto(`${base}/`);
-    return b.ev(`document.querySelector('${SEL.header} a[aria-label$="— home"]').getAttribute("aria-label").replace(/ — home$/, "")`);
+    return b.ev(`document.querySelector('${SEL.header} a[aria-label$="— home"]').getAttribute("aria-label").replace(/^[A-Z]+, | — home$/g, "")`);
   })();
   for (const route of publicRoutes) {
     const res = await fetch(base + route.path);
@@ -111,7 +111,7 @@ try {
     check("Footer: contact block shown when contact details exist", footer.contact);
     check("Footer: social links shown when configured", footer.socials > 0, `${footer.socials}`);
   } else {
-    check("Brand: header shows the brand wordmark", headerLogo.text === brandName, headerLogo.text);
+    check("Brand: header shows the brand initials", headerLogo.text === brandName.split(" ").map((word) => word[0]).join(""), headerLogo.text);
     check("Footer: contact block hidden when no contact details are set", !footer.contact);
     check("Footer: social block hidden when no profiles are set", footer.socials === 0);
   }
@@ -138,7 +138,7 @@ try {
     if (w !== 1024) await shot(b, `desktop-${w}-home.png`);
   }
 
-  // Header surface appears only after scrolling
+  // Header stays transparent, with a clear blur once scrolled
   await b.viewport(1440, 900);
   await b.goto(`${base}/foundation`);
   const bgTop = await b.ev(`getComputedStyle(document.querySelector('${SEL.header}')).backgroundColor`);
@@ -146,8 +146,9 @@ try {
   const gotScrolled = await b.waitFor(`document.documentElement.hasAttribute("data-scrolled")`, 3000);
   await sleep(600);
   const bgScrolled = await b.ev(`getComputedStyle(document.querySelector('${SEL.header}')).backgroundColor`);
+  const blur = await b.ev(`getComputedStyle(document.querySelector('${SEL.header}')).backdropFilter`);
   const sticky = await b.ev(`document.querySelector('${SEL.header}').getBoundingClientRect().top === 0`);
-  check("Header: transparent at the top, gains a surface when scrolled, stays sticky", /rgba\(0, 0, 0, 0\)|transparent/.test(bgTop) && gotScrolled && !/rgba\(0, 0, 0, 0\)/.test(bgScrolled) && sticky, `${bgTop} → ${bgScrolled}`);
+  check("Header: transparent at the top and when scrolled (clear blur only), stays sticky", /rgba\(0, 0, 0, 0\)|transparent/.test(bgTop) && gotScrolled && bgScrolled === bgTop && /blur/.test(blur) && sticky, `${bgTop} → ${bgScrolled}, ${blur}`);
   await shot(b, "desktop-1440-header-scrolled.png");
 
   // ------------------------------------------------------ keyboard (desktop)
@@ -157,15 +158,15 @@ try {
   check("Keyboard: first Tab reaches the skip link", first === "Skip to content", first);
   await b.key("Tab");
   const second = await b.ev(`({label: document.activeElement.getAttribute("aria-label"), outline: getComputedStyle(document.activeElement).outlineStyle})`);
-  check("Keyboard: then the brand/home link, with a visible focus ring", second.label === `${brandName} — home` && second.outline !== "none", JSON.stringify(second));
+  check("Keyboard: then the brand/home link, with a visible focus ring", second.label.endsWith(`${brandName} — home`) && second.outline !== "none", JSON.stringify(second));
   const order = [];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 8; i++) {
     await b.key("Tab");
     order.push(await b.ev(`document.activeElement.getAttribute("href")`));
   }
-  check("Keyboard: nav links then the CTA, in visual order", JSON.stringify(order) === JSON.stringify(["/", "/work", "/products", "/services", "/about", "/contact", "/contact"]), order.join(" "));
+  check("Keyboard: nav links, the theme switch, then the CTA, in visual order", JSON.stringify(order) === JSON.stringify(["/", "/work", "/products", "/services", "/about", "/contact", null, "/start-a-project"]), order.join(" "));
   // Back to "Work" and activate with Enter
-  for (let i = 0; i < 5; i++) await b.key("Tab", { shift: true });
+  for (let i = 0; i < 6; i++) await b.key("Tab", { shift: true });
   await b.ev(`window.__spa = true`);
   await b.key("Enter");
   const viaKeyboard = await b.waitFor(`location.pathname === "/work"`, 5000);
@@ -287,7 +288,7 @@ try {
       focusInside: document.querySelector("${SEL.dialog}").contains(document.activeElement),
       focusLabel: document.activeElement.textContent.trim(),
       links: [...document.querySelectorAll("${SEL.dialog} nav a")].map(a=>({href:a.getAttribute("href"), h:a.getBoundingClientRect().height, vis: getComputedStyle(a.closest("li")).opacity})),
-      cta: !!document.querySelector('${SEL.dialog} a[href="/contact"]:not(nav a)'),
+      cta: !!document.querySelector('${SEL.dialog} a[href="/start-a-project"]:not(nav a)'),
       overflow: (()=>{const d=document.querySelector("${SEL.dialog}"); return d.scrollWidth <= d.clientWidth})(),
       current: document.querySelector('${SEL.dialog} a[aria-current="page"]')?.getAttribute("href"),
     })`);

@@ -1,9 +1,9 @@
 "use client";
 
+import { clsx } from "clsx";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { isWebGLAvailable } from "@/lib/three/webgl";
-import { cn } from "@/lib/utils";
 
 export interface SceneSlotState {
   /** Slot currently intersects the viewport — pause rendering when false. */
@@ -28,6 +28,8 @@ interface SceneSlotProps {
    *  the 3D chunk never competes with first paint / LCP (above-the-fold
    *  scenes such as the hero). */
   deferUntilIdle?: boolean;
+  /** False when the scene checks for WebGL itself (e.g. inside a worker). */
+  checkWebGL?: boolean;
   label?: string;
 }
 
@@ -44,6 +46,7 @@ export function SceneSlot({
   className,
   loadMargin = "200px",
   deferUntilIdle = false,
+  checkWebGL = true,
   label,
 }: SceneSlotProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -55,7 +58,7 @@ export function SceneSlot({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !isWebGLAvailable()) return;
+    if (!el || (checkWebGL && !isWebGLAvailable())) return;
 
     let cancelled = false;
     let idleId: number | undefined;
@@ -100,12 +103,12 @@ export function SceneSlot({
       loadObserver.disconnect();
       viewObserver.disconnect();
     };
-  }, [loadMargin, deferUntilIdle]);
+  }, [loadMargin, deferUntilIdle, checkWebGL]);
 
   return (
     <div
       ref={ref}
-      className={cn("relative isolate overflow-hidden", className)}
+      className={clsx("relative isolate overflow-hidden", className)}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
@@ -113,7 +116,7 @@ export function SceneSlot({
       {fallback ? (
         <div
           data-scene-poster=""
-          className={cn(
+          className={clsx(
             "absolute inset-0 -z-10 transition-opacity duration-(--duration-slow) ease-out",
             ready && "opacity-0",
           )}

@@ -1,0 +1,5 @@
+/* Everything, for the admin area and the temporary foundation page. */
+@import "tailwindcss" source("..");
+@import "./tokens.css";
+@import "./home.css";
+@import "./base.css";

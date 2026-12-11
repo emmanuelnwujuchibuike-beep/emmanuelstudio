@@ -1,0 +1,171 @@
+/* ============================================================================
+   PORTFOLIO (Part 06). Loaded only by /work and its project pages.
+   ============================================================================ */
+
+.work-title {
+  font-family: var(--font-heading);
+  font-size: clamp(3.5rem, 1rem + 12vw, 13rem);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  font-weight: 700;
+}
+
+/* ---- Filters: large type, set like a sentence -------------------------- */
+.filter-headline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.25rem, 0.5rem + 2vw, 2.75rem);
+  margin-inline-start: -0.25rem;
+}
+.filter-choice {
+  display: inline-flex;
+  align-items: baseline;
+  min-height: 2.75rem;
+  cursor: pointer;
+  text-align: start;
+  color: var(--ink-muted);
+  transition: color var(--duration-fast);
+}
+.filter-choice:hover,
+.filter-choice[aria-pressed="true"] {
+  color: var(--ink);
+}
+.filter-headline .filter-choice {
+  align-items: flex-start;
+  padding: 0.35em 0.25rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+.filter-headline .filter-choice[aria-pressed="true"] > span:first-child {
+  text-decoration: underline;
+  text-decoration-color: var(--champagne);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+}
+.filter-count {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: 0.35em;
+}
+.filter-index li {
+  border-top: 1px solid var(--line);
+}
+.filter-index li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.filter-index .filter-choice {
+  width: 100%;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.7rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.filter-index .filter-choice > span:first-child {
+  transition: translate var(--duration-base) var(--ease-out);
+}
+.filter-index .filter-choice[aria-pressed="true"] {
+  font-weight: 600;
+}
+.filter-index .filter-choice[aria-pressed="true"] > span:first-child {
+  translate: 0.75rem 0;
+}
+
+/* ---- The index of work -------------------------------------------------- */
+.work-grid {
+  display: grid;
+  gap: clamp(3.5rem, 2rem + 6vw, 8rem) 2rem;
+}
+.work-grid .project-frame {
+  aspect-ratio: 4 / 3;
+}
+@media (width >= 64rem) {
+  .work-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .work-grid > [data-slot="lead"],
+  .work-grid > [data-slot="wide"] {
+    grid-column: 1 / -1;
+  }
+  .work-grid > [data-slot="left"] {
+    grid-column: 1 / 8;
+  }
+  .work-grid > [data-slot="right"] {
+    grid-column: 9 / -1;
+    margin-top: 11rem;
+  }
+  .work-grid > [data-slot="lead"] .project-frame {
+    aspect-ratio: 16 / 9;
+  }
+  .work-grid > [data-slot="right"] .project-frame {
+    aspect-ratio: 4 / 5;
+  }
+  .work-grid > [data-slot="wide"] article {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+    column-gap: 2rem;
+  }
+  .work-grid > [data-slot="wide"] .project-frame {
+    grid-column: 4 / -1;
+    grid-row: 1;
+    aspect-ratio: 16 / 10;
+  }
+  .work-grid > [data-slot="wide"] article > :last-child {
+    grid-column: 1 / 4;
+    grid-row: 1;
+  }
+}
+@media (width >= 40rem) and (width < 64rem) {
+  .work-grid > [data-slot="right"] {
+    margin-left: 22%;
+  }
+  .work-grid > [data-slot="left"] {
+    margin-right: 10%;
+  }
+}
+
+/* Films keep their own shape, so nothing in the frame is cut off. */
+.work-grid > li article[data-film] .project-frame {
+  aspect-ratio: 16 / 9;
+}
+
+/* A filtered list settles into place. */
+@media (prefers-reduced-motion: no-preference) {
+  ul[data-filtered] > li {
+    animation: work-settle 500ms var(--ease-out);
+  }
+}
+@keyframes work-settle {
+  from {
+    translate: 0 1.5rem;
+    opacity: 0.4;
+  }
+}
+
+/* ---- Film ---------------------------------------------------------------- */
+.hover-preview {
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+.hover-preview[data-on] {
+  opacity: 1;
+}
+.play-disc {
+  transition: scale var(--duration-base) var(--ease-out);
+}
+@media (hover: hover) {
+  button:hover > .play-disc {
+    scale: 1.08;
+  }
+}
+
+/* Film covers fill their frame, so they do not drift. */
+article[data-film] .project-media {
+  animation: none;
+}

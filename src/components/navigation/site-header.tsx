@@ -3,17 +3,20 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { ButtonLink } from "@/components/ui/button";
 import { primaryCta, primaryNav } from "@/config/navigation";
-import { BrandMark, type BrandIdentity } from "@/features/branding";
+import { BrandMark, getBrandContactEmail, getBrandInitials, getBrandSocialLinks, type BrandIdentity } from "@/features/branding";
 import { MobileMenu } from "./mobile-menu";
+import { HeaderTone } from "./header-tone";
 import { NavLink } from "./nav-link";
+import { ThemeSwitch } from "./theme-toggle";
 
 /**
  * Global public header (Server Component). Only the nav links (active
  * state), the mobile menu and nothing else ship JavaScript.
  *
  * - Sticky, in normal flow: it reserves its own height, so nothing jumps.
- * - Transparent at the top of the page; gains a quiet surface and hairline
- *   once the page scrolls (driven by `html[data-scrolled]`, see ScrollState).
+ * - Always transparent. Once the page scrolls, a clear blur (no colour) keeps
+ *   its text readable, and the text turns light or dark to suit the section
+ *   beneath it (see HeaderTone).
  * - Anchored during page transitions (`view-transition-name: site-header`)
  *   so only the content below it changes.
  * - Desktop links from `lg`; below that, the dedicated mobile menu.
@@ -23,17 +26,17 @@ export function SiteHeader({ brand }: { brand: BrandIdentity }) {
     <header
       className={
         "site-header sticky top-0 z-(--z-header) pt-[env(safe-area-inset-top)] " +
-        "border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-(--duration-base) ease-out " +
-        "in-data-scrolled:border-line in-data-scrolled:bg-canvas/80 in-data-scrolled:backdrop-blur-md in-data-scrolled:backdrop-saturate-150"
+        "border-b border-transparent text-ink transition-colors duration-(--duration-base) ease-out"
       }
     >
+      <HeaderTone />
       <Container className="flex h-(--header-height) items-center justify-between gap-6">
         <Link
           href="/"
-          aria-label={`${brand.brandName} — home`}
+          aria-label={`${getBrandInitials(brand)}, ${brand.brandName} — home`}
           className="-mx-1 min-w-0 shrink rounded-sm px-1 py-1 transition-opacity duration-(--duration-fast) hover:opacity-80"
         >
-          <BrandMark brand={brand} size="sm" className="lg:[&_img]:h-7 lg:[&>span:last-child]:text-base" />
+          <BrandMark brand={brand} size="sm" initials className="[&>span:last-child]:text-xl lg:[&_img]:h-7 lg:[&>span:last-child]:text-[1.375rem]" />
         </Link>
 
         <nav aria-label="Main" data-nav="desktop" className="hidden lg:block">
@@ -49,6 +52,9 @@ export function SiteHeader({ brand }: { brand: BrandIdentity }) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
+          <div className="hidden lg:block">
+            <ThemeSwitch />
+          </div>
           <ButtonLink
             href={primaryCta.href}
             size="sm"
@@ -64,7 +70,14 @@ export function SiteHeader({ brand }: { brand: BrandIdentity }) {
             {primaryCta.label}
           </ButtonLink>
           <div className="lg:hidden">
-            <MobileMenu items={primaryNav} cta={primaryCta} />
+            <MobileMenu
+              logo={<BrandMark brand={brand} size="sm" initials className="[&>span:last-child]:text-xl" />}
+              brandName={`${getBrandInitials(brand)}, ${brand.brandName}`}
+              email={getBrandContactEmail(brand)}
+              socials={getBrandSocialLinks(brand)}
+              items={primaryNav}
+              cta={primaryCta}
+            />
           </div>
         </div>
       </Container>

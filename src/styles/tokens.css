@@ -10,7 +10,7 @@
  * to these variables and automatically follow surface scopes.
  *
  * Surface scopes:
- *   default            → dark (near-black) surfaces
+ *   default            → dark, or warm carton when html[data-theme="light"]
  *   [data-surface="light"] → warm ivory "paper" surfaces for editorial
  *                            contrast sections. Nest freely.
  * ============================================================================
@@ -77,7 +77,11 @@
 /* Dark semantic roles — the default, and re-applicable inside a light
    scope with [data-surface="dark"] (e.g. previews of the dark site). */
 :root,
-[data-surface="dark"] {
+[data-surface="dark"],
+[data-surface="indigo"],
+[data-tone="dark"],
+.mobile-nav,
+body:has(.hero-wall) .site-header:not([data-tone]) {
   color-scheme: dark;
 
   /* ---- Semantic roles: dark (default) ----------------------------------- */
@@ -90,7 +94,7 @@
 
   --ink: #f2f0eb;
   --ink-secondary: #b3b0ab;
-  --ink-muted: #76747d;
+  --ink-muted: #8b8992;
   --ink-inverse: var(--es-black);
 
   --line: rgb(255 255 255 / 0.08);
@@ -131,13 +135,12 @@
   );
 }
 
-[data-surface="dark"] {
-  background-color: var(--canvas);
-  color: var(--ink);
-}
-
-/* Light "paper" surface scope — editorial contrast sections. */
-[data-surface="light"] {
+/* Light: the whole site in light mode (html[data-theme], set before first
+   paint in the root layout), and the "paper" sections unless the site is dark. */
+:root[data-theme="light"],
+:root[data-theme="light"] .mobile-nav,
+:root:not([data-theme="dark"]) :is([data-surface="light"], [data-surface="champagne"], [data-surface="carton"]),
+.site-header[data-tone="light"] {
   color-scheme: light;
 
   --canvas: var(--es-ivory-100);
@@ -149,7 +152,7 @@
 
   --ink: #121216;
   --ink-secondary: #4a4852;
-  --ink-muted: #7b7884;
+  --ink-muted: #66636f;
   --ink-inverse: var(--es-ivory-100);
 
   --line: rgb(18 18 22 / 0.1);
@@ -160,7 +163,7 @@
   --accent-violet-soft: var(--es-violet-400);
   --accent-electric: var(--es-electric-600);
   --accent-electric-soft: var(--es-electric-400);
-  --champagne: var(--es-champagne-500);
+  --champagne: #7a6535;
   --champagne-soft: var(--es-champagne-300);
 
   --success: #2f8f66;
@@ -177,7 +180,66 @@
   --shadow-md: 0 8px 24px -8px rgb(18 18 22 / 0.16);
   --shadow-lg: 0 24px 64px -16px rgb(18 18 22 / 0.22);
   --shadow-inset-top: inset 0 1px 0 rgb(255 255 255 / 0.8);
+}
 
+[data-surface] {
   background-color: var(--canvas);
   color: var(--ink);
+}
+
+/* Light mode: warm carton for the page, ivory paper for its light sections. */
+:root[data-theme="light"],
+:root[data-theme="light"] .mobile-nav {
+  --canvas: #eadfcb;
+  --canvas-raised: #f2e9d9;
+  --surface: #f2e9d9;
+  --surface-raised: #f9f3e8;
+  --surface-overlay: #dfd1b8;
+  --surface-glass: rgb(242 233 217 / 0.72);
+  --ink-muted: #58535e;
+  --champagne: #65511f;
+}
+
+/* Dark mode: the light sections turn to night, each keeping its own warmth. */
+:root[data-theme="dark"] [data-surface="light"] {
+  --canvas: var(--es-graphite-900);
+  --canvas-raised: var(--es-graphite-850);
+}
+:root[data-theme="dark"] [data-surface="champagne"] {
+  --canvas: #221d14;
+  --canvas-raised: #2c261b;
+  --ink-secondary: #cfc5b0;
+}
+:root[data-theme="dark"] [data-surface="carton"] {
+  --canvas: #100e0b;
+  --canvas-raised: #1c1915;
+}
+
+/* Carton: the guide's warm cardboard. */
+:root:not([data-theme="dark"]) [data-surface="carton"] {
+  --canvas: #e4d2b0;
+  --canvas-raised: #f0e4cc;
+  --ink-muted: #534d52;
+  --ink-secondary: #423e42;
+  --champagne: #5f4b1c;
+}
+
+/* Solid champagne: the light scope on a metallic ground (homepage only). */
+:root:not([data-theme="dark"]) [data-surface="champagne"] {
+  --canvas: #d8c6a0;
+  --canvas-raised: var(--es-champagne-200);
+  --ink-secondary: #37332b;
+  --ink-muted: #4d4636;
+  --line: rgb(18 18 22 / 0.18);
+  --line-strong: rgb(18 18 22 / 0.32);
+  --focus-ring: var(--es-black);
+}
+
+/* Deep indigo: the dark scope in a cooler key (homepage only). */
+[data-surface="indigo"] {
+  --canvas: #15133a;
+  --canvas-raised: #1c1a49;
+  --ink-secondary: #c3c0dc;
+  --line: rgb(183 171 255 / 0.18);
+  --line-strong: rgb(183 171 255 / 0.36);
 }

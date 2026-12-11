@@ -1,14 +1,8 @@
-// Part 04 end-to-end check: the homepage hero and its 3D sculpture, in real
-// headless Chrome (GPU-backed WebGL) against a running production server.
+// End-to-end check of the hero, the studio guide (the talking orb) and the
+// light and dark themes, in real headless Chrome against a production server.
 //
 //   npm run build && npm start              (in another terminal)
 //   npm run test:hero -- http://localhost:3000 ./tmp-screens
-//
-// Covers: content and CTAs, layout at 1440/1920/390/430 (no overflow, no
-// text over the object), deferred mount + poster crossfade, live animation,
-// reduced motion (static frame, no render loop), pausing off screen, GPU
-// cleanup on navigation, the no-WebGL fallback, three.js kept out of other
-// pages, console/hydration errors, and LCP / CLS / TBT under throttling.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { launchBrowser, sleep } from "./lib/cdp.mjs";
@@ -22,21 +16,6 @@ const check = (name, pass, detail = "") => {
   results.push(pass);
   console.log(`${pass ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
 };
-
-const GPU = ["--enable-gpu", "--use-angle=d3d11", "--ignore-gpu-blocklist"];
-const SLOT = "[data-scene-poster]";
-const posterGone = `document.querySelector(${JSON.stringify(SLOT)})?.classList.contains("opacity-0")`;
-
-// Counts WebGL draw calls so "is it rendering?" can be measured exactly.
-const DRAW_COUNTER = `
-  window.__draws = 0;
-  for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) {
-    if (!C) continue;
-    for (const m of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
-      const orig = C.prototype[m];
-      if (orig) C.prototype[m] = function (...a) { window.__draws++; return orig.apply(this, a); };
-    }
-  }`;
 const PERF_OBSERVERS = `
   window.__perf = { lcp: 0, lcpEl: "", cls: 0, tbt: 0, fcp: 0 };
   new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__perf.lcp = e.startTime; window.__perf.lcpEl = (e.element?.tagName ?? "") + (e.element?.id ? "#" + e.element.id : ""); } }).observe({ type: "largest-contentful-paint", buffered: true });
@@ -51,167 +30,150 @@ const PERF_OBSERVERS = `
     else window.__perf.tbt += blocking;
   } }).observe({ type: "longtask", buffered: true });`;
 
-const ignorable = (m) => /THREE\.Clock: This module has been deprecated/.test(m);
-const draws = (b) => b.ev("window.__draws");
 async function setSize(b, w, h, dpr, mobile) {
   await b.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: dpr, mobile });
   await b.send("Emulation.setTouchEmulationEnabled", { enabled: mobile });
 }
+const media = (b, features) => b.send("Emulation.setEmulatedMedia", { features: Object.entries(features).map(([name, value]) => ({ name, value })) });
 
-// ---------------------------------------------------------------- 1. Live
+// -------------------------------------------------------------- 1. Hero
 {
-  const b = await launchBrowser({ args: GPU });
-  await b.send("Page.addScriptToEvaluateOnNewDocument", { source: DRAW_COUNTER });
-
-  // Server-rendered HTML: content, CTAs, poster, no canvas yet.
+  const b = await launchBrowser();
   const html = await (await fetch(base + "/")).text();
-  check("SSR: one <h1> with the positioning statement", (html.match(/<h1/g) ?? []).length === 1 && /I design and build digital experiences/.test(html));
-  check("SSR: poster image is in the initial HTML (priority)", /hero-poster[^"]*\.webp/.test(html) && /fetchPriority="high"|fetchpriority="high"/.test(html));
-  check("SSR: no <canvas> in the initial HTML", !/<canvas/.test(html));
+  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].trim() ?? "";
+  const brand = html.match(/aria-label="[A-Z]+, ([^"]+) — home"/)?.[1] ?? "";
+  check("SSR: one <h1>, and it is the name", (html.match(/<h1/g) ?? []).length === 1 && h1 === brand && brand.length > 0, h1);
+  check("SSR: the positioning statement follows", /Websites, apps and video/.test(html));
+  check("SSR: no <canvas>: the hero needs no 3D engine", !/<canvas/.test(html));
 
-  for (const [name, w, h, dpr, mobile] of [["1440", 1440, 900, 1, false], ["1920", 1920, 1080, 1, false], ["390", 390, 844, 2, true], ["430", 430, 932, 2, true]]) {
-    await setSize(b, w, h, dpr, mobile);
-    await b.goto(base + "/");
-    const ready = await b.waitFor(posterGone, 30000);
-    await sleep(1500);
-    const m = await b.ev(`(() => {
-      const plain = (r) => ({ top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width });
-      const h1 = plain(document.querySelector("#hero-title").getBoundingClientRect());
-      const slot = plain(document.querySelector("[data-scene-poster]").parentElement.getBoundingClientRect());
-      const ctas = [...document.querySelectorAll("section[aria-labelledby=hero-title] a")].map((a) => {
-        const r = a.getBoundingClientRect();
-        const onScreen = r.bottom <= innerHeight;
-        return { href: a.getAttribute("href"), hit: !onScreen || document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest("a") === a, bottom: r.bottom };
-      });
-      return { overflow: document.documentElement.scrollWidth > innerWidth, h1, slot, ctas, canvas: !!document.querySelector("canvas") };
-    })()`);
-    check(`${name}: live scene mounted and poster crossfaded`, ready && m.canvas);
-    check(`${name}: no horizontal overflow`, !m.overflow);
-    if (mobile) {
-      check(`${name}: sculpture sits above the text (no overlap)`, m.slot.bottom <= m.h1.top + 1, `slot bottom ${Math.round(m.slot.bottom)} / h1 top ${Math.round(m.h1.top)}`);
-      check(`${name}: headline starts within the first screen`, m.h1.top < h, `h1 top ${Math.round(m.h1.top)}`);
-    } else {
-      // The object is drawn inside the slot's central ~80%: headline must end before it.
-      check(`${name}: headline clear of the sculpture`, m.h1.right <= m.slot.left + m.slot.width * 0.1, `h1 right ${Math.round(m.h1.right)} / object from ~${Math.round(m.slot.left + m.slot.width * 0.1)}`);
-      check(`${name}: CTAs visible in the first screen`, m.ctas.every((c) => c.bottom <= h));
-    }
-    check(`${name}: CTAs clickable (scene never blocks)`, m.ctas.length === 2 && m.ctas.every((c) => c.hit) && m.ctas[0].href === "/contact" && m.ctas[1].href === "/work");
-    await b.screenshot(join(outDir, `hero-${name}.png`));
-  }
-
-  // Animation running, then paused off screen.
-  await setSize(b, 1440, 900, 1, false);
-  await b.goto(base + "/");
-  await b.waitFor(posterGone, 30000);
-  let d0 = await draws(b);
-  await sleep(1000);
-  const running = (await draws(b)) - d0;
-  check("Animates: render loop runs while visible", running > 30, `${running} draw calls / s`);
-
-  await b.ev(`document.body.insertAdjacentHTML("beforeend", '<div id="__spacer" style="height:300vh"></div>'); window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })`);
-  await sleep(600);
-  d0 = await draws(b);
-  await sleep(1200);
-  const offscreen = (await draws(b)) - d0;
-  check("Pauses: no rendering while scrolled off screen", offscreen === 0, `${offscreen} draw calls in 1.2 s`);
-  await b.ev(`document.getElementById("__spacer").remove(); window.scrollTo({ top: 0, behavior: "instant" })`);
-  await sleep(600);
-  d0 = await draws(b);
-  await sleep(600);
-  check("Resumes when scrolled back", (await draws(b)) - d0 > 10);
-
-  // Pointer: moving the mouse changes nothing about clickability and is passive.
-  await b.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1300, y: 200 });
-  await sleep(300);
-  check("Pointer movement keeps rendering smoothly (no errors)", b.consoleErrors.filter((m) => !ignorable(m)).length === 0);
-
-  // GPU cleanup on client navigation away from the hero.
-  await b.ev(`window.__heroCanvas = document.querySelector("canvas")`);
-  await b.click('header.site-header nav[data-nav="desktop"] a[href="/work"]');
-  await b.waitFor(`location.pathname === "/work"`, 10000);
-  await sleep(1200);
-  const cleanup = await b.ev(`(() => { const c = window.__heroCanvas; const gl = c.getContext("webgl2") || c.getContext("webgl"); return { lost: gl ? gl.isContextLost() : true, inDom: document.contains(c), canvases: document.querySelectorAll("canvas").length }; })()`);
-  check("GPU cleanup: canvas removed and WebGL context released on navigation", cleanup.lost && !cleanup.inDom && cleanup.canvases === 0, JSON.stringify(cleanup));
-  d0 = await draws(b);
-  await sleep(800);
-  check("No rendering after leaving the page", (await draws(b)) - d0 === 0);
-
-  // Back to home: scene rebuilds cleanly.
-  await b.click('header.site-header nav[data-nav="desktop"] a[href="/"]');
-  await b.waitFor(`location.pathname === "/"`, 10000);
-  check("Returning home re-mounts the scene", await b.waitFor(`!!document.querySelector("canvas") && ${posterGone}`, 20000));
-
-  const errs = b.consoleErrors.filter((m) => !ignorable(m));
-  check("Console: no errors, warnings or hydration mismatches", errs.length === 0, errs.join(" | "));
-  b.close();
-}
-
-// ---------------------------------------------------------- 2. Reduced motion
-{
-  const b = await launchBrowser({ args: GPU });
-  await b.send("Page.addScriptToEvaluateOnNewDocument", { source: DRAW_COUNTER });
-  await b.reducedMotion(true);
-  await setSize(b, 1440, 900, 1, false);
-  await b.goto(base + "/");
-  const ready = await b.waitFor(posterGone, 30000);
-  await sleep(2000);
-  const d0 = await draws(b);
-  await b.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1200, y: 300 });
-  await sleep(1500);
-  const idle = (await draws(b)) - d0;
-  check("Reduced motion: still frame rendered", ready);
-  check("Reduced motion: no render loop, pointer ignored", idle === 0, `${idle} draw calls in 1.5 s`);
-  const anim = await b.ev(`document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity).length`);
-  check("Reduced motion: no infinite CSS animations", anim === 0);
-  b.close();
-}
-
-// -------------------------------------------------------------- 3. No WebGL
-{
-  const b = await launchBrowser({ args: ["--disable-3d-apis", "--disable-webgl"] });
-  for (const [name, w, h, dpr, mobile] of [["1440", 1440, 900, 1, false], ["390", 390, 844, 2, true]]) {
+  for (const [name, w, h, dpr, mobile] of [["320", 320, 640, 2, true], ["390", 390, 844, 2, true], ["430", 430, 932, 2, true], ["1440", 1440, 900, 1, false], ["1920", 1920, 1080, 1, false]]) {
     await setSize(b, w, h, dpr, mobile);
     await b.goto(base + "/");
     await sleep(2500);
-    const s = await b.ev(`(() => {
-      const img = document.querySelector("[data-scene-poster] img");
-      return { canvases: document.querySelectorAll("canvas").length, poster: !!img && img.complete && img.naturalWidth > 0,
-        opacity: getComputedStyle(document.querySelector("[data-scene-poster]")).opacity,
-        scripts: [...performance.getEntriesByType("resource")].filter((r) => r.initiatorType === "script").map((r) => r.name) };
+    const m = await b.ev(`(() => {
+      const h1 = document.querySelector("#hero-title").getBoundingClientRect();
+      const ctas = [...document.querySelectorAll("section[aria-labelledby=hero-title] a")].map((a) => {
+        const r = a.getBoundingClientRect();
+        return { href: a.getAttribute("href"), bottom: r.bottom, hit: r.bottom > innerHeight || document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest("a") === a };
+      });
+      const imgs = [...document.querySelectorAll(".hero-wall img")].filter((i) => { const r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0 && r.left < innerWidth; });
+      const mark = document.querySelector(".site-header a[aria-label$='— home']");
+      return { overflow: document.documentElement.scrollWidth > innerWidth, bottom: h1.bottom, right: h1.right, ctas, imgs: imgs.length, broken: imgs.filter((i) => i.complete && !i.naturalWidth).length, mark: mark.textContent.trim() };
     })()`);
-    check(`No WebGL ${name}: static poster shown, no canvas`, s.canvases === 0 && s.poster && s.opacity === "1");
-    let three = false;
-    for (const src of s.scripts) if (/THREE\.WebGLRenderer|WebGLRenderer: /.test(await (await fetch(src)).text())) three = true;
-    check(`No WebGL ${name}: three.js never downloaded`, !three, `${s.scripts.length} scripts checked`);
-    await b.screenshot(join(outDir, `hero-fallback-${name}.png`));
+    const initials = brand.split(/\s+/).map((word) => word[0]).join("").toUpperCase();
+    check(`${name}: header shows the initials`, m.mark === initials, m.mark);
+    check(`${name}: no horizontal overflow`, !m.overflow);
+    check(`${name}: the name is in the first screen`, m.bottom <= h && m.right <= w, `bottom ${Math.round(m.bottom)}`);
+    check(`${name}: picture wall shown, nothing broken`, m.imgs >= 6 && m.broken === 0, `${m.imgs} pictures`);
+    check(`${name}: both buttons work`, m.ctas.length === 2 && m.ctas.every((c) => c.hit) && m.ctas[0].href === "/work" && m.ctas[1].href === "/start-a-project");
+    if (!mobile) check(`${name}: buttons in the first screen`, m.ctas.every((c) => c.bottom <= h));
+    await b.screenshot(join(outDir, `hero-${name}.png`));
   }
   b.close();
 }
 
-// ------------------------------------------- 4. three.js absent elsewhere
+// ------------------------------------------------- 2. Guide and themes
 {
-  const b = await launchBrowser({ args: GPU });
-  const pagesWithThree = [];
-  for (const path of ["/work", "/products", "/services", "/about", "/contact", "/privacy", "/terms"]) {
-    await b.goto(base + path);
-    await sleep(1500);
-    const scripts = await b.ev(`[...performance.getEntriesByType("resource")].filter((r) => r.initiatorType === "script").map((r) => r.name)`);
-    for (const src of scripts) if (/THREE\.WebGLRenderer|WebGLRenderer: /.test(await (await fetch(src)).text())) pagesWithThree.push(path);
-  }
-  check("three.js not loaded on any other public page", pagesWithThree.length === 0, pagesWithThree.join(", "));
+  const b = await launchBrowser();
+  await b.send("Page.addScriptToEvaluateOnNewDocument", { source: PERF_OBSERVERS });
+  await b.send("Network.enable");
+  await media(b, { "prefers-color-scheme": "light" });
+  await setSize(b, 1440, 900, 1, false);
+  b.requests.length = 0;
+  await b.goto(base + "/");
+  await sleep(1500);
+  check("Guide: nothing downloaded before it is reached", !b.requests.some((u) => /\/media\/guide\/.*\.(mp3|mp4)/.test(u)));
+  await b.ev(`document.querySelector("#guide").scrollIntoView({ block: "center", behavior: "instant" })`);
+  await sleep(2500);
+  const playing = `(() => { const v = document.querySelector(".orb video"); return !v.paused && v.currentTime > 0; })()`;
+  check("Guide: the orb moves once in view", await b.ev(playing));
+  check("Guide: silent until the visitor has clicked or tapped", !b.requests.some((u) => /\.mp3/.test(u)));
+  check("Guide: six suggestions", (await b.ev(`document.querySelectorAll("#guide ul button").length`)) === 6);
 
-  // Home: three.js arrives only after the load event (deferred), never in the initial HTML.
-  const html = await (await fetch(base + "/")).text();
-  const initial = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => new URL(m[1], base).href);
-  let inInitial = false;
-  for (const src of initial) if (/THREE\.WebGLRenderer|WebGLRenderer: /.test(await (await fetch(src)).text())) inInitial = true;
-  check("Home: three.js is not in the initial script tags", !inInitial, `${initial.length} initial scripts`);
+  await b.click("#guide ul li:nth-child(1) button");
+  await sleep(1500);
+  const first = await b.ev(`({ id: document.querySelector("[data-guide-answer]").dataset.guideAnswer, speaking: document.querySelector(".orb").hasAttribute("data-speaking"), loud: +getComputedStyle(document.querySelector(".orb")).getPropertyValue("--loud") })`);
+  check("Guide: a suggestion is answered out loud", first.id === "website" && first.speaking && b.requests.some((u) => u.endsWith("/media/guide/website.mp3")), JSON.stringify(first));
+
+  const ask = async (question) => {
+    await b.ev(`document.querySelector("#guide-question").value = ${JSON.stringify(question)}; document.querySelector("#guide form").requestSubmit()`);
+    await sleep(350);
+    return b.ev(`({ id: document.querySelector("[data-guide-answer]").dataset.guideAnswer })`);
+  };
+  const wrong = [];
+  for (const [question, id] of [
+    ["How much does a website cost?", "price"],
+    ["can you fix my slow website", "improve"],
+    ["I want a landing page", "website"],
+    ["do you build mobile apps?", "app"],
+    ["I need a motion graphics advert", "video"],
+    ["how long will it take", "time"],
+    ["Are you available for hire?", "hire"],
+    ["how can I contact you", "contact"],
+    ["can I see your previous work", "work"],
+    ["I want to partner with you", "collaborate"],
+    ["who looks after it and keeps it updated?", "maintain"],
+    ["I'm not sure which technology to choose", "consult"],
+    ["do you sell templates", "products"],
+    ["are you a robot?", "about"],
+    ["thank you", "thanks"],
+    ["hello", "hello"],
+    ["zxqv blorp", "unknown"],
+  ]) {
+    const got = await ask(question);
+    if (got.id !== id) wrong.push(`"${question}" → ${got.id}, not ${id}`);
+  }
+  check("Guide: 17 different questions reach the right recorded answer", wrong.length === 0, wrong.join("; "));
+  check("Guide: every request stays on this site (no AI service)", b.requests.every((u) => u.startsWith(base) || /^(data|blob):/.test(u)), b.requests.filter((u) => !u.startsWith(base) && !/^(data|blob):/.test(u)).join(" "));
+  const clips = await Promise.all(["hello", "help", "website", "app", "improve", "video", "maintain", "consult", "products", "price", "time", "hire", "collaborate", "contact", "work", "unknown", "thanks", "about"].map(async (id) => (await fetch(`${base}/media/guide/${id}.mp3`)).ok));
+  check("Guide: all 18 recordings exist", clips.every(Boolean));
+
+  await b.ev(`window.scrollTo({ top: document.querySelector("#guide").offsetTop + 1800, behavior: "instant" })`);
+  await sleep(1500);
+  check("Guide: offers help when scrolled past", await b.ev(`/Need help with something/.test(document.querySelector(".guide-offer")?.textContent ?? "")`));
+  check("Guide: the offer is spoken", b.requests.some((u) => u.endsWith("/media/guide/help.mp3")));
+  check("Guide: the orb rests off screen", !(await b.ev(playing)));
+  await b.click(".guide-offer > button:first-child");
+  await sleep(1500);
+  check("Guide: the offer leads back to the question box", await b.ev(`document.activeElement.id === "guide-question" && !document.querySelector(".guide-offer")`));
+
+  // Themes
+  const tone = `(() => { const c = (s) => getComputedStyle(document.querySelector(s)).backgroundColor; return { theme: document.documentElement.dataset.theme, guide: c("#guide"), body: getComputedStyle(document.body).backgroundColor, hero: c(".hero") }; })()`;
+  const light = await b.ev(tone);
+  check("Light device: carton below the hero, hero stays dark", light.theme === "light" && light.guide === "rgb(228, 210, 176)" && /rgb\((\d|1\d), /.test(light.hero), JSON.stringify(light));
+  await media(b, { "prefers-color-scheme": "dark" });
+  await sleep(400);
+  const dark = await b.ev(tone);
+  check("Dark device: the sections turn dark at once", dark.theme === "dark" && dark.guide === "rgb(16, 14, 11)", JSON.stringify(dark));
+  await setSize(b, 390, 844, 2, true);
+  await b.goto(base + "/");
+  await sleep(1200);
+  await b.click('.site-header button[aria-haspopup="dialog"]');
+  await sleep(700);
+  check("Menu: Device, Light and Dark choices", (await b.ev(`[...document.querySelectorAll("dialog[open] fieldset label")].map((l) => l.textContent).join()`)) === "Device,Light,Dark");
+  await b.ev(`document.querySelector('dialog[open] input[value="light"]').click()`);
+  await sleep(400);
+  check("Menu: choosing Light overrides a dark device", (await b.ev(tone)).theme === "light");
+  await b.screenshot(join(outDir, "menu-light-390.png"));
+  await b.goto(base + "/work");
+  await sleep(800);
+  check("The choice is remembered on the next page", await b.ev(`document.documentElement.dataset.theme === "light"`));
+  await b.ev(`localStorage.removeItem("theme")`);
+
+  // Reduced motion
+  await media(b, { "prefers-reduced-motion": "reduce" });
+  await b.goto(base + "/#guide");
+  await sleep(2500);
+  check("Reduced motion: the orb stays a still picture", await b.ev(`!document.querySelector(".orb video").hasAttribute("src")`));
+  const moving = await b.ev(`document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity).length`);
+  check("Reduced motion: nothing loops", moving === 0);
+  check("Console: no errors, warnings or hydration mismatches", b.consoleErrors.length === 0, b.consoleErrors.join(" | "));
   b.close();
 }
 
-// ------------------------------------------------------- 5. Performance
+// ------------------------------------------------------- 3. Performance
 {
-  const b = await launchBrowser({ args: GPU });
+  const b = await launchBrowser();
   await b.send("Page.addScriptToEvaluateOnNewDocument", { source: PERF_OBSERVERS });
   await b.send("Network.enable");
   await b.send("Network.setCacheDisabled", { cacheDisabled: true });
@@ -227,11 +189,12 @@ async function setSize(b, w, h, dpr, mobile) {
     await b.send("Emulation.setCPUThrottlingRate", { rate: cpu });
     await b.send("Network.emulateNetworkConditions", net ?? { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
     await b.goto(base + "/");
-    await b.waitFor(posterGone, 40000);
     await sleep(3000);
     const p = await b.ev("window.__perf");
-    console.log(`      ${label}: FCP ${Math.round(p.fcp)} ms · LCP ${Math.round(p.lcp)} ms (${p.lcpEl}) · CLS ${p.cls.toFixed(4)} · TBT ${Math.round(p.tbt)} ms before load · ${Math.round(p.tbtScene)} ms while the deferred scene mounts`);
-    check(`${label}: LCP < 2 s`, p.lcp > 0 && p.lcp < 2000, `${Math.round(p.lcp)} ms`);
+    console.log(`      ${label}: FCP ${Math.round(p.fcp)} ms · LCP ${Math.round(p.lcp)} ms (${p.lcpEl}) · CLS ${p.cls.toFixed(4)} · TBT ${Math.round(p.tbt)} ms before load`);
+    // The site's performance budget.
+    check(`${label}: FCP < 1.6 s`, p.fcp > 0 && p.fcp < 1600, `${Math.round(p.fcp)} ms`);
+    check(`${label}: LCP < 1.6 s`, p.lcp > 0 && p.lcp < 1600, `${Math.round(p.lcp)} ms`);
     check(`${label}: CLS < 0.1`, p.cls < 0.1, p.cls.toFixed(4));
   }
   b.close();

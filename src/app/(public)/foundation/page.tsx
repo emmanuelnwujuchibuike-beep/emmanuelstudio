@@ -1,3 +1,4 @@
+import "@/styles/full.css";
 import type { Metadata } from "next";
 import { ArrowRight, Info, Plus } from "lucide-react";
 import { Reveal } from "@/components/animations/reveal";

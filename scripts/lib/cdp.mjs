@@ -23,7 +23,7 @@ export async function launchBrowser({ chromePath = process.env.CHROME_PATH ?? "C
     { stdio: "ignore" },
   );
   let target;
-  for (let i = 0; i < 60 && !target; i++) {
+  for (let i = 0; i < 200 && !target; i++) {
     await sleep(200);
     try {
       target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page");
@@ -37,6 +37,11 @@ export async function launchBrowser({ chromePath = process.env.CHROME_PATH ?? "C
   const pending = new Map();
   const listeners = new Set();
   const consoleErrors = [];
+  /** Every URL requested by the page or its workers (see watchWorkers). */
+  const requests = [];
+  /** Sessions of the page's live web workers. */
+  const workers = new Set();
+  let workerScript = "";
   ws.addEventListener("message", (e) => {
     const m = JSON.parse(e.data);
     if (m.id && pending.has(m.id)) {
@@ -47,15 +52,28 @@ export async function launchBrowser({ chromePath = process.env.CHROME_PATH ?? "C
     if (m.method === "Runtime.consoleAPICalled" && (m.params.type === "error" || m.params.type === "warning"))
       consoleErrors.push(`[${m.params.type}] ` + m.params.args.map((a) => a.value ?? a.description).join(" ").slice(0, 300));
     if (m.method === "Log.entryAdded" && m.params.entry.level === "error") consoleErrors.push(`[log] ${m.params.entry.text.slice(0, 300)}`);
+    if (m.method === "Network.requestWillBeSent") requests.push(m.params.request.url);
+    if (m.method === "Target.attachedToTarget") void adopt(m.params);
+    if (m.method === "Target.detachedFromTarget") workers.delete(m.params.sessionId);
     for (const l of listeners) l(m);
   });
 
-  const send = (method, params = {}) =>
+  const send = (method, params = {}, sessionId) =>
     new Promise((resolve) => {
       const i = ++id;
       pending.set(i, resolve);
-      ws.send(JSON.stringify({ id: i, method, params }));
+      ws.send(JSON.stringify({ id: i, method, params, sessionId }));
     });
+  // A worker starts paused: instrument it, then let it run.
+  async function adopt({ sessionId, targetInfo }) {
+    if (targetInfo.type === "worker") {
+      workers.add(sessionId);
+      void send("Runtime.enable", {}, sessionId);
+      void send("Network.enable", {}, sessionId);
+      if (workerScript) void send("Runtime.evaluate", { expression: workerScript }, sessionId);
+    }
+    void send("Runtime.runIfWaitingForDebugger", {}, sessionId);
+  }
   const ev = async (expression) => {
     const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
     if (r.result?.exceptionDetails) throw new Error(`evaluate failed: ${r.result.exceptionDetails.exception?.description ?? expression.slice(0, 120)}`);
@@ -91,6 +109,21 @@ export async function launchBrowser({ chromePath = process.env.CHROME_PATH ?? "C
     ev,
     waitFor,
     consoleErrors,
+    requests,
+    workers,
+    /** Follow the page's workers, running `script` in each before its own code. */
+    async watchWorkers(script = "") {
+      workerScript = script;
+      await send("Network.enable");
+      await send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
+    },
+    /** Evaluates in every live worker; workers that end meanwhile are skipped. */
+    async evWorkers(expression) {
+      const all = await Promise.all(
+        [...workers].map((s) => Promise.race([send("Runtime.evaluate", { expression, returnByValue: true }, s), sleep(2000)])),
+      );
+      return all.map((r) => r?.result?.result?.value).filter((v) => v !== undefined);
+    },
     async goto(url) {
       const loaded = waitForLoad();
       await send("Page.navigate", { url });

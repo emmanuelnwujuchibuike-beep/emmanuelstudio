@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 
 interface SectionProps extends ComponentProps<"section"> {
   spacing?: "default" | "compact" | "none";
-  /** Flip to the warm ivory "paper" token scope. */
-  surface?: "dark" | "light";
+  /** Token scope: ivory "paper", solid champagne, warm carton or deep indigo. */
+  surface?: "dark" | "light" | "champagne" | "indigo" | "carton";
 }
 
 /** Vertical rhythm for page sections. Pair with <Container> inside. */
@@ -16,7 +16,7 @@ export function Section({
 }: SectionProps) {
   return (
     <section
-      data-surface={surface === "light" ? "light" : undefined}
+      data-surface={surface === "dark" ? undefined : surface}
       className={cn(
         "relative",
         spacing === "default" && "py-section",

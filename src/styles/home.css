@@ -1,0 +1,205 @@
+/* ============================================================================
+   HOMEPAGE (Part 05)
+   All motion is CSS scroll-driven or hover: no JavaScript, opacity and
+   transform only, and switched off for reduced motion. Browsers without
+   scroll timelines simply show everything in place.
+   ============================================================================ */
+
+.home-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  font-weight: 700;
+  text-wrap: balance;
+}
+.home-statement {
+  font-size: clamp(2.25rem, 1.2rem + 4.4vw, 6rem);
+  line-height: 0.98;
+}
+.home-display {
+  font-size: clamp(3rem, 1.6rem + 6vw, 8rem);
+  line-height: 0.92;
+}
+
+/* Drafting paper */
+.drafting {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+}
+.build-fig,
+.build-mini {
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.build-mini {
+  stroke-width: 5;
+}
+.build-fig .a,
+.build-mini .a {
+  stroke: var(--accent-electric);
+}
+.build-fig {
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+.build:not(:has(.build-row:hover)) .build-fig:nth-child(1),
+.build:has(.build-row:nth-child(1):hover) .build-fig:nth-child(1),
+.build:has(.build-row:nth-child(2):hover) .build-fig:nth-child(2),
+.build:has(.build-row:nth-child(3):hover) .build-fig:nth-child(3),
+.build:has(.build-row:nth-child(4):hover) .build-fig:nth-child(4),
+.build:has(.build-row:nth-child(5):hover) .build-fig:nth-child(5),
+.build:has(.build-row:nth-child(6):hover) .build-fig:nth-child(6),
+.build:has(.build-row:nth-child(7):hover) .build-fig:nth-child(7) {
+  opacity: 1;
+}
+.build-name {
+  transition: translate var(--duration-base) var(--ease-out), color var(--duration-fast);
+}
+@media (hover: hover) and (width >= 64rem) {
+  .build-row:hover .build-name {
+    translate: 0.75rem 0;
+    color: var(--accent-electric);
+  }
+}
+
+/* Hiring: warm stage light */
+.hire-stage {
+  background-image: radial-gradient(60% 50% at 88% 8%, rgb(216 198 160 / 0.13), transparent 70%);
+}
+.hire-row {
+  transition: background-color var(--duration-fast);
+}
+.project-media {
+  transition: scale var(--duration-cinematic) var(--ease-out);
+}
+@media (hover: hover) {
+  .hire-row:hover {
+    background-color: rgb(216 198 160 / 0.06);
+  }
+  .group\/project:hover .project-media {
+    scale: 1.025;
+  }
+}
+
+/* Before / after */
+.ba-before {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+.ba-line {
+  left: var(--split);
+}
+.before-after:has(input:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+/* Portrait: one swept corner, like a turned-back hem */
+.about-portrait {
+  border-radius: 0.25rem 0.25rem 45% 0.25rem / 0.25rem 0.25rem 22% 0.25rem;
+}
+
+/* Process: small screens get a vertical thread */
+@media (width < 64rem) {
+  .thread-steps::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 0.75rem;
+    bottom: 1.5rem;
+    width: 2px;
+    background: linear-gradient(var(--es-violet-400), var(--es-electric-300), var(--es-champagne-300));
+  }
+}
+
+/* Closing crossroads */
+.closing-cell + .closing-cell {
+  border-top-width: 1px;
+}
+@media (width >= 48rem) {
+  .closing-cell:nth-child(2) {
+    border-top-width: 0;
+  }
+  .closing-cell:nth-child(even) {
+    border-left-width: 1px;
+  }
+}
+.closing-door {
+  transition: background-color var(--duration-fast), color var(--duration-fast);
+}
+.closing-door:focus-visible {
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .closing-door:hover {
+    background-color: var(--es-champagne-300);
+    color: var(--es-black);
+  }
+  .closing-door:hover .closing-sub {
+    color: var(--es-graphite-800);
+  }
+}
+
+/* ---- Scroll motion ------------------------------------------------------ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .project-media {
+      animation: home-drift linear both;
+      animation-timeline: view();
+    }
+    .co-left {
+      animation: home-from-left linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .co-right {
+      animation: home-from-right linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .co-lens {
+      animation: home-fade linear both;
+      animation-timeline: view();
+      animation-range: cover 25% cover 50%;
+    }
+    .thread-line {
+      stroke-dasharray: 1;
+      animation: home-draw linear both;
+      animation-timeline: view();
+      animation-range: cover 10% cover 50%;
+    }
+  }
+}
+@keyframes home-drift {
+  from {
+    translate: 0 -4%;
+  }
+  to {
+    translate: 0 4%;
+  }
+}
+@keyframes home-from-left {
+  from {
+    translate: -60px 0;
+  }
+}
+@keyframes home-from-right {
+  from {
+    translate: 60px 0;
+  }
+}
+@keyframes home-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes home-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

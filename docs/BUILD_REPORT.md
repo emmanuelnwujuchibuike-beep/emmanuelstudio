@@ -2,9 +2,11 @@
 
 Project: Premium technology portfolio & consultancy platform
 Process: 18 controlled stages. Each is finished, verified and reported before the next begins.
-Last updated: 2026-12-06
+Last updated: 2026-12-11
 
 > Updated at the end of every part. Each part follows the template at the bottom of this file.
+
+> Standing requirement for Parts 05, 06, 08–13, 15 and 17: [commercial motion graphics](MOTION_GRAPHICS.md).
 
 ## Stage tracker
 
@@ -14,8 +16,8 @@ Last updated: 2026-12-06
 | 02   | Dynamic brand identity & brand management        | ✅ Complete  | 2026-12-06 |
 | 03   | Global navigation, page transitions & layout     | ✅ Complete  | 2026-12-06 |
 | 04   | Signature 3D hero & cinematic visual experience  | ✅ Complete  | 2026-12-06 |
-| 05   | (awaiting brief)                                 | ⏳ Pending   |            |
-| 06   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 05   | Complete homepage                                | ✅ Complete  | 2026-12-11 |
+| 06   | Featured work & interactive portfolio            | ✅ Complete  | 2026-12-11 |
 | 07   | (awaiting brief)                                 | ⏳ Pending   |            |
 | 08   | (awaiting brief)                                 | ⏳ Pending   |            |
 | 09   | (awaiting brief)                                 | ⏳ Pending   |            |
@@ -52,8 +54,11 @@ Last updated: 2026-12-06
 | 17 | `/privacy` and `/terms` are placeholders (noindex) with no policy text | Part 03 | Real legal content before launch |
 | 18 | The 3D hero was tested in Chrome (Windows, Intel HD 620 GPU, real WebGL) only. Not yet on Safari/iOS, Firefox or Android hardware. Pointer tilt and return-to-rest were checked visually and in code review, not by an automated assertion | Part 04 | Real-device pass before launch |
 | 19 | The hero headline lives in `src/features/home/hero/hero-content.ts`: the brand schema has no headline field, so it can't be edited in the admin yet | Part 04 | Add a headline field to brand settings (or a homepage content editor) in a later stage |
-| 20 | When the deferred 3D scene mounts (after load) there is a one-off ~0.85 s main-thread task on a weak integrated GPU (238 ms on throttled mobile), mostly generating the studio-lighting environment. First paint is unaffected | Part 04 | If needed: precompute the environment map or move geometry building to a worker |
+| 20 | ~~One-off main-thread freeze when the 3D scene starts~~ **Fixed 2026-12-11**: the scene runs in a background worker and no longer blocks the page | Part 04 | Closed |
 | 21 | The poster is a fixed render of the sculpture. If the scene changes it must be re-captured (`npm run hero:poster` against a running server) | Part 04 | Run after any sculpture change |
+| 22 | Homepage Lighthouse performance is 95 to 99 on desktop and 80 to 86 on mobile (was 72–82 and 64–71). What remains on mobile is mostly React/Next start-up and first layout under 4x CPU slowdown | Part 05 | Re-measure on the deployed site and real phones |
+| 23 | `test:brand` and `test:brand:e2e` write a temporary identity to the real database, which the deployed site now reads | Part 05 | Point them at a separate Supabase project or branch before running them again |
+| 24 | Homepage projects are labelled demonstrations; the four inquiry pages have no forms | Part 05 | Parts 06 onward |
 
 ---
 
@@ -685,11 +690,155 @@ Issues 1 and 3 updated; new issues 18–21 in the open issues table at the top o
 ### Local URLs
 `/` (hero). Other routes unchanged.
 
-## Part 05 — (awaiting brief)
-**Status:** ⏳ Pending
+## Part 05 — Complete homepage
+**Status:** ✅ Complete (2026-12-11). Local only: not committed or pushed, at the owner's request.
 
-## Part 06 — (awaiting brief)
-**Status:** ⏳ Pending
+### Section structure
+Hero, Introduction, Selected work, What I build, Services, Hire me, Collaborate, Improve an existing product, Process, About, Closing paths. All eleven are semantic sections labelled by a heading; one H1.
+
+### Design decisions
+- **One motif, no template.** The sculpture's metallic rolled edge becomes a curved section edge (after the hero and before the closing).
+- **Each section has its own form**: statement and index, magazine spread, drafting table, ledger, hiring timelines, overlapping circles, before/after comparison, thread, portrait, four doors. No repeated card grid.
+- **Colour has a job**: ivory for reading, near-black for work and hiring, indigo only for collaboration, champagne only for existing-product help.
+- **Motion** is CSS scroll-driven (no JavaScript), off for reduced motion, and never hides or fades text.
+- Contrast: muted text and the light-surface champagne were darkened/lightened to meet WCAG AA.
+
+### Components
+`src/features/home/sections/*` (10), `src/features/home/visuals/*` (hem, heading, project art, build figures, cadence, before/after), `src/features/hiring/components/package-card.tsx`, `src/components/shared/inquiry-placeholder.tsx`, `src/styles/home.css`. The only new client component is the before/after slider.
+
+### Dynamic data integration
+- `features/home/content`: visibility, order, headings, descriptions, CTAs and lists, with typed overrides merged by `resolveHomepage()`. Part 12 supplies the overrides; there is no database table or admin screen yet.
+- Identity always comes from the published brand. Nothing about the person is duplicated in homepage content.
+- `features/{projects,products,services,hiring}/queries.ts` are the single places Parts 06, 07, 09 and 10 replace.
+- The three projects are demonstrations and say so on the page.
+
+### Hiring and collaboration preparation
+`/start-a-project`, `/hire`, `/collaborate` and `/improve` exist as placeholders (no forms). `PackageCard` supports name, description, price, currency, billing, duration, deliverables, availability, featured and custom inquiry; with no packages, a marked empty state shows and no price is invented.
+
+### Existing-product services
+Services leads with "You don't have to start from scratch" and groups categories as Build, Improve, Maintain, Promote and Advise. The champagne section covers the eight rescue services.
+
+### Responsive screenshots
+`docs/screenshots/part-05/`: full pages at 1440, 1920, 390 and 430, and every section at 1440 and 390. Regenerate with `npm run home:shots`.
+
+### Lighthouse (13.8, local production build, three runs each)
+| | Mobile | Desktop |
+|---|---|---|
+| Performance | **64, 71, 70** | **72, 82, 82** |
+| Accessibility / Best practices / SEO | 100 / 100 / 100 | 100 / 100 / 100 |
+| LCP | 2.8, 1.4, 1.4 s | 0.5, 0.4, 0.4 s |
+| CLS | 0 | 0.008, 0, 0 |
+| Total blocking time | 5.1, 2.2, 2.7 s | 0.78, 0.42, 0.40 s |
+
+Runs were on a busy PC (about 80% CPU), so they vary. An earlier, busier set had three of six runs time out; those that finished scored 69 (mobile) and 72 and 77 (desktop). The performance score is held down by total blocking time: the 3D sculpture's one-off start-up after the page has painted.
+
+- **INP** is a field metric, so this is a lab stand-in (slowest tested interaction): desktop 32 and 56 ms, mobile at 4x CPU slowdown 144 and 184 ms (opening the menu). A first run measured 832 ms on desktop and 216 ms on mobile; the 832 ms did not repeat.
+- **Initial JavaScript:** 181 KB compressed before load; 485 KB including the deferred 3D scene.
+
+### Test results
+| Check | Result |
+|---|---|
+| Typecheck, ESLint, production build | ✅ clean |
+| Homepage (`npm run test:home`, new): structure, SEO, CTAs, axe, nine widths, keyboard, reduced motion, console | ✅ 58/58 |
+| Navigation regression | ✅ 93/93 |
+| Hero regression | ✅ 44/44 |
+| Dynamic branding | ✅ Built against a local stand-in database: a different name, bio and email appeared throughout and no "Emmanuel Chris" remained in the homepage or `/hire` HTML |
+| `test:brand`, `test:brand:e2e` | ⏭ Not run: they publish a temporary identity to the real database, which the live site now reads (issue 23) |
+
+Expectations in the hero and navigation suites were updated for the new CTA destinations.
+
+### Also since Part 04
+The hero now moves like soft fabric and is capped at 30 fps (commit `4804567`, live).
+
+### Follow-up (2026-12-11): performance budget, headline, motion graphics
+**Budget set by the owner: FCP and LCP under 1.6 s, smallest JavaScript and CSS.** Met in every final run; `npm run test:hero` now fails above it.
+
+| | Before | After |
+|---|---|---|
+| Lighthouse performance, desktop | 72, 82, 82 | **99, 95, 99** |
+| Lighthouse performance, mobile | 64, 71, 70 | **80, 85, 86** |
+| LCP desktop / mobile | 0.4–0.5 s / 1.4–2.8 s | **0.4 s / 1.4–1.5 s** |
+| FCP desktop / mobile | 0.3–0.5 s / 1.1–1.2 s | 0.4 s / 1.2–1.5 s |
+| Total blocking time, desktop / mobile | 0.40–0.78 s / 2.2–5.1 s | **0.07–0.18 s / 0.53–0.84 s** |
+| Blocking at sculpture start-up (unthrottled median) | 1,094 ms | **54 ms** |
+| JavaScript before load (compressed) | 181 KB | **148 KB** |
+| Main stylesheet (gzip) | 15.1 KB | **14.3 KB** |
+
+Accessibility, best practices and SEO stay at 100, CLS 0. Desktop scores were taken just before the last change (off-screen section layout).
+
+- **Sculpture:** rebuilt from React Three Fiber/drei to plain three.js in a Web Worker (`scene/{sculpture,sculpture.worker,mount,studio,glass-material}.ts`). Same geometry, materials, light and motion. Browsers that can't draw from a worker run it on the page; without WebGL the still stays and three.js is never downloaded. The still was re-captured to line up with the live scene.
+- **JavaScript:** removed the unused global motion provider and, from client components, the class-merging library and `next/image` runtime.
+- **CSS:** admin and `/foundation` classes moved to `styles/full.css`. (A `content-visibility` rule was also reported here; it never matched anything, so it had no effect. Removed in Part 06.) Inlining CSS was tried and rejected: it more than doubled the compressed HTML.
+- **Headline:** now "Websites, apps and video designed and built to perform."
+- **Motion graphics** added to the homepage as the "Promote" service group (nine categories), with no prices, slots or examples invented. The full standing requirement is in [MOTION_GRAPHICS.md](MOTION_GRAPHICS.md); booking, payment, preview and admin systems belong to later parts.
+- **Tests:** typecheck, ESLint and build clean; home 58/58, navigation 93/93, hero 50/50 (worker checks added).
+
+### Files
+**Added:** the components above; `features/home/content/*`; `features/projects/{types,demo,queries}.ts`; `features/products/{types,queries}.ts`; `features/services/{types,catalogue,queries}.ts`; `features/hiring/{types,queries}.ts`; four route pages; `scripts/e2e-home.mjs`; `scripts/capture-homepage.mjs`; screenshots.
+**Changed:** homepage `page.tsx`, `globals.css`, `tokens.css`, `design-tokens.ts`, `navigation.ts`, `section.tsx`, `skip-link.tsx` (its shadow showed on light sections), `hero.tsx`, `hero-content.ts`, `e2e-hero.mjs`, `e2e-navigation.mjs`, `package.json` (scripts only; no new dependencies).
+
+### Outstanding issues
+Issues 20 and 22 to 24 in the table at the top.
+
+### Local URLs
+`/`, `/start-a-project`, `/hire`, `/collaborate`, `/improve`.
+
+## Part 06 — Featured work & interactive portfolio
+**Status:** ✅ Built and tested (2026-12-11); awaiting review. One check outstanding: a signed-in upload (see below).
+
+### Summary of completed work
+- `/work`: editorial intro, four category filters (no reload, linkable as `?category=`), editorial project layout, empty states.
+- Motion graphics area at `/work#motion-graphics`: the nine exact categories (a native menu on phones), click-to-play film. The homepage Promote group now uses the same nine names and links here.
+- `/work/[slug]`: overview, purpose, contribution, direction, process, result, gallery, extra cuts, facts, related work and call to action. Sections without verified content are left out.
+- **Admin → Motion graphics** (added by the owner mid-stage): upload MP4/WebM up to 50 MB with progress, choose a cover frame, category, origin, year; publish, edit, delete.
+- The Frenzsave promo film is the first real piece, marked "Made for my own product". The three others stay demonstrations, and their pages are kept out of search.
+
+### Files
+- **Data:** `features/projects/{types,categories,data,queries,actions,video-schema}.ts`, `features/projects/media/*`; `demo.ts` removed
+- **Components:** `features/projects/components/{project-card,project-filter,hover-preview,video-player,motion-showcase,project-art}.tsx`, `components/admin/{video-manager,video-form,video-picker}.tsx`
+- **Pages:** `app/(public)/work/page.tsx`, `app/(public)/work/[slug]/page.tsx`, `app/admin/(protected)/motion-graphics/page.tsx`
+- **Shared:** `styles/work.css`, `lib/supabase/{storage,upload}.ts`, `types/database.ts`, admin shell and overview, homepage work and services sections, `features/services/{catalogue,types}.ts`
+- **Media:** `public/media/frenzsave-promo/*` (16 MB, downloaded only on play or hover)
+- **Scripts:** `scripts/e2e-work.mjs` (`npm run test:work`), `scripts/capture-work.mjs`; screenshots in `docs/screenshots/part-06/`
+
+### Database / Supabase changes
+`20261211120000_portfolio_videos.sql`, applied to `iotmsddtwuopocedahgr`. Adds only: table `portfolio_videos` (visitors read published rows, admins write) and public bucket `portfolio-media` (admin-only writes). Nothing existing changed; no rows added.
+
+### Verification results
+| Check | Result |
+|---|---|
+| Typecheck, ESLint, production build | ✅ |
+| Portfolio (`test:work`) | ✅ 83/83 |
+| Homepage, navigation, hero suites | ✅ 58/58, 93/93, 50/50. One navigation timing check failed once under load (1027 ms, limit 700) and passed on the rerun |
+| Accessibility (axe, 6 page/size combinations) | ✅ no problems |
+| Visitors can't write a row or upload a file | ✅ refused by the database |
+| Upload form: file checks, cover capture, errors, signed-out save and delete refused | ✅ |
+| Signed-in upload, publish, delete | ⏳ not run: needs the owner's sign-in |
+| `/work` Lighthouse, mobile (3 runs) | 96 / 96 / 98, LCP 1.1–1.2 s, FCP 1.1 s |
+| `/work` Lighthouse, desktop | 100, LCP 0.6 s |
+| Film page Lighthouse | mobile 98 (LCP 1.2 s), desktop 100 (LCP 0.4 s) |
+
+### Problems found and fixed
+- A playing film carried on after leaving the page (Next keeps the previous page alive, hidden).
+- Mobile LCP on `/work` was 2.2 s: the lead picture loaded lazily.
+
+### Outstanding issues
+- The first request for an unknown `/work/…` address answers 200 with a not-found page marked noindex; later requests answer 404.
+- A hidden or deleted draft's file can still be opened by anyone who has its exact storage address until it is deleted. Private customer previews need their own private bucket.
+- To replace a video's file or cover, delete it and add it again.
+- Rights to some third-party wallpapers visible in the Frenzsave film were not verified.
+- Homepage mobile score varies with load on the build PC (74–86; LCP 1.4 s).
+
+### Deferred
+Admin for projects, services, packages and pricing; inquiry and collaboration forms; motion graphics booking, production slots, deposits and payments; private customer previews; final delivery.
+
+### Follow-up (2026-12-11): scroll playback and sample work
+- **Films play as you scroll to them.** The film crossing the middle of the screen plays, muted, with a "Turn sound on" button; the others pause. A film paused by hand stays paused. With reduced motion or data saver on, films wait for a click.
+- **Rodo restaurant** (demonstration): logo, drawn mascots, 3D food, dining room, packaging, a website picture and a 45-second commercial with an ElevenLabs voice and sound effects (`scripts/art/restaurant/`). Wide films with three or more pictures now show them beside the player (`film-with-stills.tsx`). Replaces Yum Yard, which was purely a cartoon.
+- **Clothing store** and **Outfit planner** (demonstrations): the owner's five garment pictures. Three were cut out (`scripts/art/cutout.mjs`) and hung in a realistic room rendered in Blender (`scripts/art/boutique.py`); all five appear in the app.
+- **Before publishing:** confirm the rights to the five garment pictures. Two carry brand names (SZ Lifestyle, Sparkle), small, in the Outfit planner picture.
+- **Database:** all four migrations were already applied; nothing pending.
+- **Not tested:** signed-in admin upload; playback on real phones.
 
 ## Part 07 — (awaiting brief)
 **Status:** ⏳ Pending
@@ -749,3 +898,23 @@ Issues 1 and 3 updated; new issues 18–21 in the open issues table at the top o
 | Runtime / visual check | |
 ### Outstanding issues
 ```
+
+## Part 06 refinement: name, guide, themes and Hushless (2026-12-11)
+
+- Header shows the initials (EC); the hero heading is the full name. Both come from the brand service.
+- Hero: the 3D picture wall replaces the sculpture. The old scene files are kept but unused.
+- Guide: a 3D orb below the hero with 18 prerecorded answers, matched by keyword in the browser (`src/features/guide`). No AI service is called. Rebuild assets with `scripts/art/substance`.
+- Themes: follows the device; Device / Light / Dark in the menu, a switch in the wide header. Admin stays dark.
+- Header: transparent, adapts to the section beneath it.
+- Hushless: a 45-second demonstration commercial at `/work/hushless`.
+- Nothing committed, pushed or deployed. `test:brand` and `test:brand:e2e` not run (they write to the live database).
+
+## Part 06 refinement: Hushless and Rodo films upgraded (2026-12-11)
+
+- Hushless, rebuilt in real-time 3D (`scripts/art/hushless`): lit sets, lens blur and depth of field, motion blur, solid 3D type with its own moves (burn, drag, bounce, slam), new ElevenLabs score and mix. Same script, products, slogans, 1920 × 1080, 45 s, 30 fps.
+- Opening wardrobe: a real plain grey T-shirt photo (Unsplash, Unsplash License, "Hanged grey shirt on white wall"), cut out with `grey-tee.mjs`, seated on its own wooden hanger with a chrome hook.
+- Every garment moves like fabric in a breeze: the shoulders stay on the hanger, the body billows in gusts, ripples run to the hem, the sleeves lift.
+- Rodo rebuilt on the same renderer: remodelled scotch bonnet (seam fixed), suya, plantain, rice; new dining room, booth, table, flat-lay and close-up from Blender; new score and mix; website picture remade.
+- Both films 45.0 s. Hushless −14.7 LUFS, peak −1.1 dBFS; Rodo −14.4 LUFS, peak −1.5 dBFS. Every frame checked on contact sheets; brightness jumps only at cuts.
+- Site stills and alt text updated from the new frames. `tsc` clean, ESLint clean, `e2e-work` 118/118.
+- Nothing committed, pushed or deployed.

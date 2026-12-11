@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { BrandIdentity } from "../types";
-import { getBrandLogo } from "../utils";
+import { getBrandInitials, getBrandLogo } from "../utils";
 
 interface BrandMarkProps {
   brand: BrandIdentity;
@@ -9,6 +9,8 @@ interface BrandMarkProps {
   size?: "sm" | "md" | "lg";
   /** Show the name next to an uploaded logo too (default: logo only). */
   withName?: boolean;
+  /** Where space is tight: the name's initials instead of the name. */
+  initials?: boolean;
   className?: string;
 }
 
@@ -26,6 +28,7 @@ export function BrandMark({
   background = "dark",
   size = "md",
   withName = false,
+  initials = false,
   className,
 }: BrandMarkProps) {
   const logo = getBrandLogo(brand, background);
@@ -47,7 +50,7 @@ export function BrandMark({
       )}
       {!logo || withName ? (
         <span className={cn("truncate font-heading font-bold tracking-[-0.02em] text-ink", textSizes[size])}>
-          {brand.brandName}
+          {initials ? getBrandInitials(brand) : brand.brandName}
         </span>
       ) : null}
     </span>

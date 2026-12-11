@@ -7,12 +7,13 @@ import {
   PerformanceMonitor,
 } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   DoubleSide,
   MathUtils,
   WebGLRenderTarget,
   type Group,
+  type Material,
   type Mesh,
   type PointLight,
   type ShaderMaterial,
@@ -20,6 +21,7 @@ import {
 import { SceneCanvas } from "@/components/3d/scene-canvas";
 import { palette } from "@/config/design-tokens";
 import { getDeviceTier } from "@/lib/three/webgl";
+import { applyCloth, clothMaterialProps, createClothUniforms, setClothTime } from "./cloth";
 import { createCoreMaterial, createHaloMaterial } from "./core-material";
 import {
   buildBlob,
@@ -36,7 +38,8 @@ const PETALS: (PetalSpec & {
   tint: string;
   film: [number, number];
   tilt: [number, number, number];
-  spin: number;
+  /** How far the petal sways around the body (radians). */
+  sway: number;
 })[] = [
   {
     seed: 11,
@@ -50,7 +53,7 @@ const PETALS: (PetalSpec & {
     tint: "#ecebf3",
     film: [180, 980],
     tilt: [0.32, 0, 0.12],
-    spin: 0.045,
+    sway: 0.2,
   },
   {
     seed: 27,
@@ -64,7 +67,7 @@ const PETALS: (PetalSpec & {
     tint: "#f2e6cf",
     film: [260, 1100],
     tilt: [-0.2, 0.4, -0.38],
-    spin: -0.032,
+    sway: -0.26,
   },
   {
     seed: 43,
@@ -78,12 +81,15 @@ const PETALS: (PetalSpec & {
     tint: "#e2e6ff",
     film: [140, 820],
     tilt: [0.15, -0.6, 0.28],
-    spin: 0.026,
+    sway: 0.22,
   },
 ];
 
 /** Resting pose: a three-quarter view that shows the core through the gaps. */
 const REST = { x: 0.22, y: -0.55, z: 0.06 };
+
+/** Leaves room inside the square canvas for the drift and the fabric waves. */
+const SCALE = 0.9;
 
 function usePointer(enabled: boolean) {
   const pointer = useRef({ x: 0, y: 0, at: 0 });
@@ -213,6 +219,16 @@ function Sculpture({
   );
   const haloMaterial = useMemo(() => createHaloMaterial(palette.electric), []);
 
+  // Soft-fabric motion: the petals ripple and wring like cloth; the glass
+  // body swells, stretches and changes shape on its own.
+  const petalCloth = useMemo(() => createClothUniforms(0.15, 1, 0.04), []);
+  const bodyCloth = useMemo(() => createClothUniforms(0.17, 0.6, 0.13), []);
+  const surfaceProps = useMemo(() => clothMaterialProps(petalCloth, true), [petalCloth]);
+  const lipProps = useMemo(() => clothMaterialProps(petalCloth, false), [petalCloth]);
+  useLayoutEffect(() => {
+    if (glass.current) applyCloth(glass.current.material as Material, bodyCloth);
+  }, [bodyCloth, quality]);
+
   // Release GPU buffers/programs when the hero unmounts (e.g. route change).
   useEffect(
     () => () => {
@@ -305,23 +321,42 @@ function Sculpture({
       Math.sin(t * 0.11) * 0.07 +
       tilt.current.x +
       tilt.current.scroll * 0.35;
-    r.rotation.y = REST.y + t * 0.06 + tilt.current.y;
-    r.rotation.z = REST.z + Math.sin(t * 0.07) * 0.05;
-    r.position.y = Math.sin(t * 0.35) * 0.035 + tilt.current.scroll * 0.45;
+    // Sways back and forth instead of turning full circle.
+    r.rotation.y =
+      REST.y +
+      Math.sin(t * 0.21) * 0.34 +
+      Math.sin(t * 0.13 + 1) * 0.16 +
+      tilt.current.y;
+    r.rotation.z = REST.z + Math.sin(t * 0.19) * 0.1;
+    // Drifts on a slow, never-quite-repeating path, like cloth in water.
+    r.position.x = Math.sin(t * 0.27) * 0.08 + Math.sin(t * 0.43) * 0.03;
+    r.position.y =
+      Math.sin(t * 0.36) * 0.06 +
+      Math.sin(t * 0.59) * 0.02 +
+      tilt.current.scroll * 0.45;
+
+    setClothTime(petalCloth, t);
+    // Out of step with the petals, so body and fabric move independently.
+    setClothTime(bodyCloth, t * 0.85 + 11);
 
     PETALS.forEach((spec, i) => {
       const g = petalRefs.current[i];
       if (!g) return;
       g.rotation.set(
-        spec.tilt[0] + Math.sin(t * 0.17 + i * 2) * 0.05,
-        spec.tilt[1] + t * spec.spin,
-        spec.tilt[2] + Math.sin(t * 0.13 + i) * 0.04,
+        spec.tilt[0] + Math.sin(t * 0.23 + i * 2) * 0.09,
+        spec.tilt[1] + Math.sin(t * 0.18 + i * 1.7) * spec.sway,
+        spec.tilt[2] + Math.sin(t * 0.19 + i) * 0.08,
       );
       // Petals breathe apart and together very slightly.
-      g.scale.setScalar(1 + Math.sin(t * 0.42 + i * 2.1) * 0.012);
+      g.scale.setScalar(1 + Math.sin(t * 0.42 + i * 2.1) * 0.02);
     });
 
-    if (glass.current) glass.current.rotation.set(t * 0.03, -t * 0.05, 0);
+    if (glass.current)
+      glass.current.rotation.set(
+        Math.sin(t * 0.17) * 0.3,
+        Math.sin(t * 0.14) * -0.4,
+        0,
+      );
     if (core.current)
       (core.current.material as ShaderMaterial).uniforms.uTime!.value = t;
     if (coreLight.current)
@@ -354,7 +389,11 @@ function Sculpture({
       >
         <planeGeometry args={[1, 1]} />
       </mesh>
-      <group ref={root} rotation={[REST.x, REST.y, REST.z]}>
+      <group
+        ref={root}
+        rotation={[REST.x, REST.y, REST.z]}
+        scale={SCALE}
+      >
         <pointLight
           ref={coreLight}
           color="#8fb4ff"
@@ -381,8 +420,8 @@ function Sculpture({
               />
             ) : (
               <MeshTransmissionMaterial
-                samples={quality === "high" ? 6 : 3}
-                resolution={quality === "high" ? 512 : 256}
+                samples={quality === "high" ? 3 : 2}
+                resolution={quality === "high" ? 320 : 224}
                 transmission={1}
                 thickness={0.35}
                 roughness={0.12}
@@ -412,6 +451,7 @@ function Sculpture({
               >
                 <mesh geometry={geo.surface}>
                   <meshPhysicalMaterial
+                    {...surfaceProps}
                     color={spec.tint}
                     metalness={1}
                     roughness={0.13}
@@ -419,20 +459,18 @@ function Sculpture({
                     iridescenceIOR={1.48}
                     iridescenceThicknessMinimum={spec.film[0]}
                     iridescenceThicknessMaximum={spec.film[1]}
-                    clearcoat={1}
-                    clearcoatRoughness={0.06}
                     envMapIntensity={1.45}
                     side={DoubleSide}
                   />
                 </mesh>
                 <mesh geometry={geo.lip}>
                   <meshPhysicalMaterial
+                    {...lipProps}
                     color="#f4efe2"
                     metalness={1}
                     roughness={0.07}
                     iridescence={0.6}
                     iridescenceIOR={1.4}
-                    clearcoat={1}
                     envMapIntensity={1.8}
                   />
                 </mesh>
@@ -443,6 +481,32 @@ function Sculpture({
       </group>
     </>
   );
+}
+
+/**
+ * Draws at a steady 30 fps rather than the display's full 60–144 Hz. The
+ * motion is slow, so it looks the same for a fraction of the GPU work and
+ * heat. Stops entirely when the hero is off screen or the tab is hidden.
+ */
+const TARGET_FPS = 30;
+
+function FrameTicker({ running }: { running: boolean }) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    if (!running) return;
+    let last = 0;
+    let id = 0;
+    const tick = (now: number) => {
+      id = requestAnimationFrame(tick);
+      // Tolerance: display frames never land exactly on the interval.
+      if (now - last < 1000 / TARGET_FPS - 3) return;
+      last = now;
+      invalidate();
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [running, invalidate]);
+  return null;
 }
 
 function pickQuality(): Quality {
@@ -463,13 +527,13 @@ export default function SculptureScene({
 }) {
   const [quality] = useState<Quality>(pickQuality);
   const [dpr, setDpr] = useState<number>(() =>
-    Math.min(window.devicePixelRatio || 1, quality === "high" ? 2 : 1.5),
+    Math.min(window.devicePixelRatio || 1, quality === "high" ? 1.25 : 1),
   );
 
   return (
     <SceneCanvas
       active={active}
-      mode={reducedMotion ? "demand" : "always"}
+      mode="demand"
       dpr={dpr}
       camera={{ position: [0, 0, 5.5], fov: 30 }}
       gl={{
@@ -481,7 +545,9 @@ export default function SculptureScene({
       style={{ pointerEvents: "none" }}
     >
       {/* Drop resolution if the device can't hold a smooth frame rate. */}
+      <FrameTicker running={active && !reducedMotion} />
       <PerformanceMonitor
+        bounds={() => [TARGET_FPS * 0.75, TARGET_FPS * 2]}
         onDecline={() => setDpr((d) => Math.max(1, d - 0.5))}
         flipflops={3}
         onFallback={() => setDpr(1)}

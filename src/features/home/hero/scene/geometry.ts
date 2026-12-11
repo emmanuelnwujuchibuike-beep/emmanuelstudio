@@ -37,8 +37,8 @@ export interface Detail {
   lipRadial: number;
 }
 
-export const DETAIL_HIGH: Detail = { along: 260, across: 72, lipRadial: 14 };
-export const DETAIL_LOW: Detail = { along: 150, across: 40, lipRadial: 10 };
+export const DETAIL_HIGH: Detail = { along: 180, across: 48, lipRadial: 10 };
+export const DETAIL_LOW: Detail = { along: 120, across: 32, lipRadial: 8 };
 
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -86,6 +86,8 @@ export function buildPetal(spec: PetalSpec, detail: Detail): PetalGeometry {
   const { along, across } = detail;
   const displace = makeDisplacement(spec.seed, spec.fold);
   const positions: number[] = [];
+  /** 0 in the middle of the sheet, 1 at its hem: loose edges flutter more. */
+  const free: number[] = [];
   const grid: Vector3[][] = [];
   const dir = new Vector3();
 
@@ -107,6 +109,8 @@ export function buildPetal(spec: PetalSpec, detail: Detail): PetalGeometry {
       const p = dir.clone().multiplyScalar(r);
       row.push(p);
       positions.push(p.x, p.y, p.z);
+      const edge = Math.abs(v - 0.5) * 2;
+      free.push(Math.max(edge * edge, 1 - Math.sin(Math.PI * u)));
     }
     grid.push(row);
   }
@@ -123,6 +127,7 @@ export function buildPetal(spec: PetalSpec, detail: Detail): PetalGeometry {
 
   const surface = new BufferGeometry();
   surface.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  surface.setAttribute("aFree", new Float32BufferAttribute(free, 1));
   surface.setIndex(indices);
   surface.computeVertexNormals();
 

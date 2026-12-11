@@ -29,7 +29,7 @@ export function createCoreMaterial(inner: string, outer: string): ShaderMaterial
       void main() {
         float f = field(position, uTime);
         vField = f;
-        vec3 displaced = position + normal * f * 0.06;
+        vec3 displaced = position + normal * f * 0.085;
         vec4 mv = modelViewMatrix * vec4(displaced, 1.0);
         vNormal = normalize(normalMatrix * normal);
         vView = normalize(-mv.xyz);

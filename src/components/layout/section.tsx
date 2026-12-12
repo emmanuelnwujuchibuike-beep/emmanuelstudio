@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 
 interface SectionProps extends ComponentProps<"section"> {
   spacing?: "default" | "compact" | "none";
-  /** Token scope: ivory "paper", solid champagne, warm carton or deep indigo. */
-  surface?: "dark" | "light" | "champagne" | "indigo" | "carton";
+  /** Token scope: ivory "paper", solid champagne, warm carton, deep indigo, or a black stage. */
+  surface?: "dark" | "light" | "champagne" | "indigo" | "carton" | "stage";
 }
 
 /** Vertical rhythm for page sections. Pair with <Container> inside. */

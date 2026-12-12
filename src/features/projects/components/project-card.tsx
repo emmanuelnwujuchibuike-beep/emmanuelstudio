@@ -60,7 +60,7 @@ export function ProjectCard({
             <ProjectArt kind={cover.art} scope={scope} />
           )}
         </div>
-        {video?.preview ? <HoverPreview src={video.preview} /> : null}
+        {video?.preview ? <HoverPreview src={video.preview} sources={video.previewSources} /> : null}
         {video ? (
           <span
             aria-hidden

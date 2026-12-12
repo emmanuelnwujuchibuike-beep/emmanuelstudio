@@ -53,7 +53,7 @@ export async function Build({ settings, content }: HomeSectionProps) {
           <ul className="grid gap-6 sm:grid-cols-2 lg:col-span-12 lg:grid-cols-3">
             {products.map((product) => (
               <li key={product.id} className="flex flex-col gap-2 border-t border-champagne pt-4">
-                <TextLink href={product.href} variant="arrow" className="type-h3">
+                <TextLink href={product.href} variant="arrow" className="type-h3 inline-flex min-h-11 items-center">
                   {product.name}
                 </TextLink>
                 <p className="type-body text-ink-secondary">{product.description}</p>

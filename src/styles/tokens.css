@@ -79,6 +79,7 @@
 :root,
 [data-surface="dark"],
 [data-surface="indigo"],
+[data-surface="stage"],
 [data-tone="dark"],
 .mobile-nav,
 body:has(.hero-wall) .site-header:not([data-tone]) {
@@ -213,6 +214,13 @@ body:has(.hero-wall) .site-header:not([data-tone]) {
 :root[data-theme="dark"] [data-surface="carton"] {
   --canvas: #100e0b;
   --canvas-raised: #1c1915;
+}
+
+/* Stage: pure black in both themes, for the guide's metal orb to glow on
+   (its film is rendered on the same black, so the edges never show). */
+[data-surface="stage"] {
+  --canvas: #000;
+  --canvas-raised: #0e0d12;
 }
 
 /* Carton: the guide's warm cardboard. */

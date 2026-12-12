@@ -53,6 +53,109 @@ type BrandSettingsRow = {
 
 type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 
+// ---- Part 07: the product catalogue (20261212120000_product_catalogue.sql) ----
+/** A catalogue table: inserts and updates are admin-only (RLS), so kept loose. */
+type CatalogueTable<R> = { Row: R; Insert: Partial<R>; Update: Partial<R>; Relationships: [] };
+type Stamps = { created_at: string; updated_at: string };
+
+type ProductCategoryRow = Stamps & {
+  id: string; slug: string; name: string; description: string | null;
+  sort_order: number; published: boolean; updated_by: string | null;
+};
+/** Part 09: service pages. Content only; prices live in the catalogue. */
+export type HireEngagementTypeId = "hourly" | "weekly" | "monthly" | "fixed-duration" | "custom";
+export type HireEngagementTypeRow = Stamps & { id: HireEngagementTypeId; label: string; description: string; enabled: boolean; sort_order: number; updated_by: string | null };
+export type HirePackageRow = Stamps & {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  work_type: "new-product" | "platform-upgrade" | "maintenance" | "ongoing-development" | "technical-support" | "custom";
+  engagement_type: HireEngagementTypeId;
+  category_slugs: string[];
+  price_mode: "fixed" | "range" | "from" | "quote";
+  price_min: number | null;
+  price_max: number | null;
+  currency: string | null;
+  billing: "hour" | "day" | "week" | "month" | "engagement";
+  duration_unit: "hour" | "day" | "week" | "month";
+  duration_min: number | null;
+  duration_max: number | null;
+  included_hours: number | null;
+  hours_per: "day" | "week" | "month" | "engagement" | null;
+  responsibilities: string[];
+  availability: "open" | "limited" | "closed";
+  terms: string | null;
+  project_slugs: string[];
+  service_slugs: string[];
+  featured: boolean;
+  published: boolean;
+  sort_order: number;
+  updated_by: string | null;
+};
+export type CommercialSettingsRow = Stamps & { id: number; default_deposit_percent: number; deposit_after_preview: boolean; updated_by: string | null };
+export type ServiceRow = Stamps & {
+  id: string;
+  slug: string;
+  title: string;
+  verb: "Build" | "Improve" | "Promote" | "Advise";
+  situation: string;
+  summary: string;
+  problems: string[];
+  deliverables: string[];
+  capabilities: string[];
+  audiences: string[];
+  engagements: string[];
+  process: Json;
+  faqs: Json;
+  project_slugs: string[];
+  product_slugs: string[];
+  pathways: string[];
+  primary_pathway: string;
+  featured: boolean;
+  sort_order: number;
+  published: boolean;
+  seo_title: string | null;
+  seo_description: string | null;
+  updated_by: string | null;
+};
+
+type ProductRow = Stamps & {
+  id: string; slug: string; kind: "product" | "bundle";
+  offering_type: "website" | "web-application" | "ecommerce" | "motion-graphics" | "branding" | "upgrade" | "maintenance" | "custom" | "bundle" | "other";
+  category_id: string | null; name: string; tagline: string | null; summary: string; description: string | null;
+  included: string[]; deliverables: string[]; exclusions: string[]; process: Json; faqs: Json;
+  timeline: string | null; payment_terms: string | null; example_slugs: string[]; cover_key: string | null;
+  enquiry_fields: string[]; availability: "available" | "limited" | "unavailable" | "enquiry";
+  slots_total: number | null; slots_remaining: number | null; available_until: string | null;
+  featured: boolean; recommended: boolean; sort_order: number; published: boolean; updated_by: string | null;
+};
+type ProductPricingRow = Stamps & {
+  product_id: string;
+  model: "fixed" | "starting" | "subscription" | "hourly" | "monthly" | "custom-quote" | "enquiry-only";
+  amount: number | null; currency: string | null; original_amount: number | null;
+  interval_label: string | null; note: string | null; public: boolean; updated_by: string | null;
+};
+type ProductPricingPrivateRow = Stamps & { product_id: string; internal_cost: number | null; notes: string | null; updated_by: string | null };
+type ProductMediaRow = { id: string; product_id: string; kind: "image" | "video"; media_key: string | null; path: string | null; alt: string; sort_order: number; created_at: string };
+type PricedExtraRow = { id: string; product_id: string; name: string; description: string | null; amount: number | null; currency: string | null; sort_order: number; created_at: string };
+type PackageComponentRow = Stamps & {
+  id: string; package_id: string; sort_order: number;
+  category: "website" | "web-application" | "ecommerce" | "motion-graphics" | "branding" | "promotion" | "maintenance" | "consulting" | "other";
+  name: string; description: string | null; quantity: number; specification: Json;
+  inclusion: "included" | "optional"; additional_amount: number | null; currency: string | null;
+  depends_on: string | null; linked_product_id: string | null;
+};
+type PromotionPlacementRow = Stamps & { id: string; slug: string; name: string; description: string | null; formats: string[]; operational: boolean; sort_order: number };
+type PromotionConfigRow = Stamps & {
+  id: string; component_id: string; duration_days: number; starts_on: string | null; ends_on: string | null;
+  formats: string[]; submission_requirements: string[]; targeting: string[];
+  approval_process: string | null; reporting: string | null;
+  status: "draft" | "scheduled" | "active" | "completed" | "paused";
+};
+type AudienceStatRow = Stamps & { id: string; platform: string; label: string; value: string; source: string | null; verified_on: string; approved: boolean; sort_order: number };
+type ProductEnquiryRow = Stamps & { id: string; product_id: string | null; selection: Json; answers: Json; name: string | null; email: string | null; status: "new" | "contacted" | "quoted" | "closed" };
+
 type BrandSettingsInsert = Optional<
   BrandSettingsRow,
   | "id"
@@ -136,6 +239,23 @@ export interface Database {
         Update: Partial<PortfolioVideoRow>;
         Relationships: [];
       };
+      hire_engagement_types: CatalogueTable<HireEngagementTypeRow>;
+      hire_packages: CatalogueTable<HirePackageRow>;
+      commercial_settings: CatalogueTable<CommercialSettingsRow>;
+      product_categories: CatalogueTable<ProductCategoryRow>;
+      products: CatalogueTable<ProductRow>;
+      product_pricing: CatalogueTable<ProductPricingRow>;
+      product_pricing_private: CatalogueTable<ProductPricingPrivateRow>;
+      product_media: CatalogueTable<ProductMediaRow>;
+      product_variants: CatalogueTable<PricedExtraRow>;
+      product_upgrades: CatalogueTable<PricedExtraRow>;
+      package_components: CatalogueTable<PackageComponentRow>;
+      promotion_placements: CatalogueTable<PromotionPlacementRow>;
+      promotion_configs: CatalogueTable<PromotionConfigRow>;
+      promotion_config_placements: CatalogueTable<{ config_id: string; placement_id: string }>;
+      audience_stats: CatalogueTable<AudienceStatRow>;
+      product_enquiries: CatalogueTable<ProductEnquiryRow>;
+      services: CatalogueTable<ServiceRow>;
       brand_settings_audit: {
         Row: {
           id: number;
@@ -155,6 +275,7 @@ export interface Database {
     Views: Record<never, never>;
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      product_is_public: { Args: { pid: string }; Returns: boolean };
       publish_brand_settings: { Args: Record<PropertyKey, never>; Returns: BrandSettingsRow };
     };
     Enums: Record<never, never>;

@@ -6,6 +6,7 @@ import { portfolioCategories } from "@/features/projects/categories";
 import { ProjectCard } from "@/features/projects/components/project-card";
 import { ProjectFilter } from "@/features/projects/components/project-filter";
 import { getProjects } from "@/features/projects/queries";
+import { Hem } from "../visuals/hem";
 import { SectionHeading } from "../visuals/section-heading";
 import type { HomeSectionProps } from "./types";
 
@@ -25,7 +26,9 @@ export async function Work({ settings }: HomeSectionProps) {
     "Commercial films, websites, applications and digital products. Pick a kind, and scroll past a film to see it move. Pieces made to show an idea are marked as demonstrations.";
 
   return (
-    <Section id="work" aria-labelledby="work-title" className="bg-canvas">
+    <Section id="work" aria-labelledby="work-title" className="z-1 bg-canvas">
+      {/* The curved hem laid over the hero, as the section under the hero always has. */}
+      <Hem id="hem-work" />
       <Container className="flex flex-col gap-y-[clamp(2rem,1.5rem+2.5vw,4rem)]">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading id="work-title" heading={settings.heading} className="home-display rise" />

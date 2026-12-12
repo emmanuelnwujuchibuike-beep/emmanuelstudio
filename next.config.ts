@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { heroPages, heroPreloadHeader } from "./src/components/layout/page-hero-art";
 
 /**
  * Baseline security headers applied to every route.
@@ -63,7 +64,15 @@ const nextConfig: NextConfig = {
   },
 
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Pathway heroes: preload the room picture with the document only, never on a prefetch.
+      ...Object.entries(heroPages).map(([source, art]) => ({
+        source,
+        missing: [{ type: "header" as const, key: "rsc" }],
+        headers: [{ key: "Link", value: heroPreloadHeader(art) }],
+      })),
+    ];
   },
 };
 

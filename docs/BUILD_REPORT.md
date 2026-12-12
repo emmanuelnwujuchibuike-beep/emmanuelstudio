@@ -18,10 +18,10 @@ Last updated: 2026-12-11
 | 04   | Signature 3D hero & cinematic visual experience  | ✅ Complete  | 2026-12-06 |
 | 05   | Complete homepage                                | ✅ Complete  | 2026-12-11 |
 | 06   | Featured work & interactive portfolio            | ✅ Complete  | 2026-12-11 |
-| 07   | (awaiting brief)                                 | ⏳ Pending   |            |
-| 08   | (awaiting brief)                                 | ⏳ Pending   |            |
-| 09   | (awaiting brief)                                 | ⏳ Pending   |            |
-| 10   | (awaiting brief)                                 | ⏳ Pending   |            |
+| 07   | Product catalogue & commercial packages          | 🔍 In review | 2026-12-11 |
+| 08   | Project detail experiences, case studies & previews | ✅ Complete  | 2026-12-11 |
+| 09   | Services & capabilities                          | ✅ Complete  | 2026-12-11 |
+| 10   | Packages, pricing & engagement options           | 🔍 In review | 2026-12-11 |
 | 11   | (awaiting brief)                                 | ⏳ Pending   |            |
 | 12   | (awaiting brief)                                 | ⏳ Pending   |            |
 | 13   | (awaiting brief)                                 | ⏳ Pending   |            |
@@ -59,6 +59,21 @@ Last updated: 2026-12-11
 | 22 | Homepage Lighthouse performance is 95 to 99 on desktop and 80 to 86 on mobile (was 72–82 and 64–71). What remains on mobile is mostly React/Next start-up and first layout under 4x CPU slowdown | Part 05 | Re-measure on the deployed site and real phones |
 | 23 | `test:brand` and `test:brand:e2e` write a temporary identity to the real database, which the deployed site now reads | Part 05 | Point them at a separate Supabase project or branch before running them again |
 | 24 | Homepage projects are labelled demonstrations; the four inquiry pages have no forms | Part 05 | Parts 06 onward |
+| 25 | No catalogue prices are set: every offering shows "Custom quote" / "On enquiry" until the owner sets one | Part 07 | Owner, through the admin (Part 12) or the database |
+| 26 | The first visit to an unknown /products/… or /work/… address answers 200 (marked noindex, shows "not found"); repeat visits answer 404. Documented Next.js 16.5 behaviour with Cache Components | Part 07 | None needed; revisit if Next adds a blocking not-found |
+| 27 | Catalogue changes made directly in the database reach the site within a day (cache), or at once after a new build | Part 07 | Part 12's admin calls updateTag("catalogue") on save |
+| 28 | `product_enquiries` has no insert path yet: the "Ask" buttons lead to /start-a-project?offering=…&options=…, which is still a placeholder | Part 07 | Enquiry-form part |
+| 29 | FrenzSave's live embed works only after the FrenzSave header change (svideodownload `next.config.ts`, uncommitted) is deployed. Until then the case study shows the real screens with a note | Part 08 | Owner approves the FrenzSave deploy |
+| 30 | Case studies live in code (`features/projects/data.ts`), with the fields shaped for admin editing; no database table yet | Part 08 | Part 12 (admin) |
+| 32 | ~~Lighthouse not installed~~ **Resolved 2026-12-11.** Lighthouse 13.8 installed outside the project (scratch folder, not a dependency) with the owner’s OK; Part 09 and 10 pages measured | Part 09 | Done |
+| 33 | /collaborate, /improve and /start-a-project are still placeholders (/hire was built in Part 10) | Part 09 | Collaboration and enquiry parts |
+| 34 | Service pictures come from linked projects (the first one); services have no media of their own | Part 09 | Add media to `services` if the owner wants service-specific images |
+| 35 | Lighthouse (headless) gives the home page 1.1–1.3 s of blocking time, all of it "unattributable" (no script named): most likely the 3D hero starting WebGL on headless Chrome's software GPU. Part 10 adds no script to the home page. LCP stays 0.6 s desktop / 1.2 s phone | Part 10 | Check on a real phone and with the GPU enabled; defer the hero's WebGL start if it holds |
+| 36 | Hire Me requests leave as an email (or copied text) the visitor sends themselves; nothing is stored. Contact address hello@emmanuelstudio.dev is set as the brand default in code; sending through Resend is not wired | Part 10 | Inquiry part (form + storage + Resend, domain verified) |
+| 37 | The Hire Me admin (/admin/hire) was built and type-checked, and its rules were tested in the database and in unit tests, but it has not been clicked through signed in (no password entry by the assistant) | Part 10 | Owner signs in and tries one edit |
+| 38 | Hire packages carry no figures yet: all seven show "Budget agreed together" until the owner sets amounts | Part 10 | Owner, in /admin/hire |
+| 39 | Blocking time on the pathway pages measured high (phone 630–1,160 ms) while the PC sat at 71% CPU from other programs; LCP and FCP stayed in budget. Re-measure on a quiet machine | Page heroes | Next Lighthouse pass |
+| 31 | Pages that set their own share data lost the generated share picture (/work, /products and others). Fixed in `buildPageMetadata`, which now falls back to /opengraph-image | Part 08 | Fixed |
 
 ---
 
@@ -918,3 +933,147 @@ Admin for projects, services, packages and pricing; inquiry and collaboration fo
 - Both films 45.0 s. Hushless −14.7 LUFS, peak −1.1 dBFS; Rodo −14.4 LUFS, peak −1.5 dBFS. Every frame checked on contact sheets; brightness jumps only at cuts.
 - Site stills and alt text updated from the new frames. `tsc` clean, ESLint clean, `e2e-work` 118/118.
 - Nothing committed, pushed or deployed.
+
+
+## Part 07 — Digital product catalogue & commercial packages (2026-12-11)
+
+### Summary
+- `/products`: editorial intro, the featured package on a black stage, then the whole catalogue as editorial rows (no SaaS price cards) with category filters and search. The filter and search are kept in the address, so a filtered view can be shared.
+- `/products/[slug]`: a page per offering: price panel, cover, overview, inclusions, deliverables, process, promotion details, options, terms and exclusions, the questions the future enquiry form will ask, FAQ, portfolio examples (marked as demonstrations) and a closing call to action.
+- The featured package has its own landing page (`/products/website-videos-promotion`): "Build your website. Create your ads. Reach an audience." Website development + 3 commercial motion graphics videos (linked to the commercial video service, not duplicated) + 7 days of FrenzSave promotion, with a package builder for the optional extras (an extra video, website maintenance).
+- FrenzSave details given by the owner: placement "All slots" (every FrenzSave ad slot except the top banner, rotating with other ads; wording from FrenzSave's own ad platform), audience "300k global monthly users", verified 2026-12-11 and approved. Shown as exposure, never as guaranteed results.
+- Homepage "Build" section now lists three featured offerings from the catalogue.
+- No price was invented. Every offering is a custom quote (maintenance: a quoted monthly plan; custom solutions: enquiry only). Nothing implies instant purchase.
+
+### Database (Supabase project iotmsddtwuopocedahgr, applied with `npm run db:push`)
+- `20261212120000_product_catalogue.sql`: product_categories, products, product_pricing, product_pricing_private, product_media, product_variants, product_upgrades, package_components, promotion_placements, promotion_configs, promotion_config_placements, audience_stats, product_enquiries. Foreign keys, check constraints, indexes, timestamps via triggers.
+- Rules enforced by the database: quotes cannot carry an amount; an "original price" must be higher than the price (no fake discounts); included bundle parts cannot carry an extra price (no double counting); only bundles can have parts; promotion end date not before its start.
+- Row-level security on every table: visitors read only published offerings and their public parts, operational placements and approved audience figures. Private pricing notes and enquiries are admin-only. Every write needs `is_admin()`.
+- `20261212120100_product_catalogue_seed.sql`: 9 categories, 8 offerings, 3 bundles, no prices.
+- `20261212120200_frenzsave_promotion_data.sql`: the All slots placement and the 300k audience figure.
+- Advisors: no security warnings; only "unused index" notices on the new, empty-traffic tables.
+
+### Files
+- New: `src/app/(public)/products/[slug]/page.tsx`, `src/features/products/{pricing,media,enquiry}.ts`, `src/features/products/components/{catalogue-filter,bundle-builder,offering-row,featured-bundle}.tsx`, `src/styles/products.css`, `scripts/test-catalogue-pricing.mjs`, `scripts/e2e-products.mjs`, the three migrations.
+- Changed: `src/app/(public)/products/page.tsx`, `src/features/products/{queries,types}.ts`, `src/types/database.ts`, `src/features/home/sections/build.tsx`, `package.json` (`test:pricing`, `test:products`).
+
+### Enquiry preparation (for Part 08)
+- Every "Ask" button links to `/start-a-project?offering=<slug>[&options=<component ids>]`.
+- Each offering stores the fields its enquiry should ask (`products.enquiry_fields`); labels are in `src/features/products/enquiry.ts`. The package asks for business name and type, website requirements, existing website, three video concepts, brand assets, campaign period, audience and special requirements.
+
+### Deferred
+- Admin editing of the catalogue (Part 12). The enquiry form and its insert policy (Part 08). Booking, slot calendar, deposits, payments, delivery, contracts: out of scope.
+
+### Verification results (2026-12-11, production build on port 3217)
+| Check | Result |
+|---|---|
+| `tsc --noEmit` / `eslint .` | clean / clean |
+| `npm run build` | passes; /products and all 11 offering pages prerendered |
+| `npm run test:pricing` (totals, no double counting, missing prices, currencies, availability) | 26/26 |
+| `npm run test:products` (filters, search, routes, bundle page, builder, phones 320/390, axe light+dark, RLS) | 77/77 |
+| `test:home` / `test:work` / `test:hero` / `test:nav` | 86/86 / 124/124 / 56/56 / 93/93 |
+| Speed (hero suite) | desktop FCP/LCP ≈1.2 s, mobile 4× CPU ≈1.45 s, CLS 0 |
+| Screenshots | `docs/screenshots/part-07/` |
+
+## Refinements in the same batch (2026-12-11)
+- Picture viewer: full screen, no close button; tap, swipe down or Escape closes; swipe or arrows step.
+- Only one film plays at a time while scrolling (the one nearest the screen centre); none while a full film plays.
+- Films re-encoded at higher quality and smaller size: AV1 / HEVC / H.264 at 1080p, the browser picks the best it plays; phones get 1080p too. 720p files removed.
+- Work page hero shortened to "Work" plus one line.
+- Guide orb: the owner's own picture cut out and turned into a 3D loop (Blender, `scripts/art/substance/{cutout.mjs,orb-3d.py}`) on a black stage; 176–227 KB.
+- The curved hem between the hero and the next section restored: it belonged to the orb section, which no longer sits directly under the hero, so the Work section now carries it.
+- Nothing committed, pushed or deployed.
+
+## Part 08 — Project detail experiences, case studies & live previews (2026-12-11)
+
+**Audit.** Only `/work/[slug]` existed: six fixed chapters, the film with stills, a facts row, a gallery and two related cards. No challenge/concept/script/sound/delivery details, no previous/next, no category-aware call to action, no per-project share picture, no structured data, gallery pictures without captions, a click-played film kept playing off screen. All demonstrations were noindex, including the two with full original case studies. The portfolio sends `X-Frame-Options: DENY` for its own pages (kept). FrenzSave sent `frame-ancestors 'self'` + `X-Frame-Options: SAMEORIGIN`, so it could not be embedded.
+
+**Built.**
+- Case-study template by kind: hero (category, title, label, intro), main film or cover, facts, then only the sections that have content: overview, objective, creative direction, contribution, process; for films the concept, the on-screen script, 3D and animation, typography and motion, sound design and delivery details (cuts, resolution, frame rate, length, codecs, all read from the files); features, tools, live site or screens, captioned gallery and other cuts, final presentation; previous/next (rel=prev/next, wraps round), "All work", a call to action per category (films go to /products/commercial-video), related projects (named ones first, then the same category, never itself).
+- Live previews: `features/projects/preview.ts` (https only, no credentials or port, an allowlisted host, `#` stripped; framing decided the way browsers decide: CSP frame-ancestors when present, otherwise X-Frame-Options). `preview-check.ts` asks the site from the server once a day and lists which of the portfolio's addresses it allows. The external link always names the site and says it opens in a new tab (`noopener noreferrer`). The embed loads only when the visitor asks, sandboxed, at desktop (scaled) or phone size, and only on an address the site allows; anywhere else the real screens are shown with a note.
+- FrenzSave (svideodownload, uncommitted, not deployed): `HOME_EMBED_ORIGINS` (www.emmanuelstudio.dev, emmanuelstudio.dev, emmanuelstudio-one.vercel.app) added to `frame-ancestors` on the home page `/` only; every other route keeps `'self'`. 3 new vitest cases; csp tests 20/20.
+- A film that scrolls out of view stops. The viewer gained a Close button that appears only for keyboard focus (no visible X, as asked before).
+- SEO: unique titles and descriptions, canonical, the cover as the share picture with its real size, CreativeWork + VideoObject JSON-LD (no invented dates, ratings or clients). Pages with a full original case study are indexed (Hushless, Rodo, FrenzSave); layout demonstrations stay noindex.
+- Data: new optional fields on `Project` (`film`, `features`, `screens`, `preview`, `relatedSlugs`, `seo`, `fps`). No database changes.
+
+**Verification (production build).** test:previews 34/34 · test:case-studies 55/55 (new) · e2e-work 124/124 · e2e-home 86/86 · e2e-hero 56/56 (desktop FCP/LCP 0.96 s, CLS 0) · e2e-navigation 93/93 · test:products 77/77 · test:pricing 26/26 · tsc clean · eslint clean. Case-study pages, no cache: LCP 0.2–0.6 s desktop and phone, CLS 0.
+
+**Screenshots.** `docs/screenshots/part-08/`: hushless, rodo, frenzsave-promo, online-storefront at 1440 and 390, hushless-script and frenzsave-live-site at 1440 and 390.
+
+## Part 09 — Services & capabilities (2026-12-11)
+
+**Audit.** `/services` was a placeholder. The service list lived only in code (`features/services/catalogue.ts`, 9 entries) and fed the home ledger. `/hire`, `/collaborate`, `/improve` and `/start-a-project` existed as placeholder pathway pages. The Part 07 catalogue owns every price and purchasable offering. Hiring packages are typed but empty until Part 10. The admin had Brand and Motion graphics only. Reusable: PageIntro, Section surfaces + Hem, ProjectCard, OfferingRow, ButtonLink, buildPageMetadata, the admin action pattern (verify admin, validate, own session, updateTag). Duplication avoided: no pricing, package, product or enquiry tables; no second admin; no hiring form.
+
+**Built.**
+- `public.services` (content only: no price, amount, currency or deposit column). RLS: published rows public; admin-only writes. Touch trigger reused. Seeded with the seven services from the brief. It replaces the code list, so there is one source of truth.
+- `/services`: a numbered editorial index of the seven services (verb, title, summary, first deliverables, the cover of a real project, or the verb set in type when there is none); "How the work is arranged" (the six engagement types, each linked to the pathway that settles it); "Three ways to work together" (Paid projects → /products, Hire me → /hire, Collaborate → /collaborate) and "Improve it instead" (→ /improve). ItemList JSON-LD.
+- `/services/[slug]` (7 pages): introduction, the main next action, a project picture, then only the sections with content: what it solves, what can be delivered, technical scope, who it suits, work that shows it (real projects, demonstration labels kept), projects you can buy (existing catalogue rows with their own price text), how it can be arranged, how it works, questions; then the pathway choice, and previous/next service. Buying goes straight to the service's own offering (motion → /products/commercial-video). Service + BreadcrumbList + FAQPage JSON-LD, with no ratings, reviews or prices.
+- Home services ledger reads the table; each service name links to its page.
+- Admin: /admin/services (sidebar + overview) to edit title, group, situation, introduction, all content lists, steps, questions, engagements, pathways and main pathway, linked projects and catalogue offerings, SEO title/description, order, featured and published; add a hidden service. Server actions validate with zod and save with the admin's own session.
+- Shared `components/layout/chapter.tsx` (moved from the case-study page).
+- Build hardening: if the database can't be reached during a build, `/services/[slug]` and `/products/[slug]` still build (that address answers 404 until the next refresh).
+
+**Database.** 20261213120000_services.sql, 20261213120100_services_seed.sql applied to iotmsddtwuopocedahgr. Advisors: two unused-index notices only. Visitors can read (200) and cannot write (401).
+
+**Verification (production build).** test:services 66/66 (new) · e2e-home 86/86 · e2e-work 124/124 · e2e-case-studies 55/55 · e2e-hero 56/56 · e2e-navigation 93/93 (one earlier run timed 1.16 s on Home → Services; two reruns 0.69 s and 0.62 s) · test:products 77/77 · test:pricing 26/26 · test:previews 34/34 · tsc clean · eslint clean. Speed, no cache: desktop LCP 0.16–0.51 s; phone (4× CPU, fast 4G) LCP 0.48–0.56 s, TBT ≤ 21 ms, CLS 0 on every page, about 150 KB of JS.
+
+**Screenshots.** `docs/screenshots/part-09/`: services, website-development, commercial-motion-graphics and improve-existing, full page at 1440, 768 and 390.
+
+---
+
+## Part 10 — Packages, pricing & engagement options (2026-12-11)
+
+**Status:** 🔍 In review. Nothing committed, pushed or deployed.
+
+### Audit
+- Part 07 catalogue (`products`, `product_pricing`, bundles, components) owns every purchasable offering and price. Untouched; no second price table.
+- Part 09 `services` holds content only. Untouched.
+- `features/hiring` had a typed `HirePackage`, a card, and a query returning `[]`. /hire, /collaborate, /improve and /start-a-project were placeholders.
+- No inquiry system exists yet (`product_enquiries` has no insert path); `features/inquiries` is empty.
+- Admin pattern: `getAdminForAction` → zod → admin's own session → `updateTag`.
+
+### What was built
+- **Database** (`20261214120000_hire_engagements.sql`, applied to iotmsddtwuopocedahgr):
+  - `hire_engagement_types`: hourly, weekly, monthly, fixed-duration, custom; label, description, enabled, order. Visitors see enabled ones only.
+  - `hire_packages`: title, summary, work type (6), arrangement, catalogue category slugs, budget (quote / fixed / from / range, min, max, currency, billing), duration unit + min/max, included hours + period, responsibilities, availability, terms, linked projects and services, featured, published, order. Checks: a quote has no figure; a figure needs a currency; a range goes low to high; fixed/from has one figure; duration max ≥ min; hours need a period. Visitors see a package only if published **and** its arrangement is on.
+  - `commercial_settings` (one row): default initial deposit 60 %, deposit only after an approved preview. Admin-only read. No provider, no receiving details, nothing charged.
+  - Seed: five arrangements and seven packages, all without figures.
+- **Public /hire**: what hiring means; the six kinds of work; arrangements with their rhythm; packages and budgets (guide, not contract; currency and billing always shown; never converted); real portfolio projects; what happens after a request; the request planner; links away to Paid Projects and Collaboration.
+- **Request planner** (client): package, kind of work, project type, arrangement, period, budget range and currency, details. A request with no package, or a custom arrangement or kind, is labelled a custom engagement. It stores nothing and charges nothing: it opens an email to hello@emmanuelstudio.dev or copies the text. The inquiry stage replaces this with its form, keeping the fields.
+- **Home Hire section**: now shows the first three packages (featured first) and a link to all.
+- **Admin /admin/hire**: switch arrangements on/off and reword them; add (hidden), edit, publish/hide, feature and reorder packages (up/down); every package field; live preview; deposit defaults with a clear "payments not connected" note.
+- Contact email default set to hello@emmanuelstudio.dev (brand defaults).
+
+### Files
+- New: `supabase/migrations/20261214120000_hire_engagements.sql`, `src/features/hiring/{budget,mapping,schema,actions}.ts`, `src/features/hiring/components/{package-entry,request-planner}.tsx`, `src/features/hiring/components/admin/hire-manager.tsx`, `src/app/admin/(protected)/hire/page.tsx`, `src/styles/hire.css`, `scripts/test-hire.mjs`, `scripts/e2e-hire.mjs`.
+- Changed: `src/app/(public)/hire/page.tsx`, `src/features/hiring/{types,queries}.ts`, `src/features/home/sections/hire.tsx`, `src/types/database.ts`, `src/components/layout/admin-shell.tsx`, `src/app/admin/(protected)/page.tsx`, `src/features/branding/defaults.ts`, `package.json`, `scripts/e2e-home.mjs`, `scripts/e2e-navigation.mjs`.
+- Removed: `src/features/hiring/components/package-card.tsx` (replaced by `package-entry.tsx`).
+
+### Tests
+- `test:hire` 41/41 (budget wording, periods, hours, validation).
+- Database (rolled-back transaction) 22/22: price, currency, range, duration and hours rules; visitors see only published packages of enabled arrangements; visitors and signed-in non-admins cannot write; commercial settings hidden from visitors. Confirmed no test rows remained.
+- `test:hire:e2e` 42/42; services 66/66; home 86/86; work 124/124; case studies 55/55; products 77/77; navigation 93/93; hero 56/56; pricing 26/26; previews 34/34. TypeScript, ESLint and build clean.
+
+### Lighthouse 13.8 (production build, localhost)
+- /hire desktop 100/100/100/100 (LCP 0.3–0.4 s); phone 88–92 performance, 100 for the rest (LCP 1.1 s, TBT 340–490 ms).
+- Services pages (Part 09): desktop 100 everywhere; phone 86–98 (one /services run 78, reruns 85/91/97).
+- Home: accessibility, best practices, SEO 100; performance 67 desktop / 76 phone from unattributed blocking time (issue 35).
+
+### Screenshots
+`docs/screenshots/part-10/`: hire full page, request planner and home Hire section at 1440, 768 and 390.
+
+## Page heroes — rendered rooms on the pathway pages (2026-12-12)
+
+Asked for: the Hire, Collaborate, Products and other key pages to open like the Hushless storefront, on a realistic 3D wall made in Blender; the home hero wall too if needed.
+
+- **Scenes** (`scripts/art/pathways.py`, Blender 5.3.1, Cycles): the Hushless concrete wall, seams and tie holes, one object right of centre, clear wall on the left for the headline. Day (window light and blind shadows) for the light theme, night (blue and violet light, a warm spot on the object) for the dark theme.
+  - Hire: a brass and ink wall clock. Collaborate: chrome and brass rings linked on a peg. Products: three boxes on an oak shelf. Services: a laptop showing a page being built, and a phone. Improve: hammer, screwdriver and spirit level on brass pegs. Start a project: a pinned wireframe sheet.
+- **Files**: 12 renders → 36 WebP files in `public/media/heroes` (`scripts/art/pathways-encode.mjs`), 900/1280/1920 wide, 324 KB in all; a visitor downloads one, 4–20 KB.
+- **Component**: `PageHero` (`src/components/layout/page-hero.tsx`, `src/styles/page-hero.css`). Desktop: the room fills the opening, headline large on the left with a soft fall-off behind it, a very slow push-in (off with reduced motion). Below 1024 px the picture is a band above the text. Used on /hire, /services, /products, and through `InquiryPlaceholder art=…` on /collaborate, /improve, /start-a-project. Other pages keep `PageIntro`.
+- **Loading**: CSS backgrounds, so only the current theme's picture loads. `next.config.ts` sends a `Link: rel=preload` header with the page document only (not on RSC prefetches), so the picture starts at once without prefetched pages pulling theirs (`page-hero-art.ts`).
+- **Home hero wall**: already Blender-rendered 3D tiles; left as is.
+
+Checks (production build, port 3217):
+- e2e-hire 44/44 (new: six pages carry their room, all 36 files served; a page loads exactly one picture). services 66/66, products 77/77, home 86/86, navigation 93/93, work 124/124, hero 56/56 (one earlier run missed mobile FCP under load; rerun 1.27 s). tsc and eslint clean.
+- Lighthouse phone: LCP 1.0–1.5 s, FCP 0.9–1.4 s on all six; accessibility, best practices, SEO 100. Desktop LCP 0.3–0.5 s. Before the preload, phone LCP was 1.8 s (collaborate) and 2.0 s (services). Blocking time: see issue 39.
+- Screenshots: `docs/screenshots/page-heroes/` (six pages dark and light at 1440, services at 768 and 390, one combined sheet).

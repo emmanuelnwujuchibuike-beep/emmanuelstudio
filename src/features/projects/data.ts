@@ -4,6 +4,8 @@ import campaign from "./media/clothing-campaign.webp";
 import clothingStore from "./media/clothing-store.webp";
 import cover from "./media/frenzsave-cover.webp";
 import download from "./media/frenzsave-download.webp";
+import frenzsaveSite from "./media/frenzsave-site.webp";
+import frenzsaveSiteMobile from "./media/frenzsave-site-mobile.webp";
 import earn from "./media/frenzsave-earn.webp";
 import hushlessCover from "./media/hushless-cover.webp";
 import hushlessDark from "./media/hushless-dark.webp";
@@ -64,7 +66,6 @@ export const codeProjects: Project[] = [
         id: "widescreen",
         label: "Widescreen",
         sources: [
-          { src: `${MEDIA}/film-720.mp4`, type: "video/mp4", media: "(max-width: 767px)" },
           { src: `${MEDIA}/film-1080.mp4`, type: "video/mp4" },
         ],
         poster: { src: poster, alt: "Title card: Meet Frenzsave" },
@@ -72,6 +73,7 @@ export const codeProjects: Project[] = [
         width: 1920,
         height: 1080,
         seconds: 42,
+        fps: 60,
         description:
           "Animated type and interface, with music and sound effects and no speech. A link is pasted and a video saved, then the film moves through discovering, creating with AI and earning. A phone turns in blue light before the Frenzsave logo.",
       },
@@ -81,9 +83,10 @@ export const codeProjects: Project[] = [
         sources: [{ src: `${MEDIA}/vertical-720.mp4`, type: "video/mp4" }],
         poster: { src: vertical, alt: "The vertical cut: a phone under the words Save, Discover, Create and earn" },
         preview: null,
-        width: 1080,
-        height: 1920,
+        width: 720,
+        height: 1280,
         seconds: 42,
+        fps: 30,
         description: "The same film, recomposed for a phone screen.",
       },
     ],
@@ -98,13 +101,26 @@ export const codeProjects: Project[] = [
         { title: "3D", text: "The phone shot is modelled, lit and rendered in Blender." },
         { title: "Sound", text: "Real recorded effects sit over the music. There is no voiceover." },
       ],
-      result: "A finished film in two cuts, widescreen and vertical, at 60 frames a second.",
+      result: "A finished film in two cuts: widescreen at 60 frames a second, and vertical for phones.",
       gallery: [
         { src: download, alt: "The download card, saving a video" },
         { src: ai, alt: "The Create with AI scene" },
         { src: earn, alt: "Three cards: sticker gifts, exclusive posts and creator analytics" },
       ],
     },
+    film: {
+      concept: "One app, four verbs. Each scene shows one of them happening on screen, so the film explains Frenzsave without a narrator.",
+      script: ["Meet Frenzsave", "Save. Discover. Create and earn."],
+      techniques: "Interface scenes are drawn and animated in code, frame by frame. The closing phone is modelled, lit and rendered in Blender.",
+      typography: "Words spring in, hold for a beat and drop away one at a time, in Frenzsave’s own blue and violet.",
+      sound: "Music with real recorded effects on every move. No voiceover.",
+    },
+    preview: { url: "https://www.frenzsave.com/", label: "frenzsave.com", embed: true },
+    screens: [
+      { image: { src: frenzsaveSite, alt: "The Frenzsave home page: Save. Discover. Create and earn, above a box for pasting a video link", width: 1440, height: 900 }, device: "desktop", caption: "frenzsave.com on a laptop" },
+      { image: { src: frenzsaveSiteMobile, alt: "The Frenzsave home page on a phone, with the download box and the app’s bottom menu", width: 390, height: 844 }, device: "mobile", caption: "And on a phone" },
+    ],
+    relatedSlugs: ["hushless", "rodo"],
   },
   {
     ...base,
@@ -129,14 +145,20 @@ export const codeProjects: Project[] = [
         id: "widescreen",
         label: "Widescreen",
         sources: [
-          { src: "/media/rodo/film-720.mp4", type: "video/mp4", media: "(max-width: 767px)" },
+          { src: "/media/rodo/film.av1.mp4", type: 'video/mp4; codecs="av01.0.08M.10"' },
+          { src: "/media/rodo/film.hevc.mp4", type: 'video/mp4; codecs="hvc1.2.4.L120.B0"' },
           { src: "/media/rodo/film-1080.mp4", type: "video/mp4" },
         ],
         poster: { src: rodoCover, alt: "A bowl of rice with plantain and grilled skewers, beside the words Dinner with a kick" },
         preview: "/media/rodo/preview.mp4",
+        previewSources: [
+          { src: "/media/rodo/preview.av1.mp4", type: 'video/mp4; codecs="av01.0.08M.10"' },
+          { src: "/media/rodo/preview.hevc.mp4", type: 'video/mp4; codecs="hvc1.2.4.L120.B0"' },
+        ],
         width: 1920,
         height: 1080,
         seconds: 45,
+        fps: 30,
         description:
           "A narrator speaks, and each word bounces onto the screen as it is said. A single leaf on a plate gives way to a huge bowl of rice. A pepper takes charge, the dining room fills the screen, and a takeaway bag runs off on drawn legs.",
       },
@@ -163,6 +185,13 @@ export const codeProjects: Project[] = [
         { src: rodoLogo, alt: "The Rodo logo on chili red, with the drawn vegetables around it" },
       ],
     },
+    film: {
+      concept: "Most dinners are polite. This one kicks the door in. A chili with a personality carries the idea from the logo to the takeaway bag.",
+      script: ["Some dinners are polite.", "They sit up straight, and say very little.", "This one, kicks…", "Dinner with a kick.", "So come in. Sit down. Stay a while."],
+      techniques: "The food, the table and the dining room are modelled and lit in Blender, then filmed with moving cameras. The cartoon cast stays simple line drawings, on the wall, the cup and the bag.",
+      typography: "Each word bounces onto the screen as the narrator says it. The big words kick in and shake.",
+      sound: "A narrator, music and effects generated with ElevenLabs, mixed to −14.4 LUFS for social platforms.",
+    },
   },
   {
     ...base,
@@ -184,14 +213,20 @@ export const codeProjects: Project[] = [
         id: "widescreen",
         label: "Widescreen",
         sources: [
-          { src: "/media/hushless/film-720.mp4", type: "video/mp4", media: "(max-width: 767px)" },
+          { src: "/media/hushless/film.av1.mp4", type: 'video/mp4; codecs="av01.0.08M.10"' },
+          { src: "/media/hushless/film.hevc.mp4", type: 'video/mp4; codecs="hvc1.2.4.L120.B0"' },
           { src: "/media/hushless/film-1080.mp4", type: "video/mp4" },
         ],
         poster: { src: hushlessCover, alt: "The Hushless name in large letters on red, under the T-shirt, hoodie and trousers, above the words Wear it loud" },
         preview: "/media/hushless/preview.mp4",
+        previewSources: [
+          { src: "/media/hushless/preview.av1.mp4", type: 'video/mp4; codecs="av01.0.08M.10"' },
+          { src: "/media/hushless/preview.hevc.mp4", type: 'video/mp4; codecs="hvc1.2.4.L120.B0"' },
+        ],
         width: 1920,
         height: 1080,
         seconds: 45,
+        fps: 30,
         description:
           "Plain grey T-shirts hang in silence under one swinging lamp, stirring in a draught. A volume knob turns, the beat drops, and three garments arrive in time. The word Flames burns onto a wall, the lights go out until only the trousers’ piping glows, and the name lands in red with the whole collection.",
       },
@@ -215,6 +250,13 @@ export const codeProjects: Project[] = [
         { src: hushlessTee, alt: "The black flame T-shirt on a concrete wall" },
         { src: hushlessName, alt: "The Hushless name standing in the dark on a polished floor" },
       ],
+    },
+    film: {
+      concept: "A quiet grey wardrobe, and somebody turns the volume up. Three garments arrive on the beat.",
+      script: ["Your wardrobe has been awfully quiet.", "Same grey. Same cut. Same hush.", "So… turn it up.", "Wear one. Clash two. Stack all three.", "You won’t need to say a word.", "They’ll hear you coming."],
+      techniques: "Sets, lights and camera are built in real-time 3D and rendered frame by frame, with lens blur, depth of field and motion blur. Every garment moves like cloth in a draught: the shoulders stay on the hanger while the body billows.",
+      typography: "Each line is solid 3D lettering with its own move. It burns, bounces, drags or slams, and lands on the beat.",
+      sound: "Voice, score and effects generated with ElevenLabs, mixed to −14.7 LUFS for social platforms.",
     },
   },
   {

@@ -46,7 +46,12 @@ check("every demonstration says so", demos.length === 7 && demos.every(Boolean))
 check("no prices or bookings", await b.ev(`!/[$£€₦]\\s?\\d|deposit|book now/i.test(document.querySelector("main").textContent)`));
 check("no video file is downloaded on arrival", (await videoRequests()) === 0);
 const homeNames = await (await fetch(base)).text();
-check("homepage uses the same nine names", NINE.every((n) => homeNames.includes(n)));
+// Part 09: the home ledger now lists the services brief's deliverables. The nine
+// film types stay the Work page's own film filter (this page), and the motion
+// service shows the films.
+const workText = await b.ev(`document.body.textContent`);
+const motionService = await (await fetch(`${base}/services/commercial-motion-graphics`)).text();
+check("the nine film types stay on the Work page; the motion service shows the films", NINE.every((n) => workText.includes(n)) && /href="\/work\/(hushless|rodo|frenzsave-promo)"/.test(motionService));
 check("homepage Promote group leads to the films", homeNames.includes('href="/work#motion-graphics"'));
 
 // ---- Every category filter ----
@@ -94,7 +99,7 @@ await b.goto(`${base}/work`);
 await sleep(800);
 await b.ev(`document.querySelector('${FILM} [data-player] button').click()`);
 await b.waitFor(`document.querySelector('${FILM} video')?.videoWidth > 0`, 20000);
-check("a phone gets the smaller file", await b.ev(`document.querySelector('${FILM} video').currentSrc.endsWith("film-720.mp4")`));
+check("a phone gets the full 1080p film, in the best format it plays", await b.ev(`(() => { const v = document.querySelector('${FILM} video'); return /film\\.(av1|hevc)\\.mp4$|film-1080\\.mp4$/.test(v.currentSrc) && !v.currentSrc.includes("720"); })()`));
 
 // ---- Broken media ----
 await b.viewport(1440, 900);
@@ -157,12 +162,17 @@ await b.ev(`document.querySelector("#motion-graphics .still-thumb").click()`);
 await sleep(500);
 const viewer = await b.ev(`(() => { const d = document.querySelector("#motion-graphics dialog.stills-viewer"); const img = d?.querySelector("img"); return { open: !!d?.open, alt: img?.alt ?? "", loaded: !!img?.currentSrc, focus: document.activeElement?.textContent?.trim() }; })()`);
 check("a picture beside a film opens large in a viewer", viewer.open && viewer.loaded && viewer.alt.length > 0, JSON.stringify(viewer));
-check("the viewer opens with focus on Close", viewer.focus === "Close", String(viewer.focus));
+check("the viewer has no close button: the picture fills the screen", await b.ev(`(() => { const d = document.querySelector("#motion-graphics dialog.stills-viewer"); const r = d.querySelector("img").getBoundingClientRect(); return ![...d.querySelectorAll("button")].some((x) => /close/i.test(x.textContent) && getComputedStyle(x).opacity !== "0") &&Math.round(r.width) === innerWidth && Math.round(r.height) === innerHeight; })()`));
 const moved = await b.ev(`(async () => { const d = document.querySelector("#motion-graphics dialog.stills-viewer"); const before = d.querySelector("img").alt; d.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); await new Promise((r) => setTimeout(r, 300)); return before !== d.querySelector("img").alt; })()`);
 check("the right arrow key moves to the next picture", moved);
 await b.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
 await sleep(300);
 check("Escape closes the viewer", await b.ev(`!document.querySelector("#motion-graphics dialog.stills-viewer").open`));
+await b.ev(`document.querySelector("#motion-graphics .still-thumb").click()`);
+await sleep(300);
+await b.ev(`document.querySelector("#motion-graphics dialog.stills-viewer img").click()`);
+await sleep(300);
+check("tapping the picture closes the viewer", await b.ev(`!document.querySelector("#motion-graphics dialog.stills-viewer").open`));
 await b.reducedMotion(true);
 await b.goto(`${base}/work`);
 await sleep(800);
@@ -181,9 +191,11 @@ for (const href of hrefs) {
   const m = ok && (await b.ev(`({ title: document.title, related: [...document.querySelectorAll("section[aria-labelledby=related-title] article")].filter((x) => x.offsetParent).length, cta: !!document.querySelector('section[aria-labelledby=project-next] a[href="/start-a-project"]'), demo: document.querySelector("main").textContent.includes("not work for a client"), top: scrollY })`));
   check(`card opens ${href}`, ok && m.related >= 1 && m.cta && m.top < 5, m.title);
 }
-for (const [slug, isDemo] of [["online-storefront", true], ["rodo", true], ["hushless", true], ["clothing-store", true], ["frenzsave-promo", false]]) {
+// Part 08: a demonstration with a full, original case study may be indexed; thin pages stay out.
+for (const [slug, isDemo, indexed] of [["online-storefront", true, false], ["rodo", true, true], ["hushless", true, true], ["clothing-store", true, false], ["frenzsave-promo", false, true]]) {
   const html = await (await fetch(`${base}/work/${slug}`)).text();
-  check(`${slug}: ${isDemo ? "labelled a demonstration and kept out of search" : "may appear in search"}`, html.includes("noindex") === isDemo && html.includes("not work for a client") === isDemo);
+  const labelled = isDemo ? /data-classification="demonstration"/.test(html) : !/data-classification="demonstration"/.test(html);
+  check(`${slug}: ${isDemo ? "labelled a demonstration" : "not a demonstration"}, ${indexed ? "may appear in search" : "kept out of search"}`, html.includes("noindex") === !indexed && labelled);
 }
 await fetch(`${base}/work/no-such-project`);
 const missing = await fetch(`${base}/work/no-such-project`);

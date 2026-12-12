@@ -1,9 +1,9 @@
+import "@/styles/hire.css";
 import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { ButtonLink } from "@/components/ui";
-import { getBrand } from "@/features/branding/server";
-import { PackageCard } from "@/features/hiring/components/package-card";
+import { PackageEntry } from "@/features/hiring/components/package-entry";
 import { getActiveHirePackages } from "@/features/hiring/queries";
 import { Cadence } from "../visuals/cadence";
 import { SectionHeading } from "../visuals/section-heading";
@@ -11,10 +11,11 @@ import type { HomeSectionProps } from "./types";
 
 /**
  * Ways to hire, each with its working rhythm drawn as a timeline. Published
- * packages appear below; until there are any, a marked empty state does.
+ * packages appear below (the first three); until there are any, a marked empty state does.
  */
 export async function Hire({ settings, content }: HomeSectionProps) {
-  const [packages, brand] = await Promise.all([getActiveHirePackages(), getBrand()]);
+  const all = await getActiveHirePackages();
+  const packages = all.slice(0, 3);
   const { engagements, emptyState } = content.hire;
 
   return (
@@ -55,13 +56,20 @@ export async function Hire({ settings, content }: HomeSectionProps) {
         </ul>
 
         {packages.length ? (
-          <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {packages.map((pkg) => (
-              <li key={pkg.id}>
-                <PackageCard pkg={pkg} brand={brand} />
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-6">
+            <ul className="grid gap-x-8 md:grid-cols-2 xl:grid-cols-3" data-home-packages>
+              {packages.map((pkg) => (
+                <li key={pkg.id}>
+                  <PackageEntry pkg={pkg} compact />
+                </li>
+              ))}
+            </ul>
+            {all.length > packages.length ? (
+              <ButtonLink href="/hire#packages" variant="secondary" className="self-start" iconRight={<ArrowUpRight className="size-4" aria-hidden />}>
+                See all {all.length} ways to hire me
+              </ButtonLink>
+            ) : null}
+          </div>
         ) : (
           <div
             data-empty-state="hire-packages"

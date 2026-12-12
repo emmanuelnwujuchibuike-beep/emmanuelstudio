@@ -1,0 +1,250 @@
+/* Part 09: services and capabilities. Editorial ledgers, not cards. */
+
+/* ---- The index of services ---- */
+.service-index {
+  border-bottom: 1px solid var(--line);
+  counter-reset: service;
+}
+.service-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 1rem 1.25rem;
+  padding-block: clamp(1.75rem, 1.25rem + 1.5vw, 3rem);
+  border-top: 1px solid var(--ink);
+  color: var(--ink);
+}
+.service-number {
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--champagne);
+  padding-top: 0.35rem;
+}
+.service-name {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.5rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  transition: color var(--duration-base) var(--ease-out);
+}
+.service-items {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.9375rem;
+  color: var(--ink-secondary);
+}
+.service-items > span {
+  position: relative;
+}
+.service-thumb {
+  grid-column: 2;
+  aspect-ratio: 16 / 10;
+}
+.service-arrow {
+  position: absolute;
+  top: clamp(1.75rem, 1.25rem + 1.5vw, 3rem);
+  right: 0;
+  color: var(--ink-muted);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
+}
+@media (min-width: 64rem) {
+  .service-row {
+    grid-template-columns: 3.5rem minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr);
+    gap: 2rem;
+    align-items: start;
+    padding-right: 2.5rem;
+  }
+  .service-items {
+    grid-column: auto;
+    flex-direction: column;
+    padding-top: 2rem;
+  }
+  .service-thumb {
+    grid-column: auto;
+    aspect-ratio: 4 / 3;
+  }
+}
+@media (hover: hover) {
+  .service-row:hover .service-name,
+  .service-row:focus-visible .service-name {
+    color: var(--champagne);
+  }
+  .service-row:hover .service-arrow {
+    transform: translate(3px, -3px);
+    color: var(--ink);
+  }
+  .service-row:hover .service-visual img {
+    transform: scale(1.03);
+  }
+}
+
+/* ---- A service's picture ---- */
+.service-visual {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--surface);
+  isolation: isolate;
+}
+.service-visual img {
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+.service-hero {
+  aspect-ratio: 4 / 3;
+}
+@media (min-width: 48rem) {
+  .service-hero {
+    aspect-ratio: 21 / 9;
+  }
+}
+/* No project yet: the verb, set large in light type over a quiet sheen. */
+.service-verb {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 1rem 1.25rem;
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
+  line-height: 0.9;
+  font-weight: 300;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  background:
+    linear-gradient(115deg, transparent 40%, rgb(141 181 255 / 0.12) 60%, rgb(183 171 255 / 0.1) 75%, transparent 90%),
+    var(--canvas-raised);
+}
+
+/* ---- Ledgers ---- */
+.engagement-ledger {
+  display: grid;
+  border-top: 1px solid var(--line-strong);
+}
+.engagement-ledger > div {
+  display: grid;
+  gap: 0.35rem 2rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 48rem) {
+  .engagement-ledger > div {
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+}
+
+.pathway-ledger {
+  display: grid;
+  border-top: 1px solid var(--line-strong);
+}
+.pathway-ledger > section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-block: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.pathway-name {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.75rem);
+  line-height: 0.95;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+}
+@media (min-width: 64rem) {
+  .pathway-ledger {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pathway-ledger > section {
+    padding-inline: 0 2rem;
+    border-bottom: 0;
+  }
+  .pathway-ledger > section + section {
+    padding-left: 2rem;
+    border-left: 1px solid var(--line);
+  }
+}
+
+/* ---- Detail page ---- */
+.service-problems {
+  display: grid;
+  gap: 0;
+}
+.service-problems > li {
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  line-height: 1.2;
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.service-problems > li:first-child {
+  padding-top: 0;
+}
+
+.service-process {
+  display: grid;
+  gap: 1.75rem 2rem;
+}
+.service-process > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+@media (min-width: 40rem) {
+  .service-process {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.service-faqs {
+  border-top: 1px solid var(--line);
+}
+.service-faqs details {
+  border-bottom: 1px solid var(--line);
+}
+.service-faqs summary {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+.service-faqs summary::-webkit-details-marker {
+  display: none;
+}
+.service-faqs summary::after {
+  content: "+";
+  flex-shrink: 0;
+  font-weight: 300;
+  font-size: 1.5rem;
+  color: var(--ink-muted);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.service-faqs details[open] summary::after {
+  transform: rotate(45deg);
+}
+.service-faqs details > p {
+  padding-bottom: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-row *,
+  .service-faqs summary::after {
+    transition: none !important;
+  }
+}

@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Page() {
   return (
-    <InquiryPlaceholder eyebrow="Improve a product" title="Make what you have" accent="better" lead="Repair, redesign, upgrade or maintain a website or application you already have.">
+    <InquiryPlaceholder art="improve" eyebrow="Improve a product" title="Make what you have" accent="better" lead="Repair, redesign, upgrade or maintain a website or application you already have.">
       The product review form is being prepared and will open here.
     </InquiryPlaceholder>
   );

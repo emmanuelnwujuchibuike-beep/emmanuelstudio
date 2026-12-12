@@ -140,11 +140,11 @@ const media = (b, features) => b.send("Emulation.setEmulatedMedia", { features: 
   // Themes
   const tone = `(() => { const c = (s) => getComputedStyle(document.querySelector(s)).backgroundColor; return { theme: document.documentElement.dataset.theme, guide: c("#guide"), body: getComputedStyle(document.body).backgroundColor, hero: c(".hero") }; })()`;
   const light = await b.ev(tone);
-  check("Light device: carton below the hero, hero stays dark", light.theme === "light" && light.guide === "rgb(228, 210, 176)" && /rgb\((\d|1\d), /.test(light.hero), JSON.stringify(light));
+  check("Light device: the orb on its black stage below the hero, hero stays dark", light.theme === "light" && light.guide === "rgb(0, 0, 0)" && /rgb\((\d|1\d), /.test(light.hero), JSON.stringify(light));
   await media(b, { "prefers-color-scheme": "dark" });
   await sleep(400);
   const dark = await b.ev(tone);
-  check("Dark device: the sections turn dark at once", dark.theme === "dark" && dark.guide === "rgb(16, 14, 11)", JSON.stringify(dark));
+  check("Dark device: the sections turn dark at once", dark.theme === "dark" && dark.guide === "rgb(0, 0, 0)" && dark.body === "rgb(8, 8, 10)", JSON.stringify(dark));
   await setSize(b, 390, 844, 2, true);
   await b.goto(base + "/");
   await sleep(1200);

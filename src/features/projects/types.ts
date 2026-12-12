@@ -27,11 +27,15 @@ export interface ProjectVideo {
   /** First match plays: list the small-screen file first, with its `media`. */
   sources: { src: string; type: string; media?: string }[];
   poster: MediaImage;
-  /** Short silent loop for hovering, or null. */
+  /** Short silent loop for the card (H.264, plays anywhere), or null. */
   preview: string | null;
+  /** Better versions of the preview, best first; the browser takes the first it can play. */
+  previewSources?: { src: string; type: string }[];
   width: number;
   height: number;
   seconds: number | null;
+  /** Frames a second, when known (shown in the delivery details). */
+  fps?: number | null;
   /** What happens in it, for anyone who can't see or hear it. */
   description: string | null;
 }
@@ -45,6 +49,37 @@ export interface ProjectStory {
   process: { title: string; text: string }[];
   result: string | null;
   gallery: MediaImage[];
+}
+
+/** How a film was made, for motion graphics case studies. Empty parts are not shown. */
+export interface FilmStory {
+  concept: string | null;
+  /** Lines from the script, as they appear on screen. */
+  script: string[];
+  /** Visual direction, 3D and animation techniques. */
+  techniques: string | null;
+  typography: string | null;
+  sound: string | null;
+}
+
+/** A website or app screen, shown in a desktop or phone frame. */
+export interface Screen {
+  image: MediaImage & { width: number; height: number };
+  device: "desktop" | "mobile";
+  caption: string | null;
+}
+
+/**
+ * The project's real, public website. Opens in a new tab. It is shown inside
+ * the page only when `embed` is on, its host is approved (preview.ts) and the
+ * site itself allows framing; otherwise the screens are shown instead.
+ */
+export interface LivePreview {
+  url: string;
+  /** The destination as visitors will read it, e.g. "frenzsave.com". */
+  label: string;
+  /** An administrator asked to show it inside the page. */
+  embed: boolean;
 }
 
 /**
@@ -75,4 +110,13 @@ export interface Project {
   cover: { type: "image"; image: MediaImage } | { type: "art"; art: ProjectArt };
   videos: ProjectVideo[];
   story: ProjectStory | null;
+  /** Motion graphics only. */
+  film?: FilmStory | null;
+  /** Websites and apps: what it does, one line each. */
+  features?: { title: string; text: string }[];
+  screens?: Screen[];
+  preview?: LivePreview | null;
+  /** Chosen related projects, by slug; otherwise the same category is used. */
+  relatedSlugs?: string[];
+  seo?: { title?: string; description?: string };
 }

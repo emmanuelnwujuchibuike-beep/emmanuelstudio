@@ -21,7 +21,7 @@ export const defaultBrand: BrandIdentity = {
     ogImage: null,
   },
   contact: {
-    primaryEmail: null,
+    primaryEmail: "hello@emmanuelstudio.dev",
     businessEmail: null,
     phone: null,
     whatsapp: null,
@@ -55,7 +55,7 @@ export const defaultBrandColumns: BrandSettingsColumns = {
   logo_dark_url: null,
   favicon_url: null,
   profile_image_url: null,
-  primary_email: null,
+  primary_email: "hello@emmanuelstudio.dev",
   business_email: null,
   phone_number: null,
   whatsapp_number: null,

@@ -26,13 +26,10 @@ export default async function WorkPage() {
   const projects = await getProjects();
   return (
     <>
-      <Container className="grid gap-x-8 gap-y-8 pt-[clamp(2.5rem,1rem+5vw,6rem)] pb-[clamp(3.5rem,2rem+5vw,7rem)] lg:grid-cols-12 lg:items-end">
-        <h1 className="work-title lg:col-span-8">
-          The work, <span className="type-editorial">so&nbsp;far.</span>
-        </h1>
-        <p className="type-body-lg max-w-[40ch] text-ink-secondary lg:col-span-4 lg:pb-3">
-          Websites, web applications, digital products and commercial films. Pieces made to show
-          an idea are marked as demonstrations.
+      <Container className="flex flex-col gap-3 pt-[clamp(1.75rem,1rem+3vw,4rem)] pb-[clamp(1.5rem,1rem+2vw,3rem)] sm:flex-row sm:items-end sm:justify-between">
+        <h1 className="work-title">Work</h1>
+        <p className="type-body max-w-[34ch] text-ink-secondary sm:pb-2 sm:text-right">
+          Films, websites and apps. Demonstrations are marked.
         </p>
       </Container>
 

@@ -19,7 +19,14 @@
     "test:home": "node scripts/e2e-home.mjs",
     "home:shots": "node scripts/capture-homepage.mjs",
     "test:hero": "node scripts/e2e-hero.mjs",
-    "hero:poster": "node scripts/capture-hero-poster.mjs"
+    "hero:poster": "node scripts/capture-hero-poster.mjs",
+    "test:pricing": "node --experimental-strip-types --no-warnings scripts/test-catalogue-pricing.mjs",
+    "test:products": "node scripts/e2e-products.mjs",
+    "test:previews": "node --experimental-strip-types --no-warnings scripts/test-previews.mjs",
+    "test:case-studies": "node scripts/e2e-case-studies.mjs",
+    "test:services": "node scripts/e2e-services.mjs",
+    "test:hire": "node scripts/test-hire.mjs",
+    "test:hire:e2e": "node scripts/e2e-hire.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

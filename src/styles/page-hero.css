@@ -1,0 +1,112 @@
+/* Pathway page heroes: a rendered room behind the opening, the Hushless way.
+   Dark theme (default) shows the night render, light theme the day render.
+   Only the background that applies is downloaded. */
+
+.page-hero {
+  --hero-image: var(--hero-night-sm);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+html[data-theme="light"] .page-hero {
+  --hero-image: var(--hero-day-sm);
+}
+
+/* Phones and tablets: the picture is a band above the text, the object in view. */
+.page-hero-art {
+  aspect-ratio: 16 / 10;
+  background-color: var(--surface);
+  background-image: var(--hero-image);
+  background-size: cover;
+  background-position: 88% 50%;
+}
+.page-hero-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding-block: clamp(2.25rem, 1.5rem + 3vw, 3.5rem) var(--spacing-section-sm, 4rem);
+}
+.page-hero-title {
+  max-width: 14ch;
+  font-family: var(--font-heading);
+  font-size: clamp(2.75rem, 1.6rem + 5.4vw, 7rem);
+  line-height: 0.96;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+@media (min-width: 48rem) {
+  .page-hero {
+    --hero-image: var(--hero-night-md);
+  }
+  html[data-theme="light"] .page-hero {
+    --hero-image: var(--hero-day-md);
+  }
+  .page-hero-art {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+/* Desktop: the room fills the opening; the type sits on the wall to the left. */
+@media (min-width: 64rem) {
+  .page-hero {
+    --hero-image: var(--hero-night-md);
+    display: grid;
+    min-height: clamp(36rem, 82svh, 54rem);
+    align-items: center;
+  }
+  html[data-theme="light"] .page-hero {
+    --hero-image: var(--hero-day-md);
+  }
+  .page-hero-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    aspect-ratio: auto;
+    background-position: 70% 50%;
+  }
+  /* A soft fall-off behind the text so it reads on any wall, never a box. */
+  .page-hero-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in oklab, var(--canvas) 62%, transparent) 0%, color-mix(in oklab, var(--canvas) 24%, transparent) 38%, transparent 58%),
+      linear-gradient(0deg, var(--canvas) 0%, transparent 18%);
+  }
+  html[data-theme="light"] .page-hero-art::after {
+    background: linear-gradient(90deg, color-mix(in oklab, var(--canvas) 72%, transparent) 0%, color-mix(in oklab, var(--canvas) 40%, transparent) 40%, transparent 60%),
+      linear-gradient(0deg, var(--canvas) 0%, transparent 14%);
+  }
+  .page-hero-body {
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+  .page-hero-body > * {
+    max-width: min(46rem, 52%);
+  }
+}
+@media (min-width: 90rem) {
+  .page-hero {
+    --hero-image: var(--hero-night);
+  }
+  html[data-theme="light"] .page-hero {
+    --hero-image: var(--hero-day);
+  }
+}
+
+/* The wall drifts very slightly closer once, as a camera would. */
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .page-hero-art {
+    animation: hero-push 18s var(--ease-out) both;
+    will-change: transform;
+  }
+}
+@keyframes hero-push {
+  from {
+    transform: scale(1.045);
+  }
+  to {
+    transform: scale(1);
+  }
+}

@@ -63,10 +63,12 @@ export function buildRootMetadata(brand: BrandIdentity): Metadata {
  */
 export function buildPageMetadata(
   brand: BrandIdentity,
-  page: { title: string; description?: string; path: string; image?: string | null },
+  page: { title: string; description?: string; path: string; image?: string | null; imageSize?: { width: number; height: number } },
 ): Metadata {
   const description = page.description ?? brand.seo.description ?? brand.shortDescription;
-  const image = page.image ?? brand.assets.ogImage;
+  // A page that sets its own Open Graph fields replaces the root ones, so the
+  // generated app/opengraph-image.tsx is named here rather than lost.
+  const image = page.image ?? brand.assets.ogImage ?? "/opengraph-image";
   return {
     title: page.title,
     description,
@@ -75,7 +77,7 @@ export function buildPageMetadata(
       title: `${page.title} — ${brand.brandName}`,
       description,
       url: page.path,
-      ...(image ? { images: [{ url: image, width: 1200, height: 630 }] } : {}),
+      ...(image ? { images: [{ url: image, ...(page.image && page.imageSize ? page.imageSize : { width: 1200, height: 630 }) }] } : {}),
     },
     twitter: {
       title: `${page.title} — ${brand.brandName}`,

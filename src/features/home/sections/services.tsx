@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { ButtonLink, TextLink } from "@/components/ui";
@@ -38,7 +39,11 @@ export async function Services({ settings }: HomeSectionProps) {
             <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:col-span-7">
               {group.services.map((service) => (
                 <div key={service.slug} className="rise flex flex-col gap-4">
-                  <h3 className="type-h3">{service.name}</h3>
+                  <h3 className="type-h3">
+                    <Link href={`/services/${service.slug}`} className="inline-flex min-h-11 items-center transition-colors hover:text-champagne">
+                      {service.name}
+                    </Link>
+                  </h3>
                   <ul className="flex flex-col sm:divide-y sm:divide-line">
                     {service.items.map((item) => (
                       <li key={item} className="type-body py-0.5 text-ink-secondary sm:py-2">

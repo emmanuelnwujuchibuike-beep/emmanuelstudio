@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Film, Palette } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, Film, LayoutList, Palette } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,6 +19,18 @@ const sections = [
     title: "Motion graphics",
     description: "Upload the videos shown on the Work page.",
     icon: Film,
+  },
+  {
+    href: "/admin/services",
+    title: "Services",
+    description: "The service pages: words, order, visibility and links.",
+    icon: LayoutList,
+  },
+  {
+    href: "/admin/hire",
+    title: "Hire Me",
+    description: "Engagement arrangements, packages, budgets and deposit defaults.",
+    icon: BriefcaseBusiness,
   },
 ];
 

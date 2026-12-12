@@ -84,10 +84,24 @@ export async function getProject(slug: string): Promise<Project | null> {
   return (await getProjects()).find((p) => p.slug === slug) ?? null;
 }
 
-/** Other projects, those from the same category first. */
+/**
+ * Projects to suggest after this one: those it names itself (relatedSlugs),
+ * then others in the same category. Never itself, never a project from an
+ * unrelated category: no relationship is made up to fill the space.
+ */
 export async function getRelatedProjects(project: Project, limit = 2): Promise<Project[]> {
   const others = (await getProjects()).filter((p) => p.id !== project.id);
-  return [...others.filter((p) => p.category === project.category), ...others.filter((p) => p.category !== project.category)].slice(0, limit);
+  const chosen = (project.relatedSlugs ?? []).flatMap((slug) => others.find((p) => p.slug === slug) ?? []);
+  const sameKind = others.filter((p) => p.category === project.category && !chosen.includes(p));
+  return [...chosen, ...sameKind].slice(0, limit);
+}
+
+/** The projects before and after this one, in the order /work lists them (wrapping round). */
+export async function getAdjacentProjects(project: Project): Promise<{ previous: Project | null; next: Project | null }> {
+  const all = await getProjects();
+  const i = all.findIndex((p) => p.id === project.id);
+  if (i < 0 || all.length < 2) return { previous: null, next: null };
+  return { previous: all[(i - 1 + all.length) % all.length]!, next: all[(i + 1) % all.length]! };
 }
 
 /** Projects shown on the homepage. */

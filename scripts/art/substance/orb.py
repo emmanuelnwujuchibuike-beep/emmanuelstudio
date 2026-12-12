@@ -1,3 +1,4 @@
+# Superseded by chrome.py (the liquid-metal orb); kept for its first look.
 # The studio's voice: a glass orb full of moving light. The last frame meets
 # the first, so it loops. The site speeds it up and pulses it as it speaks.
 #

@@ -27,7 +27,7 @@ const shot = (b, name, opts) => b.screenshot(join(outDir, name), opts);
 const publicRoutes = [
   { path: "/", title: null },
   { path: "/work", title: "Work" },
-  { path: "/products", title: "Products" },
+  { path: "/products", title: "Products and packages" },
   { path: "/services", title: "Services" },
   { path: "/about", title: "About" },
   { path: "/contact", title: "Contact" },
@@ -112,7 +112,8 @@ try {
     check("Footer: social links shown when configured", footer.socials > 0, `${footer.socials}`);
   } else {
     check("Brand: header shows the brand initials", headerLogo.text === brandName.split(" ").map((word) => word[0]).join(""), headerLogo.text);
-    check("Footer: contact block hidden when no contact details are set", !footer.contact);
+    // The default brand now carries the contact address (hello@emmanuelstudio.dev), so the block shows.
+    check("Footer: contact block shows the default contact email", footer.contact && footer.text.includes("hello@emmanuelstudio.dev"));
     check("Footer: social block hidden when no profiles are set", footer.socials === 0);
   }
 
@@ -191,7 +192,7 @@ try {
   check("Transitions: navigation is client-side (no full page reload)", vt.spa);
   check("Transitions: a view transition runs on navigation", supported && vt.count >= 1 && vt.anim > 0, `${vt.count} transition(s), animation ${Math.round(vt.anim ?? 0)}ms`);
   check("Transitions: fast — animation ≤ 500ms, whole transition < 700ms", vt.anim <= 500 && (vt.dur ?? 9999) < 700, `animation ${Math.round(vt.anim ?? 0)}ms, total ${Math.round(vt.dur ?? 0)}ms`);
-  check("Transitions: new page content present after transition", (vt.h1 ?? "").includes("help"), vt.h1);
+  check("Transitions: new page content present after transition", (vt.h1 ?? "").includes("build with you"), vt.h1); // Part 09 heading
   // Interactivity during the transition: the overlay must not eat clicks.
   const passThrough = await b.ev(`getComputedStyle(document.documentElement, "::view-transition").pointerEvents`);
   check("Transitions: overlay lets clicks through (pointer-events: none)", passThrough === "none", passThrough);

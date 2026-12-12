@@ -3,6 +3,7 @@
 import { Play, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import type { ProjectVideo } from "../types";
+import { FILM_EVENT } from "./hover-preview";
 
 interface VideoPlayerProps {
   title: string;
@@ -37,6 +38,17 @@ export function VideoPlayer({ title, video, playOnScroll = false, children }: Vi
   useEffect(() => {
     const element = film.current;
     return () => element?.pause();
+  }, [state]);
+
+  // A film that leaves the screen stops (whoever started it).
+  useEffect(() => {
+    const element = frame.current;
+    if (!element || state !== "playing") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry!.isIntersecting) film.current?.pause();
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
   }, [state]);
 
   useEffect(() => {
@@ -83,6 +95,8 @@ export function VideoPlayer({ title, video, playOnScroll = false, children }: Vi
     for (const other of document.querySelectorAll<HTMLVideoElement>("[data-player] video")) {
       if (other !== event.currentTarget) other.pause();
     }
+    // Card previews keep still while a film plays.
+    dispatchEvent(new Event(FILM_EVENT));
   }
 
   function onReady(event: SyntheticEvent<HTMLVideoElement>) {
@@ -118,6 +132,7 @@ export function VideoPlayer({ title, video, playOnScroll = false, children }: Vi
             onPlay={onPlay}
             onPause={() => {
               if (centred.current && !document.hidden) stopped.current = true;
+              dispatchEvent(new Event(FILM_EVENT));
             }}
             onVolumeChange={(event) => {
               setMuted(event.currentTarget.muted);

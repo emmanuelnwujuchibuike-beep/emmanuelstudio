@@ -4,6 +4,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import sharp from "sharp";
+import { encodeFilm } from "../lib/films.mjs";
 
 const [dir] = process.argv.slice(2);
 const LENGTH = 45;
@@ -69,12 +70,7 @@ if (process.argv.includes("sound")) process.exit();
 
 const media = "public/media/hushless";
 mkdirSync(media, { recursive: true });
-const frames = ["-framerate", "30", "-i", `${dir}/frames/%04d.jpg`];
-const video = (crf) => ["-c:v", "libx264", "-preset", "slow", "-crf", crf, "-pix_fmt", "yuv420p", "-movflags", "+faststart"];
-const sound = ["-c:a", "aac", "-b:a", "128k", "-shortest"];
-run([...frames, "-i", `${dir}/sound.wav`, "-vf", "scale=out_range=tv", ...video("23"), ...sound, `${media}/film-1080.mp4`]);
-run([...frames, "-i", `${dir}/sound.wav`, "-vf", "scale=1280:720:out_range=tv", ...video("24"), ...sound, `${media}/film-720.mp4`]);
-run([...frames, "-vf", "trim=start=8.5:end=14.5,setpts=PTS-STARTPTS,scale=640:360:out_range=tv,fps=24", ...video("29"), "-an", `${media}/preview.mp4`]);
+encodeFilm({ frames: `${dir}/frames/%04d.jpg`, sound: `${dir}/sound.wav`, media, preview: [8.5, 14.5] });
 
 const stills = "src/features/projects/media";
 const webp = (file, name) => sharp(file).resize(1600).webp({ quality: 84 }).toFile(`${stills}/${name}.webp`);

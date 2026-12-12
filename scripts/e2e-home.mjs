@@ -35,7 +35,7 @@ const seo = await b.ev(`({ title: document.title, desc: document.querySelector('
 check("title, description, canonical and share title present", Object.keys(seo).length === 4 && Object.values(seo).every(Boolean), seo.title);
 check("every image has an alt attribute", await b.ev(`[...document.images].every((i) => i.hasAttribute("alt"))`));
 check("no duplicate ids", await b.ev(`(() => { const x = [...document.querySelectorAll("[id]")].map((e) => e.id); return new Set(x).size === x.length; })()`));
-check("every demo project is marked as a demonstration", await b.ev(`(() => { const a = [...document.querySelectorAll("main article")]; return a.length > 0 && a.every((x) => x.textContent.includes("(demonstration)") || x.querySelector('a[href="/work/frenzsave-promo"]')); })()`));
+check("every demo project is marked as a demonstration", await b.ev(`(() => { const a = [...document.querySelectorAll("main article:not([data-hire-package])")]; return a.length > 0 && a.every((x) => x.textContent.includes("(demonstration)") || x.querySelector('a[href="/work/frenzsave-promo"]')); })()`));
 check("the work is near the top: it starts within two screens", await b.ev(`document.getElementById("work").getBoundingClientRect().top + scrollY < innerHeight * 2`));
 const films = await b.ev(`(async () => {
   const w = document.getElementById("work");
@@ -55,12 +55,25 @@ await b.goto(`${base}/`);
 await sleep(1200);
 await b.ev(`document.querySelector("#work article[data-film]").scrollIntoView({ block: "center", behavior: "instant" })`);
 check("a film card plays a silent preview by itself in the middle of the screen", await b.waitFor(`(() => { const v = document.querySelector("#work article[data-film] video"); return v && v.muted && !v.paused && v.hasAttribute("data-on"); })()`, 10000));
+// Scroll slowly through every film card: at no moment may two previews play.
+const most = await b.ev(`(async () => {
+  let most = 0;
+  const end = document.querySelector("#work").getBoundingClientRect().bottom + scrollY;
+  for (let y = document.querySelector("#work").offsetTop; y < end; y += 60) {
+    scrollTo(0, y);
+    await new Promise((r) => setTimeout(r, 120));
+    most = Math.max(most, [...document.querySelectorAll("video")].filter((v) => !v.paused).length);
+  }
+  return most;
+})()`);
+check("only one video plays at a time while scrolling", most === 1, `most at once: ${most}`);
 await b.reducedMotion(true);
 await b.goto(`${base}/`);
 await sleep(1200);
-check("hiring shows its marked empty state, with no prices", await b.ev(`!!document.querySelector('[data-empty-state="hire-packages"]') && !/[$£€₦]\\s?\\d/.test(${section("hire")}.textContent)`));
+check("hiring shows the published packages (Part 10), with no invented prices", await b.ev(`${section("hire")}.querySelectorAll("[data-hire-package]").length === 3 && !document.querySelector('[data-empty-state="hire-packages"]') && !/[$£€₦]\\s?\\d/.test(${section("hire")}.textContent)`));
 const counts = await b.ev(`({ build: ${section("build")}.querySelectorAll(".build-row").length, services: ${section("services")}.querySelectorAll("h3").length, hire: ${section("hire")}.querySelectorAll(".hire-row").length, improve: ${section("improve")}.querySelectorAll("li").length, process: ${section("process")}.querySelectorAll("li").length, closing: ${section("closing")}.querySelectorAll("li").length })`);
-check("item counts match the brief", JSON.stringify(Object.values(counts)) === "[7,9,6,8,6,4]", JSON.stringify(counts));
+// Part 09: the seven services from the services brief replace the nine placeholder entries.
+check("item counts match the brief", JSON.stringify(Object.values(counts)) === "[7,7,6,8,6,4]", JSON.stringify(counts));
 
 // ---- Dynamic branding ----
 const about = await b.ev(`${section("about")}.textContent`);
@@ -72,9 +85,12 @@ check("portrait or its fallback renders", await b.ev(`!!${section("about")}.quer
 const expected = {
   hero: ["/work", "/start-a-project"],
   work: ["/work/frenzsave-promo", "/work/rodo", "/work/hushless", "/work/outfit-planner", "/work/clothing-store", "/work/online-storefront", "/work/booking-app", "/work/operations-dashboard", "/work"],
-  build: ["/products", "/work"],
-  services: ["/work#motion-graphics", "/services"],
-  hire: ["/hire"],
+  // Part 07: plus the featured offerings from the catalogue.
+  build: ["/products", "/work", "/products/website-videos-promotion", "/products/website-development", "/products/commercial-video"],
+  // Part 09: each service name links to its page.
+  services: ["/services/website-development", "/services/saas-web-applications", "/services/ecommerce-development", "/services/mobile-applications", "/services/commercial-motion-graphics", "/work#motion-graphics", "/services/improve-existing", "/services/technical-consulting", "/services"],
+  // Part 10: plus a request link for each package shown, and the full list.
+  hire: ["/hire", "/hire?package=startup-product-build#request", "/hire?package=platform-upgrade#request", "/hire?package=monthly-development#request", "/hire#packages"],
   collaborate: ["/collaborate"],
   improve: ["/improve"],
   about: ["/about"],

@@ -1,4 +1,4 @@
-import { Film, LayoutGrid, LogOut, Palette } from "lucide-react";
+import { BriefcaseBusiness, Film, LayoutGrid, LayoutList, LogOut, Palette } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { NavLink } from "@/components/navigation/nav-link";
@@ -8,6 +8,8 @@ const items = [
   { href: "/admin", label: "Overview", icon: LayoutGrid, nested: false },
   { href: "/admin/brand", label: "Brand identity", icon: Palette, nested: true },
   { href: "/admin/motion-graphics", label: "Motion graphics", icon: Film, nested: true },
+  { href: "/admin/services", label: "Services", icon: LayoutList, nested: true },
+  { href: "/admin/hire", label: "Hire Me", icon: BriefcaseBusiness, nested: true },
 ] as const;
 
 /** Administration chrome: compact top bar, section links, account. */

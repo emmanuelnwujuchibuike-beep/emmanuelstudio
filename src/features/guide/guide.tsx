@@ -14,6 +14,12 @@ const opening: Answer = { ...answer("hello"), text: "Pick one below, or ask me a
 /** Browsers only allow sound once the visitor has clicked, tapped or typed. */
 const mayPlaySound = () => Boolean(navigator.userActivation?.hasBeenActive);
 
+/** The orb's film, best first. */
+const ORB = [
+  { src: "/media/guide/orb.av1.mp4", type: 'video/mp4; codecs="av01.0.05M.08"' },
+  { src: "/media/guide/orb.hevc.mp4", type: 'video/mp4; codecs="hvc1.1.6.L93.B0"' },
+];
+
 /**
  * The studio's guide: an orb that speaks. It asks what the visitor is doing,
  * answers questions from recordings (see answers.ts; no AI service is
@@ -117,7 +123,10 @@ export function Guide() {
         element.toggleAttribute("data-live", entry!.isIntersecting);
         if (entry!.isIntersecting) {
           if (!still && !saving) {
-            if (!video.hasAttribute("src")) video.src = "/media/guide/orb.mp4";
+            // The smallest file the browser can play: AV1, else HEVC (Safari), else H.264.
+            if (!video.hasAttribute("src"))
+              video.src =
+                ORB.find((o) => video.canPlayType(o.type))?.src ?? "/media/guide/orb.mp4";
             video.play().catch(() => {});
           }
           setOffer(false);
@@ -157,8 +166,6 @@ export function Guide() {
       <div ref={root} className="grid items-center gap-10 lg:grid-cols-12 lg:gap-x-8">
         <div className="lg:col-span-6">
           <div ref={orb} className="orb" data-speaking={speaking || undefined}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- small, ready-sized decoration */}
-            <img className="orb-dust" src="/media/guide/dust.webp" alt="" width={640} height={640} loading="lazy" decoding="async" />
             <video ref={film} aria-hidden tabIndex={-1} muted loop playsInline preload="none" />
           </div>
         </div>
@@ -243,7 +250,7 @@ export function Guide() {
             className="flex min-h-11 cursor-pointer items-center gap-3 pl-1 text-left"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/media/guide/orb.webp" alt="" width={44} height={44} className="size-11" />
+            <img src="/media/guide/orb.webp" alt="" width={44} height={44} className="size-11 rounded-full" />
             <span className="type-body-sm font-medium">Need help with something?</span>
           </button>
           <button type="button" onClick={() => setOffer(false)} className="grid size-11 cursor-pointer place-items-center rounded-full">

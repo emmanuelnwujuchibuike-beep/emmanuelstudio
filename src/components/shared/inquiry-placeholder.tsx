@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
+import { PageHero, type HeroArt } from "@/components/layout/page-hero";
 import { PageIntro } from "@/components/layout/page-intro";
 import { InPreparation } from "@/components/shared/in-preparation";
 import { getBrandContactEmail } from "@/features/branding";
@@ -11,14 +12,17 @@ interface InquiryPlaceholderProps {
   accent: string;
   lead: string;
   children: ReactNode;
+  /** A rendered room behind the opening (pathway pages). */
+  art?: HeroArt;
 }
 
 /** Landing page for an inquiry route whose form a later stage builds. */
-export async function InquiryPlaceholder({ eyebrow, title, accent, lead, children }: InquiryPlaceholderProps) {
+export async function InquiryPlaceholder({ eyebrow, title, accent, lead, children, art }: InquiryPlaceholderProps) {
   const email = getBrandContactEmail(await getBrand());
   return (
     <>
-      <PageIntro
+      <Intro
+        art={art}
         eyebrow={eyebrow}
         title={
           <>
@@ -36,8 +40,13 @@ export async function InquiryPlaceholder({ eyebrow, title, accent, lead, childre
             <ArrowUpRight className="size-5 shrink-0" aria-hidden />
           </a>
         ) : null}
-      </PageIntro>
+      </Intro>
       <InPreparation primary={null}>{children}</InPreparation>
     </>
   );
+}
+
+/** The pathway pages open on their rendered room; the others keep the plain intro. */
+function Intro({ art, ...props }: Omit<Parameters<typeof PageIntro>[0], "index"> & { art?: HeroArt }) {
+  return art ? <PageHero art={art} {...props} /> : <PageIntro {...props} />;
 }

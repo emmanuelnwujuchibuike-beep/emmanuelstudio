@@ -1094,3 +1094,30 @@ Checks (production build, port 3217, Part 11 work set aside so the tested tree i
 - Tests updated to the new layout: four hero buttons, seven header links, nine menu links (the menu check now waits for its stagger to finish rather than a fixed 700 ms), the new categories.
 - Lighthouse phone: /work LCP 1.2 s, /about, /contact, /privacy 1.0 s; FCP 0.9–1.1 s; CLS ≤ 0.001.
 - Screenshots: `docs/screenshots/page-heroes/work-about-contact-privacy-1440.png` and `…-390.png`.
+
+## Part 11 — Project inquiries, booking & requirements (2026-12-12, local, not committed)
+
+**Audit.** Before Part 11 the site had no working request intake: `/start-a-project`, `/collaborate` and `/improve` showed a placeholder, and `/hire` had a planner that opened an email. `product_enquiries` (Part 07) existed but nothing wrote to it, so it was dropped. Prices, offerings, hire packages and `commercial_settings` (60% deposit, deposit after preview) are reused from Parts 07 and 10, never copied. No email provider was configured.
+
+**Database** (`20261215120000_inquiries_bookings.sql`, `20261215120100_inquiries_indexes.sql`, both applied to iotmsddtwuopocedahgr):
+- `inquiries` (reference, kind, status, answers, price snapshot built on the server, budget guidance, hashed access key), `inquiry_events` (audit trail; customer-visible or internal), `inquiry_files`, `production_slots`, `video_bookings`, `payments`.
+- `commercial_settings` gains `reservation_hours` (48) and `preview_watermark` (true).
+- Triggers enforce the video booking order: requested/reserved → confirmed → preview ready → approved → deposit requested → deposit verified → in production → delivered. There is no deposit before preview approval and no production before a verified deposit. Deposit percent and amount come from `commercial_settings` and lock once requested. Slot capacity is checked under a row lock. A verified payment needs a verifier and can't be edited.
+- RLS: every new table is admin-only (visitors get 401). Two private buckets (`inquiry-uploads` 15 MB, `production-files` 50 MB); files are served by 10-minute signed links.
+
+**Site.**
+- One stepped form for project, video, hire, collaboration and improvement requests (`src/features/inquiries`), on `/start-a-project` (project and video tabs), `/hire`, `/collaborate` and `/improve`.
+- The form validates inline. It keeps a draft in the tab, uploads straight to private storage, reads `?offering`, `?options` and `?package` from links, and shows the reference only after the database has stored the request.
+- Spam protection: a hidden field, a minimum fill time, an idempotency key, and limits of 6 an hour per visitor and 4 per email.
+- `/track`: the customer opens their request with the reference and a private key (only a hash is stored), sees the customer-safe history and files, and approves a preview, asks for changes or declines. The page is noindex and sends no referrer.
+- Admin: `/admin/inquiries` (filters, search, CSV export with a formula-injection guard), the request detail (status, notes, booking state, slot, terms, payments, files) and `/admin/slots`.
+- Email goes through Resend only when `RESEND_API_KEY` and `RESEND_FROM` are set. Otherwise it records "not sent: email is not configured" in the request's history. A failed email never removes a stored request.
+
+**Checks (all run on a production build).**
+- e2e-inquiries 95/95: pages, RLS on all six tables, private buckets, validation, upload, stored answers, hashed key, tracking, the whole video booking state machine including the refused shortcuts, capacity, preview approval, deposit, delivery, and cleanup.
+- e2e-hire 40/40, products 77/77, services 66/66, home 83/83, work 126/126, hero 56/56, case studies 57/57. Navigation 92/93: the one failure is the page-transition timing (760–830 ms against a 700 ms target, animation 460 ms), on a code path Part 11 does not touch, measured while this machine was busy.
+- tsc and eslint clean.
+- Lighthouse phone: /start-a-project FCP 1.1 s, LCP 1.3 s; /hire 1.4/1.5 s; /collaborate 1.0/1.1 s; /improve 0.9/1.1 s; /track 1.0/1.1 s; CLS 0; accessibility 96–100. TBT 730–940 ms, the same as untouched pages measured at the same time (/services 910 ms).
+- Supabase advisors: no security findings for the new tables; foreign-key indexes added.
+- Not run: the signed-in admin screens (no test admin login; admin gating and RLS are tested).
+- Screenshots: `docs/screenshots/part-11/` (improve and video at 320, 390 and 1440 px).

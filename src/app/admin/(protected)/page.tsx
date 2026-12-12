@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, BriefcaseBusiness, Film, LayoutList, Palette } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, CalendarRange, Film, Inbox, LayoutList, Palette } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -8,6 +8,18 @@ import { requireAdmin } from "@/lib/auth/admin";
 export const metadata: Metadata = { title: "Overview" };
 
 const sections = [
+  {
+    href: "/admin/inquiries",
+    title: "Inquiries",
+    description: "Requests from the site: projects, hiring, collaborations, improvements and film bookings.",
+    icon: Inbox,
+  },
+  {
+    href: "/admin/slots",
+    title: "Production slots",
+    description: "When commercial films can be made, how many at once, and how long a slot is held.",
+    icon: CalendarRange,
+  },
   {
     href: "/admin/brand",
     title: "Brand identity",

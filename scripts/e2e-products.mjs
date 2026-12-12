@@ -157,14 +157,16 @@ if (url && key) {
   const get = async (q) => (await fetch(`${url}/rest/v1/${q}`, { headers })).json();
   check("visitors see only published offerings", (await get("products?select=published")).every((p) => p.published));
   check("visitors never see private pricing notes", (await get("product_pricing_private?select=*")).length === 0);
-  check("visitors never see enquiries", (await get("product_enquiries?select=*")).length === 0);
+  // Part 11 replaced the unused product_enquiries with inquiries: still admin-only.
+  const inq = await fetch(`${url}/rest/v1/inquiries?select=id`, { headers });
+  check("visitors never see inquiries", inq.status === 401 || inq.status === 403 || (await inq.json()).length === 0, `${inq.status}`);
   check("visitors see only operational placements", (await get("promotion_placements?select=operational")).every((p) => p.operational));
   check("visitors see only approved audience figures", (await get("audience_stats?select=approved")).every((p) => p.approved));
   check("no price row is public without its offering", (await get("product_pricing?select=public")).every((p) => p.public));
   for (const [table, body] of [
     ["products", { slug: "x", kind: "product", offering_type: "other", name: "x", summary: "x" }],
     ["product_pricing", { product_id: "00000000-0000-0000-0000-000000000000", model: "fixed" }],
-    ["product_enquiries", { name: "x" }],
+    ["inquiries", { name: "x" }],
     ["audience_stats", { label: "x", value: "1", verified_on: "2026-01-01" }],
   ]) {
     const r = await fetch(`${url}/rest/v1/${table}`, { method: "POST", headers, body: JSON.stringify(body) });

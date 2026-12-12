@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, Film, LayoutGrid, LayoutList, LogOut, Palette } from "lucide-react";
+import { BriefcaseBusiness, CalendarRange, Film, Inbox, LayoutGrid, LayoutList, LogOut, Palette } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { NavLink } from "@/components/navigation/nav-link";
@@ -6,6 +6,8 @@ import { signOutAdmin } from "@/features/auth/actions";
 
 const items = [
   { href: "/admin", label: "Overview", icon: LayoutGrid, nested: false },
+  { href: "/admin/inquiries", label: "Inquiries", icon: Inbox, nested: true },
+  { href: "/admin/slots", label: "Production slots", icon: CalendarRange, nested: true },
   { href: "/admin/brand", label: "Brand identity", icon: Palette, nested: true },
   { href: "/admin/motion-graphics", label: "Motion graphics", icon: Film, nested: true },
   { href: "/admin/services", label: "Services", icon: LayoutList, nested: true },

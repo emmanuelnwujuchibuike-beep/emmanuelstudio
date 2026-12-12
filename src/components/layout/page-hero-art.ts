@@ -13,6 +13,7 @@ export const heroPages: Record<string, HeroArt> = {
   "/services": "services",
   "/improve": "improve",
   "/start-a-project": "start",
+  "/track": "start",
   "/work": "work",
   "/about": "about",
   "/contact": "contact",

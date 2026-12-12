@@ -93,7 +93,7 @@ export type HirePackageRow = Stamps & {
   sort_order: number;
   updated_by: string | null;
 };
-export type CommercialSettingsRow = Stamps & { id: number; default_deposit_percent: number; deposit_after_preview: boolean; updated_by: string | null };
+export type CommercialSettingsRow = Stamps & { id: number; default_deposit_percent: number; deposit_after_preview: boolean; reservation_hours: number; preview_watermark: boolean; updated_by: string | null };
 export type ServiceRow = Stamps & {
   id: string;
   slug: string;
@@ -154,7 +154,37 @@ type PromotionConfigRow = Stamps & {
   status: "draft" | "scheduled" | "active" | "completed" | "paused";
 };
 type AudienceStatRow = Stamps & { id: string; platform: string; label: string; value: string; source: string | null; verified_on: string; approved: boolean; sort_order: number };
-type ProductEnquiryRow = Stamps & { id: string; product_id: string | null; selection: Json; answers: Json; name: string | null; email: string | null; status: "new" | "contacted" | "quoted" | "closed" };
+
+// ---- Part 11: inquiries and bookings (20261215120000_inquiries_bookings.sql) ----
+export type InquiryRow = Stamps & {
+  id: string; reference: string;
+  kind: "project" | "hire" | "collaboration" | "improvement" | "video";
+  status: "received" | "in_review" | "awaiting_customer" | "responded" | "accepted" | "declined" | "closed" | "archived";
+  name: string; email: string; phone: string | null; organisation: string | null;
+  product_id: string | null; selected_options: string[]; hire_package_id: string | null; engagement_type: string | null; service_slug: string | null;
+  details: Json; budget_min: number | null; budget_max: number | null; currency: string | null; price_snapshot: Json | null;
+  access_token_hash: string; access_expires_at: string; idempotency_key: string; source_ip_hash: string | null; updated_by: string | null;
+};
+export type InquiryEventRow = {
+  id: number; inquiry_id: string; kind: "status" | "note" | "update" | "email" | "payment" | "system"; visibility: "internal" | "customer";
+  body: string | null; from_status: string | null; to_status: string | null; actor: string | null; created_at: string;
+};
+export type InquiryFileRow = {
+  id: string; inquiry_id: string; purpose: "customer" | "preview" | "final"; bucket: "inquiry-uploads" | "production-files";
+  path: string; name: string; size_bytes: number; mime: string; created_at: string; created_by: string | null;
+};
+export type ProductionSlotRow = Stamps & { id: string; starts_on: string; days: number; capacity: number; blocked: boolean; note: string | null; updated_by: string | null };
+export type VideoBookingRow = Stamps & {
+  inquiry_id: string; slot_id: string | null; state: string; reserved_until: string | null;
+  agreed_total: number | null; currency: string | null; deposit_percent: number | null; deposit_amount: number | null;
+  revision_rounds: number | null; payment_terms: string | null; updated_by: string | null;
+};
+export type PaymentRow = {
+  id: string; inquiry_id: string; kind: "deposit" | "balance"; amount: number; currency: string; reference: string | null;
+  method: "manual"; status: "recorded" | "verified" | "rejected"; note: string | null;
+  recorded_at: string; recorded_by: string | null; verified_at: string | null; verified_by: string | null;
+};
+type Rel<C extends string, T extends string> = { foreignKeyName: string; columns: [C]; isOneToOne: false; referencedRelation: T; referencedColumns: ["id"] };
 
 type BrandSettingsInsert = Optional<
   BrandSettingsRow,
@@ -254,7 +284,14 @@ export interface Database {
       promotion_configs: CatalogueTable<PromotionConfigRow>;
       promotion_config_placements: CatalogueTable<{ config_id: string; placement_id: string }>;
       audience_stats: CatalogueTable<AudienceStatRow>;
-      product_enquiries: CatalogueTable<ProductEnquiryRow>;
+      inquiries: Omit<CatalogueTable<InquiryRow>, "Relationships"> & { Relationships: [Rel<"product_id", "products">, Rel<"hire_package_id", "hire_packages">] };
+      inquiry_events: CatalogueTable<InquiryEventRow>;
+      inquiry_files: CatalogueTable<InquiryFileRow>;
+      production_slots: CatalogueTable<ProductionSlotRow>;
+      video_bookings: Omit<CatalogueTable<VideoBookingRow>, "Relationships"> & {
+        Relationships: [Rel<"slot_id", "production_slots">, Omit<Rel<"inquiry_id", "inquiries">, "isOneToOne"> & { isOneToOne: true }];
+      };
+      payments: CatalogueTable<PaymentRow>;
       services: CatalogueTable<ServiceRow>;
       brand_settings_audit: {
         Row: {

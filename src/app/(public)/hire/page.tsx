@@ -1,5 +1,6 @@
 import "@/styles/services.css";
 import "@/styles/hire.css";
+import "@/styles/inquiry.css";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,16 +8,15 @@ import { Chapter } from "@/components/layout/chapter";
 import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
-import { getBrandContactEmail } from "@/features/branding";
 import { buildPageMetadata, getBrand, getCanonicalBase } from "@/features/branding/server";
-import { engagementTypeOrder, workTypeOrder, workTypes } from "@/features/hiring/budget";
+import { budgetText, engagementTypeOrder, isRequestable, workTypeOrder, workTypes } from "@/features/hiring/budget";
 import { PackageEntry } from "@/features/hiring/components/package-entry";
-import { RequestPlanner } from "@/features/hiring/components/request-planner";
 import { getHireCatalogue } from "@/features/hiring/queries";
 import type { HireEngagementTypeId } from "@/features/hiring/types";
 import { Cadence } from "@/features/home/visuals/cadence";
 import { Hem } from "@/features/home/visuals/hem";
-import { getCategories } from "@/features/products/queries";
+import { InquiryForm } from "@/features/inquiries/components/inquiry-form";
+import { steps as inquirySteps } from "@/features/inquiries/fields";
 import { ProjectCard } from "@/features/projects/components/project-card";
 import { getProjects } from "@/features/projects/queries";
 
@@ -46,14 +46,11 @@ const steps = [
 ];
 
 export default async function HirePage() {
-  const [{ types, packages }, projects, categories, brand] = await Promise.all([getHireCatalogue(), getProjects(), getCategories(), getBrand()]);
+  const [{ types, packages }, projects, brand] = await Promise.all([getHireCatalogue(), getProjects(), getBrand()]);
   const origin = getCanonicalBase(brand).origin;
-  const email = getBrandContactEmail(brand);
 
   const typesInOrder = engagementTypeOrder.flatMap((id) => types.filter((t) => t.id === id));
   const shown = [...new Set(packages.flatMap((p) => p.projectSlugs))].flatMap((slug) => projects.filter((p) => p.slug === slug)).slice(0, 3);
-  const currencies = [...new Set([...packages.flatMap((p) => (p.budget.currency ? [p.budget.currency] : [])), brand.regional.currency])];
-  const usedCategories = categories.filter((c) => c.slug !== "bundles");
 
   return (
     <>
@@ -218,13 +215,15 @@ export default async function HirePage() {
               ))}
             </ol>
           </div>
-          <RequestPlanner
-            email={email}
-            types={typesInOrder}
-            packages={packages.map((p) => ({ slug: p.slug, title: p.title, workType: p.workType, engagement: p.engagement.id, categories: p.categorySlugs, currency: p.budget.currency }))}
-            categories={usedCategories.map((c) => ({ slug: c.slug, name: c.name }))}
-            currencies={currencies}
-          />
+          <div className="max-w-3xl" data-hire-form>
+            <InquiryForm
+              kind="hire"
+              steps={inquirySteps.hire}
+              packages={packages.filter(isRequestable).map((p) => ({ slug: p.slug, title: p.title, budget: budgetText(p.budget).hasFigure ? budgetText(p.budget).main : "", engagement: p.engagement.id }))}
+              engagements={typesInOrder.map((t) => ({ id: t.id, label: t.label }))}
+              submitLabel="Send the request"
+            />
+          </div>
           <p className="type-body border-t border-line pt-6 text-ink-secondary">
             Not hiring for a period?{" "}
             <Link href="/products" className="inline-flex min-h-11 items-center gap-1.5 text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-champagne" data-pathway="paid">

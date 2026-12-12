@@ -1,5 +1,5 @@
 // Part 10 end-to-end check: the Hire Me page, its packages and arrangements,
-// the request planner (custom engagements included), its separation from Paid
+// the request form (custom engagements included), its separation from Paid
 // Projects and Collaboration, the home Hire section, the admin gate, and
 // layouts, in real Chrome against a running production server.
 //
@@ -39,7 +39,7 @@ check("portfolio work is shown from the real projects", (hire.html.match(/data-p
 check("paid projects and collaboration are separate pathways, linked away", hire.html.includes('data-pathway="paid"') && hire.html.includes('href="/products"') && hire.html.includes('data-pathway="collaborate"') && hire.html.includes('href="/collaborate"'));
 check("hire never offers checkout, cart or payment", !/checkout|add to cart|pay now|deposit/i.test(text));
 check("no testimonials, ratings or employment claims", !/testimonial|aggregateRating|years of experience|clients include/i.test(hire.html));
-check("package buttons on /hire jump to the request planner", hire.html.includes('href="#request" class="hire-package-action" data-request="startup-product-build"'));
+check("package buttons on /hire jump to the request form", hire.html.includes('href="#request" class="hire-package-action" data-request="startup-product-build"'));
 check("ItemList structured data lists the packages", /"@type":"ItemList"[\s\S]*Build your first product/.test(hire.html));
 check("canonical points at /hire", /<link rel="canonical" href="[^"]*\/hire"/.test(hire.html));
 
@@ -75,55 +75,27 @@ await b.goto(`${base}/hire`);
 await sleep(900);
 check("headings never skip a level", await b.ev(`(() => { const l = [...document.querySelectorAll("main h1, main h2, main h3")].map((h) => +h.tagName[1]); return l.filter((x) => x === 1).length === 1 && l.every((x, i) => !i || x <= l[i - 1] + 1); })()`));
 check("the header marks Hire as the current page, if it is in the menu", await b.ev(`!document.querySelector('header a[href="/hire"]') || !!document.querySelector('header a[href="/hire"][aria-current="page"]')`));
-check("every form control has a name a screen reader can read", await b.ev(`[...document.querySelectorAll("[data-request-planner] select, [data-request-planner] input, [data-request-planner] textarea")].every((el) => el.labels?.length || el.getAttribute("aria-label"))`));
-
-const kind = () => b.ev(`document.querySelector("[data-request-kind]").textContent`);
-const summary = () => b.ev(`document.querySelector("[data-request-text]").textContent`);
-check("with no package chosen, the request is a custom engagement", (await kind()) === "Custom engagement");
+check("every form control has a name a screen reader can read", await b.ev(`[...document.querySelectorAll("[data-inquiry-form] select, [data-inquiry-form] input, [data-inquiry-form] textarea")].filter((el) => !el.closest(".inquiry-trap")).every((el) => el.labels?.length || el.getAttribute("aria-label") || el.closest("fieldset")?.querySelector("legend"))`));
+check("the request is a real form now, not an email draft", await b.ev(`!!document.querySelector('[data-inquiry-form="hire"]') && !document.querySelector("[data-request-send], a[href^='mailto:'][data-request-send]")`));
+check("with no package chosen, a custom engagement is assumed", (await b.ev(`document.querySelector("#hire-package").value`)) === "");
 
 await b.ev(`document.querySelector('[data-request="platform-upgrade"]').scrollIntoView({ block: "center" })`);
 await b.click('[data-request="platform-upgrade"]');
 await sleep(700);
-const afterClick = await summary();
-check("a package's button chooses it in the planner", /Package: Upgrade an existing platform/.test(afterClick) && /Kind of work: Existing platform upgrades/.test(afterClick) && /Arrangement: Fixed duration/.test(afterClick), afterClick.split("\n").slice(0, 5).join(" / "));
-check("a package with a defined arrangement is a package request", (await kind()) === "Package request");
+check("a package's button chooses it in the form", (await b.ev(`document.querySelector("#hire-package").value`)) === "platform-upgrade");
+check("choosing a package hides the separate arrangement question", await b.ev(`!document.querySelector("#hire-engagement")`));
 check("the page moved to the request section", await b.ev(`location.hash === "#request" && Math.abs(document.getElementById("request").getBoundingClientRect().top) < innerHeight`));
 
-const set = (sel, value) =>
-  b.ev(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); const proto = el.tagName === "SELECT" ? HTMLSelectElement.prototype : el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, "value").set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); })()`);
-
-await set('[name="engagement"]', "custom");
-await sleep(150);
-check("choosing the custom arrangement marks it a custom engagement", (await kind()) === "Custom engagement");
-await set('[name="engagement"]', "weekly");
-await set('[name="period"]', "6");
-await set('[name="unit"]', "week");
-await set('[name="budget_min"]', "3000");
-await set('[name="budget_max"]', "5000");
-await set('[name="currency"]', "USD");
-await set('[name="details"]', "A test request.");
-await sleep(200);
-const filled = await summary();
-check("period and budget appear in the request, with the currency and no conversion", /Period: 6 weeks/.test(filled) && /Budget: 3,000 – 5,000 USD \(a guide, not an agreed price\)/.test(filled), filled.match(/Budget:.*/)?.[0]);
-check("the email carries the request to the brand address", await b.ev(`(() => { const a = document.querySelector("[data-request-send]"); return !!a && a.getAttribute("href").startsWith("mailto:hello@emmanuelstudio.dev?subject=") && decodeURIComponent(a.getAttribute("href")).includes("Period: 6 weeks"); })()`));
-
-await set('[name="budget_max"]', "1000");
-await sleep(150);
-check("a budget whose top is below its bottom is flagged, and sending waits", await b.ev(`!!document.querySelector("[data-budget-error]") && document.querySelector("[data-request-send]").getAttribute("aria-disabled") === "true"`));
-await set('[name="budget_max"]', "");
-await set('[name="budget_min"]', "-5");
-await sleep(150);
-check("negative budgets are flagged", await b.ev(`!!document.querySelector("[data-budget-error]")`));
-await set('[name="budget_min"]', "");
-await set('[name="period"]', "2.5");
-await sleep(150);
-check("a period must be a whole number", await b.ev(`document.querySelector('[name="period"]').getAttribute("aria-invalid") === "true"`));
-check("nothing was sent or stored: no request left the page", await b.ev(`performance.getEntriesByType("resource").every((r) => !/\\/api\\/|inquir|enquir/.test(r.name))`));
+await b.click('[data-inquiry-form="hire"] .inquiry-next');
+await sleep(300);
+const blocked = await b.ev(`({ errors: document.querySelectorAll('[data-inquiry-form="hire"] .inquiry-error').length, step: document.querySelector('.inquiry-progress [aria-current="step"] .inquiry-progress-index').textContent })`);
+check("continuing with required answers missing shows inline messages and stays on the step", blocked.errors >= 3 && blocked.step === "01", JSON.stringify(blocked));
+check("nothing was sent: only the form changed", await b.ev(`!document.querySelector("[data-inquiry-success]")`));
 
 // Arriving from another page with a package already chosen.
 await b.goto(`${base}/hire?package=technical-advice#request`);
 await sleep(900);
-check("arriving from a package link pre-fills the planner", /Package: Technical advice by the hour/.test(await summary()));
+check("arriving from a package link chooses it in the form", (await b.ev(`document.querySelector("#hire-package").value`)) === "technical-advice");
 
 // The hero downloads only the picture for the theme in use.
 const heroImages = await b.ev(`performance.getEntriesByType("resource").map((r) => r.name).filter((n) => n.includes("/media/heroes/"))`);
@@ -139,7 +111,7 @@ for (const [width, height, mobile] of [[1440, 900, false], [768, 1024, true], [3
   await b.viewport(width, height, { mobile });
   await b.goto(`${base}/hire`);
   await sleep(600);
-  const m = await b.ev(`({ over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll("main a, main button, main select, main input")].filter((e) => e.offsetParent && getComputedStyle(e).display !== "inline" && e.getBoundingClientRect().height < 40).map((e) => (e.textContent || e.name || "").trim().slice(0, 24)) })`);
+  const m = await b.ev(`({ over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll("main a, main button, main select, main input")].filter((e) => e.offsetParent && !e.closest("[aria-hidden=true]") && getComputedStyle(e).display !== "inline" && e.getBoundingClientRect().height < 40).map((e) => (e.textContent || e.name || "").trim().slice(0, 24)) })`);
   check(`${width}px /hire: fits, every control big enough`, m.over <= 0 && !m.small.length, [m.over > 0 ? `overflow ${m.over}` : "", ...m.small].filter(Boolean).join(" | "));
 }
 

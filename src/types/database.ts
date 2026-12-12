@@ -312,6 +312,7 @@ export interface Database {
     Views: Record<never, never>;
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_admin_member: { Args: Record<PropertyKey, never>; Returns: boolean };
       product_is_public: { Args: { pid: string }; Returns: boolean };
       publish_brand_settings: { Args: Record<PropertyKey, never>; Returns: BrandSettingsRow };
     };

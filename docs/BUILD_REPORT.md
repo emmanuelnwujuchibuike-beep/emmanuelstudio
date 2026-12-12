@@ -1121,3 +1121,10 @@ Checks (production build, port 3217, Part 11 work set aside so the tested tree i
 - Supabase advisors: no security findings for the new tables; foreign-key indexes added.
 - Not run: the signed-in admin screens (no test admin login; admin gating and RLS are tested).
 - Screenshots: `docs/screenshots/part-11/` (improve and video at 320, 390 and 1440 px).
+
+## Two-step admin sign-in (2026-12-12)
+
+- After the password, `/admin` asks for a 6-digit code from an authenticator app (`/admin/two-step`). The first time, the page shows a QR code (and the key, for typing in) to set it up; after that it asks only for the code.
+- Enforced in the database, not only the app: `public.is_admin()`, used by every admin RLS and storage policy, now also requires the session's `aal` claim to be `aal2`. A password alone signs someone in at `aal1`, where they have no admin rights. `public.is_admin_member()` (membership only, grants nothing) lets the sign-in screens decide whether to ask for the code. Migration `20261216120000_admin_two_step.sql`.
+- Recovery: remove the factor in the Supabase dashboard (Authentication → Users → the user → MFA), then sign in and set up a new one.
+- Checked: the rule was tested in a rolled-back transaction (password only: on the admin list, no admin rights; password plus code: admin; other account: neither). Signed-out visits to `/admin/two-step` and admin pages go to sign-in. Typecheck and lint clean. The enrolment itself needs the owner's password and phone, so it is not tested automatically.

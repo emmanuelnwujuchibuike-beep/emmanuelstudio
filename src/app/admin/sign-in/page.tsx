@@ -34,6 +34,7 @@ async function SignInGate({ searchParams }: { searchParams: PageProps<"/admin/si
   const session = await getAdminSession();
 
   if (session.status === "admin") redirect(next);
+  if (session.status === "two-step") redirect(`/admin/two-step?next=${encodeURIComponent(next)}`);
 
   if (session.status === "unconfigured") {
     return (

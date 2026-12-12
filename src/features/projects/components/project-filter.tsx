@@ -19,8 +19,8 @@ interface ProjectFilterProps {
   items: FilterItem[];
   /** One and several of what is listed, for the spoken count. */
   noun: [one: string, many: string];
-  /** "headline": large type above the results. "index": a list beside them. */
-  variant: "headline" | "index";
+  /** "headline": large type above the results. "index": a list beside them. "chips": small buttons above them. */
+  variant: "headline" | "index" | "chips";
   listClassName?: string;
   /** Shown when a category has nothing in it. */
   empty: ReactNode;
@@ -53,7 +53,8 @@ export function ProjectFilter({ param, label, options, items, noun, variant, lis
   );
   const active = options.find((option) => option.id === requested)?.id ?? "";
   const matching = (id: string) => (id ? items.filter((item) => item.tags.includes(id)) : items);
-  const choices = [{ id: "", label: "All" }, ...options];
+  // Small buttons leave out a kind with nothing in it; the larger lists show every kind.
+  const choices = [{ id: "", label: "All" }, ...(variant === "chips" ? options.filter((o) => matching(o.id).length) : options)];
   const visible = matching(active).map((item) => item.id);
   const aside = variant === "index";
 
@@ -68,7 +69,7 @@ export function ProjectFilter({ param, label, options, items, noun, variant, lis
   return (
     <div
       data-filter={param}
-      className={aside ? "grid gap-x-12 gap-y-8 lg:grid-cols-12" : "flex flex-col gap-[clamp(2rem,1.5rem+3vw,4.5rem)]"}
+      className={aside ? "grid gap-x-12 gap-y-8 lg:grid-cols-12" : variant === "chips" ? "flex flex-col gap-[clamp(1.75rem,1.25rem+2vw,3rem)]" : "flex flex-col gap-[clamp(2rem,1.5rem+3vw,4.5rem)]"}
     >
       <div className={aside ? "lg:sticky lg:top-28 lg:col-span-4 lg:self-start" : undefined}>
         {aside ? (
@@ -85,7 +86,7 @@ export function ProjectFilter({ param, label, options, items, noun, variant, lis
             </select>
           </label>
         ) : null}
-        <ul aria-label={label} className={aside ? "filter-index max-lg:hidden" : "filter-headline"}>
+        <ul aria-label={label} className={aside ? "filter-index max-lg:hidden" : variant === "chips" ? "filter-chips" : "filter-headline"}>
           {choices.map(({ id, label: name }) => (
             <li key={id}>
               <button type="button" aria-pressed={active === id} onClick={() => choose(id)} className="filter-choice">

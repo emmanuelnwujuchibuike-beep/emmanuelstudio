@@ -143,8 +143,26 @@ const point = await b.ev(`(() => { const a = document.querySelector('${WORK} art
 await b.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...point });
 check("resting a mouse on the film plays a silent preview", await b.waitFor(`(() => { const v = document.querySelector('${WORK} article video'); return v.muted && v.hasAttribute("data-on") && !v.paused; })()`, 10000));
 await b.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 5 });
+await b.ev("scrollTo(0, document.body.scrollHeight)");
+await sleep(400);
+check("moving away and scrolling past stops it", await b.ev(`document.querySelector('${WORK} article video').paused`));
+// Phones have no mouse: a film card plays when it reaches the middle of the screen.
+await b.goto(`${base}/work`);
+await sleep(800);
+await b.ev(`document.querySelector('${WORK} article[data-film]').scrollIntoView({ block: "center", behavior: "instant" })`);
+check("with no mouse, a film card plays by itself in the middle of the screen", await b.waitFor(`(() => { const v = document.querySelector('${WORK} article[data-film] video'); return v.muted && !v.paused && v.hasAttribute("data-on"); })()`, 10000));
+// The pictures beside a film open large.
+await b.ev(`document.querySelector("#motion-graphics .still-thumb").scrollIntoView({ block: "center", behavior: "instant" })`);
+await b.ev(`document.querySelector("#motion-graphics .still-thumb").click()`);
+await sleep(500);
+const viewer = await b.ev(`(() => { const d = document.querySelector("#motion-graphics dialog.stills-viewer"); const img = d?.querySelector("img"); return { open: !!d?.open, alt: img?.alt ?? "", loaded: !!img?.currentSrc, focus: document.activeElement?.textContent?.trim() }; })()`);
+check("a picture beside a film opens large in a viewer", viewer.open && viewer.loaded && viewer.alt.length > 0, JSON.stringify(viewer));
+check("the viewer opens with focus on Close", viewer.focus === "Close", String(viewer.focus));
+const moved = await b.ev(`(async () => { const d = document.querySelector("#motion-graphics dialog.stills-viewer"); const before = d.querySelector("img").alt; d.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); await new Promise((r) => setTimeout(r, 300)); return before !== d.querySelector("img").alt; })()`);
+check("the right arrow key moves to the next picture", moved);
+await b.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
 await sleep(300);
-check("moving away stops it", await b.ev(`document.querySelector('${WORK} article video').paused`));
+check("Escape closes the viewer", await b.ev(`!document.querySelector("#motion-graphics dialog.stills-viewer").open`));
 await b.reducedMotion(true);
 await b.goto(`${base}/work`);
 await sleep(800);

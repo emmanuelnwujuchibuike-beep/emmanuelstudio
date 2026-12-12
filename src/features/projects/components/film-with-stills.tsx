@@ -1,6 +1,7 @@
+import { getImageProps } from "next/image";
 import type { ReactNode } from "react";
-import { StaticImage } from "@/components/ui/static-image";
 import type { MediaImage, Project } from "../types";
+import { StillsViewer } from "./stills-viewer";
 
 /** How many pictures stand beside a film. */
 const BESIDE = 3;
@@ -18,25 +19,20 @@ export function splitStills(project: Project): { beside: MediaImage[]; rest: Med
     : { beside: [], rest: stills };
 }
 
-/** The film, large, with its pictures down the side (below it on a phone). */
-export function FilmWithStills({ stills, children }: { stills: MediaImage[]; children: ReactNode }) {
+/** The film, large, with its pictures down the side (below it on a phone). Each picture opens large. */
+export function FilmWithStills({ stills, title, children }: { stills: MediaImage[]; title: string; children: ReactNode }) {
   if (!stills.length) return children;
   return (
     <div className="grid gap-2 sm:gap-3 lg:grid-cols-[minmax(0,4fr)_minmax(0,1fr)]" data-film-set>
       <div>{children}</div>
-      <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-1 lg:grid-rows-3">
-        {stills.map((still, i) => (
-          <div key={i} className="relative aspect-[4/3] overflow-hidden rounded-sm bg-surface lg:aspect-auto">
-            <StaticImage
-              src={still.src}
-              alt={still.alt}
-              fill
-              sizes="(min-width: 1024px) 18vw, 31vw"
-              className="object-cover"
-            />
-          </div>
-        ))}
-      </div>
+      <StillsViewer
+        title={title}
+        stills={stills.map((still) => ({
+          alt: still.alt,
+          thumb: getImageProps({ src: still.src, alt: still.alt, fill: true, sizes: "(min-width: 1024px) 18vw, 31vw", className: "object-cover" }).props,
+          full: getImageProps({ src: still.src, alt: still.alt, width: 1600, height: 900, sizes: "(min-width: 1024px) 80vw, 96vw", loading: "eager" }).props,
+        }))}
+      />
     </div>
   );
 }

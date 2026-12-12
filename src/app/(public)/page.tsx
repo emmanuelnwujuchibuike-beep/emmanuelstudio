@@ -36,12 +36,14 @@ const sections: Record<HomeSectionId, ComponentType<HomeSectionProps>> = {
 /** Homepage: which sections appear, and in what order, is content. */
 export default async function HomePage() {
   const content = await getHomepage();
+  // The guide follows the work when it is shown, otherwise the hero.
+  const guideAfter = content.sections.some((s) => s.id === "work") ? "work" : "hero";
   return content.sections.map((settings) => {
     const Component = sections[settings.id];
     return (
       <Fragment key={settings.id}>
         <Component settings={settings} content={content} />
-        {settings.id === "hero" ? <GuideSection /> : null}
+        {settings.id === guideAfter ? <GuideSection /> : null}
       </Fragment>
     );
   });

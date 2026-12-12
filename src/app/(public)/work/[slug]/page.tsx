@@ -169,7 +169,7 @@ function Showcase({ project }: { project: Project }) {
     const tall = film.height > film.width;
     return (
       <div className={tall ? "mx-auto max-w-md" : undefined}>
-        <FilmWithStills stills={splitStills(project).beside}>
+        <FilmWithStills stills={splitStills(project).beside} title={project.title}>
           <VideoPlayer title={project.title} video={film}>
             <StaticImage
               src={film.poster.src}

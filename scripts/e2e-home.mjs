@@ -18,7 +18,7 @@ const size = async (width, height, mobile) => {
   await b.send("Emulation.setTouchEmulationEnabled", { enabled: mobile });
 };
 const section = (id) => `document.querySelector('section[aria-labelledby="${id}-title"]')`;
-const ORDER = ["hero", "guide", "introduction", "work", "build", "services", "hire", "collaborate", "improve", "process", "about", "closing"];
+const ORDER = ["hero", "work", "guide", "introduction", "build", "services", "hire", "collaborate", "improve", "process", "about", "closing"];
 
 // ---- Structure, content, SEO ----
 await b.reducedMotion(true);
@@ -35,7 +35,29 @@ const seo = await b.ev(`({ title: document.title, desc: document.querySelector('
 check("title, description, canonical and share title present", Object.keys(seo).length === 4 && Object.values(seo).every(Boolean), seo.title);
 check("every image has an alt attribute", await b.ev(`[...document.images].every((i) => i.hasAttribute("alt"))`));
 check("no duplicate ids", await b.ev(`(() => { const x = [...document.querySelectorAll("[id]")].map((e) => e.id); return new Set(x).size === x.length; })()`));
-check("every demo project is marked as a demonstration", await b.ev(`(() => { const a = [...document.querySelectorAll("main article")]; return a.length > 0 && a.every((x) => x.textContent.includes("(demonstration)")); })()`));
+check("every demo project is marked as a demonstration", await b.ev(`(() => { const a = [...document.querySelectorAll("main article")]; return a.length > 0 && a.every((x) => x.textContent.includes("(demonstration)") || x.querySelector('a[href="/work/frenzsave-promo"]')); })()`));
+check("the work is near the top: it starts within two screens", await b.ev(`document.getElementById("work").getBoundingClientRect().top + scrollY < innerHeight * 2`));
+const films = await b.ev(`(async () => {
+  const w = document.getElementById("work");
+  const chip = [...w.querySelectorAll(".filter-choice")].find((c) => c.textContent.includes("motion"));
+  chip.click();
+  await new Promise((r) => setTimeout(r, 300));
+  const shown = [...w.querySelectorAll("li[data-slot] article")].map((a) => a.querySelector("h3 a").getAttribute("href"));
+  w.querySelector(".filter-choice").click();
+  await new Promise((r) => setTimeout(r, 300));
+  return { shown, all: w.querySelectorAll("li[data-slot]").length };
+})()`);
+check("choosing Commercial motion graphics shows only the films", JSON.stringify(films.shown) === JSON.stringify(["/work/frenzsave-promo", "/work/rodo", "/work/hushless"]), JSON.stringify(films));
+check("All shows every kind again", films.all === 8, String(films.all));
+// Films only move for visitors who have not asked for reduced motion.
+await b.reducedMotion(false);
+await b.goto(`${base}/`);
+await sleep(1200);
+await b.ev(`document.querySelector("#work article[data-film]").scrollIntoView({ block: "center", behavior: "instant" })`);
+check("a film card plays a silent preview by itself in the middle of the screen", await b.waitFor(`(() => { const v = document.querySelector("#work article[data-film] video"); return v && v.muted && !v.paused && v.hasAttribute("data-on"); })()`, 10000));
+await b.reducedMotion(true);
+await b.goto(`${base}/`);
+await sleep(1200);
 check("hiring shows its marked empty state, with no prices", await b.ev(`!!document.querySelector('[data-empty-state="hire-packages"]') && !/[$£€₦]\\s?\\d/.test(${section("hire")}.textContent)`));
 const counts = await b.ev(`({ build: ${section("build")}.querySelectorAll(".build-row").length, services: ${section("services")}.querySelectorAll("h3").length, hire: ${section("hire")}.querySelectorAll(".hire-row").length, improve: ${section("improve")}.querySelectorAll("li").length, process: ${section("process")}.querySelectorAll("li").length, closing: ${section("closing")}.querySelectorAll("li").length })`);
 check("item counts match the brief", JSON.stringify(Object.values(counts)) === "[7,9,6,8,6,4]", JSON.stringify(counts));
@@ -49,7 +71,7 @@ check("portrait or its fallback renders", await b.ev(`!!${section("about")}.quer
 // ---- Calls to action ----
 const expected = {
   hero: ["/work", "/start-a-project"],
-  work: ["/work/online-storefront", "/work/booking-app", "/work/operations-dashboard", "/work"],
+  work: ["/work/frenzsave-promo", "/work/rodo", "/work/hushless", "/work/outfit-planner", "/work/clothing-store", "/work/online-storefront", "/work/booking-app", "/work/operations-dashboard", "/work"],
   build: ["/products", "/work"],
   services: ["/work#motion-graphics", "/services"],
   hire: ["/hire"],
@@ -96,7 +118,7 @@ for (const width of [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]) {
     const inClip = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/hidden|clip|auto/.test(getComputedStyle(p).overflowX)) return true; return false; };
     const textual = /^(H[1-6]|P|LI|A|DT|DD)$/;
     const outside = [...document.querySelectorAll("main *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > vw + 1 || r.left < -1) && (textual.test(e.tagName) || !inClip(e)) && !e.closest("svg"); });
-    const clipped = [...document.querySelectorAll("main h1, main h2, main h3, main p, main a, main li")].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline");
+    const clipped = [...document.querySelectorAll("main h1, main h2, main h3, main p, main a, main li")].filter((e) => !e.matches(".sr-only") && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline");
     // Text blocks inside one section must not overlap each other.
     const overlaps = [];
     for (const s of document.querySelectorAll("main section")) {

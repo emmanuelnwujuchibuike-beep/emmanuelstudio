@@ -2,54 +2,58 @@ import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { ButtonLink } from "@/components/ui";
+import { portfolioCategories } from "@/features/projects/categories";
 import { ProjectCard } from "@/features/projects/components/project-card";
-import { getFeaturedProjects } from "@/features/projects/queries";
+import { ProjectFilter } from "@/features/projects/components/project-filter";
+import { getProjects } from "@/features/projects/queries";
 import { SectionHeading } from "../visuals/section-heading";
 import type { HomeSectionProps } from "./types";
 
-/** Placement of each featured project on the 12-column editorial grid. */
-const slots = [
-  {
-    tile: "lg:col-span-12 lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-8",
-    frame: "aspect-[4/3] lg:col-span-9 lg:-ml-(--spacing-gutter) lg:aspect-[16/10]",
-    text: "lg:col-span-3",
-  },
-  { tile: "sm:mr-[12%] lg:col-span-5 lg:mr-0", frame: "aspect-[4/5]", text: "" },
-  { tile: "lg:col-span-6 lg:col-start-7 lg:mt-48", frame: "aspect-[4/3]", text: "" },
-];
+/** Most projects the homepage lists; the rest are on the work page. */
+const LIMIT = 9;
 
-/** Featured projects as a magazine spread: one lead, two offset. */
+/**
+ * The work, straight after the hero: films, websites, applications and
+ * products in one list. Pick a kind to narrow it. Films play a silent loop
+ * as they pass the middle of the screen, or under the mouse, and every card
+ * opens its project.
+ */
 export async function Work({ settings }: HomeSectionProps) {
-  const projects = (await getFeaturedProjects()).slice(0, slots.length);
+  const projects = (await getProjects()).slice(0, LIMIT);
   const note =
     settings.description ??
-    (projects.some((project) => project.classification === "demonstration")
-      ? "Case studies are on their way. These three are demonstrations, made to show how each project will be presented."
-      : null);
+    "Commercial films, websites, applications and digital products. Pick a kind, and scroll past a film to see it move. Pieces made to show an idea are marked as demonstrations.";
 
   return (
     <Section id="work" aria-labelledby="work-title" className="bg-canvas">
-      <Container className="flex flex-col gap-y-[clamp(2.5rem,2rem+3vw,5rem)]">
+      <Container className="flex flex-col gap-y-[clamp(2rem,1.5rem+2.5vw,4rem)]">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading id="work-title" heading={settings.heading} className="home-display rise" />
-          {note ? <p className="type-body max-w-[40ch] text-ink-secondary lg:pb-3">{note}</p> : null}
+          <p className="type-body max-w-[44ch] text-ink-secondary lg:pb-3">{note}</p>
         </div>
 
         {projects.length ? (
-          <div className="grid gap-x-8 gap-y-16 lg:grid-cols-12 lg:gap-y-24">
-            {projects.map((project, i) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                scope="home"
-                lead={i === 0}
-                className={slots[i]!.tile}
-                frameClassName={slots[i]!.frame}
-                textClassName={slots[i]!.text}
-                sizes={i === 0 ? "(min-width: 1024px) 75vw, 92vw" : "(min-width: 1024px) 45vw, 92vw"}
-              />
-            ))}
-          </div>
+          <ProjectFilter
+            param="work"
+            label="Kinds of work"
+            options={portfolioCategories}
+            noun={["project", "projects"]}
+            variant="chips"
+            listClassName="home-work-grid"
+            items={projects.map((project, i) => ({
+              id: project.id,
+              tags: [project.category],
+              node: (
+                <ProjectCard
+                  project={project}
+                  scope="home"
+                  lead={i === 0}
+                  sizes={i === 0 ? "(min-width: 1024px) 62vw, (min-width: 640px) 92vw, 92vw" : "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"}
+                />
+              ),
+            }))}
+            empty={<p className="type-body-lg max-w-[36ch] text-ink-secondary">Nothing published in this category yet.</p>}
+          />
         ) : (
           <p className="type-body-lg border-t border-line py-10 text-ink-secondary">
             The first case studies are being prepared.

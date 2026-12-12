@@ -315,3 +315,111 @@
     opacity: 0.25;
   }
 }
+
+/* A film card's silent preview fades in over its cover (home and work pages). */
+.hover-preview {
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+.hover-preview[data-on] {
+  opacity: 1;
+}
+
+/* Pictures beside a film open large. */
+.still-thumb img {
+  transition: scale var(--duration-base) var(--ease-out);
+}
+@media (hover: hover) {
+  .still-thumb:hover img {
+    scale: 1.04;
+  }
+}
+.viewer-button {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.6);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  cursor: pointer;
+}
+.viewer-button.translate-y-0 {
+  translate: none;
+}
+
+/* ---- Home: the work, filterable ----------------------------------------- */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.filter-chips .filter-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 9999px;
+  cursor: pointer;
+  color: var(--ink-secondary);
+  font-size: 0.9375rem;
+  transition: color var(--duration-fast), background-color var(--duration-fast), border-color var(--duration-fast);
+}
+.filter-chips .filter-choice:hover {
+  color: var(--ink);
+  border-color: var(--ink-muted);
+}
+.filter-chips .filter-choice[aria-pressed="true"] {
+  color: var(--canvas);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.filter-chips .filter-count {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.home-work-grid {
+  display: grid;
+  gap: 3rem 2rem;
+}
+.home-work-grid .project-frame {
+  aspect-ratio: 4 / 3;
+}
+.home-work-grid > li {
+  animation: work-in 0.5s var(--ease-out) both;
+}
+@keyframes work-in {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+@media (width >= 40rem) {
+  .home-work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-work-grid > [data-slot="lead"] {
+    grid-column: 1 / -1;
+  }
+  .home-work-grid > [data-slot="lead"] .project-frame {
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (width >= 64rem) {
+  .home-work-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .home-work-grid > [data-slot="lead"] {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .home-work-grid > [data-slot="lead"] .project-frame {
+    aspect-ratio: 4 / 3;
+  }
+}

@@ -35,7 +35,8 @@ export const defaultHomepage: HomepageContent = {
     {
       id: "work",
       visible: true,
-      order: 30,
+      // Straight after the hero: the work is the first thing people scroll to.
+      order: 15,
       heading: { text: "Selected", accent: "work" },
       description: null,
       cta: { label: "Go to the work page", href: "/work" },

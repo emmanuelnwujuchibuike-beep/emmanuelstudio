@@ -149,13 +149,6 @@
 }
 
 /* ---- Film ---------------------------------------------------------------- */
-.hover-preview {
-  opacity: 0;
-  transition: opacity var(--duration-base) var(--ease-out);
-}
-.hover-preview[data-on] {
-  opacity: 1;
-}
 .play-disc {
   transition: scale var(--duration-base) var(--ease-out);
 }

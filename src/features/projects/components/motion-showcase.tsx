@@ -45,7 +45,7 @@ function Film({ film }: { film: Project }) {
   return (
     <article className="flex flex-col gap-5">
       <div className={tall ? "max-w-sm" : undefined}>
-        <FilmWithStills stills={splitStills(film).beside}>
+        <FilmWithStills stills={splitStills(film).beside} title={film.title}>
           <VideoPlayer title={film.title} video={video} playOnScroll>
             <StaticImage
               src={video.poster.src}

@@ -6,7 +6,8 @@ import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { InPreparation } from "@/components/shared/in-preparation";
-import { buildPageMetadata, getBrand, getCanonicalBase } from "@/features/branding/server";
+import { getBrand, getCanonicalBase } from "@/features/branding/server";
+import { buildManagedMetadata } from "@/features/content/metadata";
 import { Hem } from "@/features/home/visuals/hem";
 import { getProjects } from "@/features/projects/queries";
 import { ServiceVisual } from "@/features/services/components/service-visual";
@@ -20,7 +21,7 @@ const page = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata(await getBrand(), page);
+  return buildManagedMetadata(await getBrand(), page);
 }
 
 export default async function ServicesPage() {

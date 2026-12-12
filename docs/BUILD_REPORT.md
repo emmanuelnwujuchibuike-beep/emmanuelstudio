@@ -1128,3 +1128,31 @@ Checks (production build, port 3217, Part 11 work set aside so the tested tree i
 - Enforced in the database, not only the app: `public.is_admin()`, used by every admin RLS and storage policy, now also requires the session's `aal` claim to be `aal2`. A password alone signs someone in at `aal1`, where they have no admin rights. `public.is_admin_member()` (membership only, grants nothing) lets the sign-in screens decide whether to ask for the code. Migration `20261216120000_admin_two_step.sql`.
 - Recovery: remove the factor in the Supabase dashboard (Authentication → Users → the user → MFA), then sign in and set up a new one.
 - Checked: the rule was tested in a rolled-back transaction (password only: on the admin list, no admin rights; password plus code: admin; other account: neither). Signed-out visits to `/admin/two-step` and admin pages go to sign-in. Typecheck and lint clean. The enrolment itself needs the owner's password and phone, so it is not tested automatically.
+
+## Part 12 — Admin dashboard & content management (2026-12-12, local, not committed)
+
+**Audit.** Before Part 12 the admin had brand identity, services, hire packages and settings, inquiries, production slots and motion films. Missing were a dashboard and an activity log; portfolio projects were code (`src/features/projects/data`); products had no admin; the homepage, navigation, footer and page SEO were code; there was no media library or sitemap. Services, Hire me, `commercial_settings`, brand SEO defaults and the inquiry tools are reused as they are, not duplicated.
+
+**Database** (`20261217120000_admin_content.sql`, `20261217120100_portfolio_projects_seed.sql`, both applied to iotmsddtwuopocedahgr):
+- `admin_activity` plus a `log_admin_activity` trigger on projects, motion films, site content, offerings, prices, categories, extras, package parts, services, hire packages, engagement types, commercial settings and production slots. It records who, what, the change, and `price_changed` with the old and new price. Rows are written only by the trigger; visitors and direct writes are refused.
+- `portfolio_projects`: the nine code projects moved over with the same slugs, media, films, order (featured 1, 1.5, 2…; homepage 1–3), SEO and related links; status draft/published/archived.
+- `site_content`: one published row and one draft row per key (homepage, navigation, footer, pages). Visitors read published rows only.
+- portfolio-media accepts WebP/PNG/JPEG and MP4/WebM; admins may replace files in place.
+
+**Admin.**
+- `/admin` dashboard (real counts: open requests, new this week, film bookings by stage, published content) and recent activity; `/admin/activity` full log.
+- Navigation grouped Overview · Business · Content · Brand · Configuration; sidebar on large screens, menu on phones.
+- Portfolio: list, order, create, full editor (media and films from the library, SEO, relations), preview of drafts, publish/unpublish with re-validation, archive; delete only once archived and unlinked.
+- Products: categories, offerings (fixed/starting/hourly/quote/enquiry pricing with validation and a live price preview), packages and parts, extras, upgrades, deliverables, FAQs, enquiry fields, featured, order, publish; hide instead of delete when referenced. The website + three films + seven-day FrenzSave promotion bundle is kept (its promoted parts can't be removed).
+- Content: homepage (sections' order, visibility, headings, buttons and lists; the 3D hero stays first and its statement fixed; draft preview), header navigation (Hire me, Collaborate and Contact always shown; links validated), footer columns, pages and SEO (title, description, share image, keep out of search; home can't be noindex). Every change is a draft until Publish; discard and reset to the built-in wording are confirmed.
+- Media library: every public picture and film with preview, search, filters, size, dimensions, date and where it's used; upload, replace in place, delete only when unused. Customer files stay private and are never listed.
+- `sitemap.xml` (public pages, substantive projects, offerings, services; leaves out noindex pages, drafts, admin, client and tracking) and robots.txt points to it.
+
+**Checks (production build, port 3217).**
+- e2e-admin-content 46/46 (new, `scripts/e2e-admin-content.mjs`): 14 new admin routes redirect signed-out visitors to sign-in; visitors read only published projects and content; a draft project has no page and isn't listed; visitors can't write projects, content, the activity log or media; customer files stay private; sitemap and robots; all nine projects render in the kept order; test rows removed.
+- Parity: the home, Work, nine project, Products and Services pages match the pre-Part-12 snapshot (text, links, images, meta).
+- e2e-work 126/126, home 83/83, hero 56/56, products 77/77, case studies 57/57, services 66/66, hire 40/40, inquiries 95/95, test:pricing 26, test:previews 34, test:hire 41. Navigation 92/93: the same page-transition timing check as in Part 11 (733–744 ms against 700 ms; animation 460 ms), on code Part 12 does not touch.
+- tsc and eslint clean (src). Migrations applied; RLS and the activity trigger tested as visitor and as an aal2 admin in rolled-back transactions; Supabase advisors: only the existing leaked-password setting.
+- Lighthouse 13.8 phone: / FCP 1.1–1.4 s, LCP 1.1–1.4 s; /work 1.2/1.4 s; /work/frenzsave-promo 1.1/1.2 s; /products 1.1/1.2 s; /services 1.2/1.3 s; CLS 0; accessibility, best practices, SEO 100. Home blocking time 2.2–2.5 s, mostly unattributable (issue 35); the homepage loads the same script chunks as before Part 12.
+- Not run: the signed-in admin screens (no test admin login with an authenticator).
+- Screenshots: `docs/screenshots/part-12/` (home, work, a project, products and admin sign-in at 1440, 834 and 390 px).

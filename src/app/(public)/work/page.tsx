@@ -6,7 +6,8 @@ import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { ButtonLink } from "@/components/ui";
 import { primaryCta } from "@/config/navigation";
-import { buildPageMetadata, getBrand } from "@/features/branding/server";
+import { getBrand } from "@/features/branding/server";
+import { buildManagedMetadata } from "@/features/content/metadata";
 import { portfolioCategories } from "@/features/projects/categories";
 import { MotionShowcase } from "@/features/projects/components/motion-showcase";
 import { ProjectCard } from "@/features/projects/components/project-card";
@@ -20,7 +21,7 @@ const page = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata(await getBrand(), page);
+  return buildManagedMetadata(await getBrand(), page);
 }
 
 export default async function WorkPage() {

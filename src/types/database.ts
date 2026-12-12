@@ -184,6 +184,22 @@ export type PaymentRow = {
   method: "manual"; status: "recorded" | "verified" | "rejected"; note: string | null;
   recorded_at: string; recorded_by: string | null; verified_at: string | null; verified_by: string | null;
 };
+export type PortfolioProjectRow = {
+  id: string; slug: string; title: string; description: string; kind: string; category: string;
+  motion_categories: string[]; classification: "demonstration" | "commissioned" | "own-product";
+  status: "draft" | "published" | "archived"; year: number | null; tools: string[];
+  featured_order: number | null; homepage_order: number | null; sort_order: number;
+  cover: Json; videos: Json; story: Json | null; film: Json | null; features: Json; screens: Json;
+  preview: Json | null; related_slugs: string[]; seo: Json;
+  created_at: string; updated_at: string; updated_by: string | null;
+};
+export type SiteContentKey = "homepage" | "navigation" | "footer" | "pages" | "seo";
+export type SiteContentRow = { key: SiteContentKey; published: boolean; content: Json; created_at: string; updated_at: string; updated_by: string | null };
+export type AdminActivityRow = {
+  id: number; at: string; actor: string | null; entity: string; entity_id: string | null;
+  action: "created" | "updated" | "published" | "unpublished" | "archived" | "deleted" | "price_changed";
+  label: string | null; detail: Json;
+};
 type Rel<C extends string, T extends string> = { foreignKeyName: string; columns: [C]; isOneToOne: false; referencedRelation: T; referencedColumns: ["id"] };
 
 type BrandSettingsInsert = Optional<
@@ -293,6 +309,9 @@ export interface Database {
       };
       payments: CatalogueTable<PaymentRow>;
       services: CatalogueTable<ServiceRow>;
+      portfolio_projects: CatalogueTable<PortfolioProjectRow>;
+      site_content: CatalogueTable<SiteContentRow>;
+      admin_activity: { Row: AdminActivityRow; Insert: never; Update: never; Relationships: [] };
       brand_settings_audit: {
         Row: {
           id: number;

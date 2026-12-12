@@ -10,7 +10,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 
 export const metadata: Metadata = { title: "Inquiries" };
 
-type Search = Promise<{ kind?: string; status?: string; q?: string }>;
+type Search = Promise<{ kind?: string; status?: string; stage?: string; q?: string }>;
 
 export default function InquiriesPage({ searchParams }: { searchParams: Search }) {
   return (
@@ -46,6 +46,14 @@ async function Inbox({ searchParams }: { searchParams: Search }) {
   const query = new URLSearchParams(Object.entries(filters).filter(([, v]) => v) as [string, string][]).toString();
   return (
     <div className="flex flex-col gap-6">
+      {filters.stage && filters.stage in bookingStateText ? (
+        <p className="type-body-sm text-ink-secondary">
+          Film bookings at “{bookingStateText[filters.stage as BookingState].label}”.{" "}
+          <Link href="/admin/inquiries" className="underline underline-offset-4 hover:text-ink">
+            Show all inquiries
+          </Link>
+        </p>
+      ) : null}
       <form className="flex flex-wrap items-end gap-3" data-inquiry-filters>
         <label className="flex flex-col gap-1 text-sm">
           Kind

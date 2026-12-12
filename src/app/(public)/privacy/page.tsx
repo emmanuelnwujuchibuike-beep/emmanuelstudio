@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/page-hero";
 import { InPreparation } from "@/components/shared/in-preparation";
-import { buildPageMetadata, getBrand } from "@/features/branding/server";
+import { getBrand } from "@/features/branding/server";
+import { buildManagedMetadata } from "@/features/content/metadata";
 
 const page = {
   title: "Privacy policy",
@@ -11,7 +12,7 @@ const page = {
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    ...buildPageMetadata(await getBrand(), page),
+    ...(await buildManagedMetadata(await getBrand(), page)),
     // Not indexed until the real policy is published.
     robots: { index: false, follow: true },
   };

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/layout/page-hero";
-import { buildPageMetadata, getBrand } from "@/features/branding/server";
+import { getBrand } from "@/features/branding/server";
+import { buildManagedMetadata } from "@/features/content/metadata";
 import { InquiryForm } from "@/features/inquiries/components/inquiry-form";
 import { InquirySection } from "@/features/inquiries/components/inquiry-section";
 import { steps } from "@/features/inquiries/fields";
@@ -9,7 +10,7 @@ import { steps } from "@/features/inquiries/fields";
 const page = { title: "Collaborate", description: "Partnerships, joint products and shared technology projects.", path: "/collaborate" };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata(await getBrand(), page);
+  return buildManagedMetadata(await getBrand(), page);
 }
 
 export default function Page() {

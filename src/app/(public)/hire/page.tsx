@@ -8,7 +8,8 @@ import { Chapter } from "@/components/layout/chapter";
 import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
-import { buildPageMetadata, getBrand, getCanonicalBase } from "@/features/branding/server";
+import { getBrand, getCanonicalBase } from "@/features/branding/server";
+import { buildManagedMetadata } from "@/features/content/metadata";
 import { budgetText, engagementTypeOrder, isRequestable, workTypeOrder, workTypes } from "@/features/hiring/budget";
 import { PackageEntry } from "@/features/hiring/components/package-entry";
 import { getHireCatalogue } from "@/features/hiring/queries";
@@ -27,7 +28,7 @@ const page = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata(await getBrand(), page);
+  return buildManagedMetadata(await getBrand(), page);
 }
 
 const cadence: Record<HireEngagementTypeId, "hour" | "week" | "month" | "project" | "custom"> = {

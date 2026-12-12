@@ -53,3 +53,10 @@ export function nextStep(project: Project): { href: string; label: string; headi
     return { href: "/products/website-development", label: "Plan a website", heading: ["Got one", "to build?"] };
   return { href: "/start-a-project", label: "Start a project", heading: ["Got one", "to build?"] };
 }
+
+/** The picture that stands for a project in metadata and structured data. */
+export function coverOf(project: Project) {
+  const image = project.cover.type === "image" ? project.cover.image : project.videos[0]?.poster;
+  if (!image || typeof image.src === "string") return null;
+  return { url: image.src.src, width: image.src.width, height: image.src.height, alt: image.alt };
+}

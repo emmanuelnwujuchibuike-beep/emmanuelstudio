@@ -14,6 +14,8 @@ async function client() {
 export interface InquiryFilters {
   kind?: string;
   status?: string;
+  /** A film booking's state (preview_ready, deposit_requested, in_production…). */
+  stage?: string;
   q?: string;
 }
 
@@ -23,13 +25,15 @@ export type InquiryListItem = Pick<InquiryRow, "id" | "reference" | "kind" | "st
 
 export async function listInquiries(filters: InquiryFilters, limit = 200): Promise<InquiryListItem[]> {
   const db = await client();
+  const stage = filters.stage && /^[a-z_]{3,30}$/.test(filters.stage) ? filters.stage : null;
   let query = db
     .from("inquiries")
-    .select("id, reference, kind, status, name, email, organisation, created_at, currency, budget_min, budget_max, video_bookings(state)")
+    .select(`id, reference, kind, status, name, email, organisation, created_at, currency, budget_min, budget_max, video_bookings${stage ? "!inner" : ""}(state)`)
     .order("created_at", { ascending: false })
     .limit(limit);
   if (filters.kind) query = query.eq("kind", filters.kind as InquiryKind);
   if (filters.status) query = query.eq("status", filters.status as InquiryRow["status"]);
+  if (stage) query = query.eq("video_bookings.state", stage);
   const q = filters.q?.trim().replace(/[%,()*]/g, " ").slice(0, 80);
   if (q) query = query.or(`reference.ilike.%${q}%,name.ilike.%${q}%,email.ilike.%${q}%,organisation.ilike.%${q}%`);
   const { data, error } = await query;

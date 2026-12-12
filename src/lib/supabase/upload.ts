@@ -13,13 +13,15 @@ export function putFile(
   file: Blob,
   onProgress: (fraction: number) => void,
   signal?: AbortSignal,
+  /** Overwrite a file at the same path (replacing media keeps its address). */
+  upsert = false,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("PUT", signedUrl);
     xhr.setRequestHeader("content-type", file.type);
     xhr.setRequestHeader("cache-control", "max-age=31536000");
-    xhr.setRequestHeader("x-upsert", "false");
+    xhr.setRequestHeader("x-upsert", upsert ? "true" : "false");
     if (supabasePublicConfig) xhr.setRequestHeader("apikey", supabasePublicConfig.publishableKey);
 
     xhr.upload.onprogress = (event) => {

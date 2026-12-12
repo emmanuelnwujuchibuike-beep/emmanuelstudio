@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/page-hero";
 import { InPreparation } from "@/components/shared/in-preparation";
 import { getBrandContactEmail } from "@/features/branding";
-import { buildPageMetadata, getBrand } from "@/features/branding/server";
+import { getBrand } from "@/features/branding/server";
+import { buildManagedMetadata } from "@/features/content/metadata";
 
 const page = {
   title: "Contact",
@@ -12,7 +13,7 @@ const page = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata(await getBrand(), page);
+  return buildManagedMetadata(await getBrand(), page);
 }
 
 export default async function ContactPage() {

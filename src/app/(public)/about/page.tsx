@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/page-hero";
 import { InPreparation } from "@/components/shared/in-preparation";
-import { buildPageMetadata, getBrand } from "@/features/branding/server";
+import { getBrand } from "@/features/branding/server";
+import { buildManagedMetadata } from "@/features/content/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getBrand();
-  return buildPageMetadata(brand, {
+  return buildManagedMetadata(brand, {
     title: "About",
     description: brand.aboutDescription ?? brand.shortDescription,
     path: "/about",

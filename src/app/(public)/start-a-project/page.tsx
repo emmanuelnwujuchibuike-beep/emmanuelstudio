@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/layout/page-hero";
-import { buildPageMetadata, getBrand } from "@/features/branding/server";
+import { getBrand } from "@/features/branding/server";
+import { buildManagedMetadata } from "@/features/content/metadata";
 import { projectChoices, videoChoices } from "@/features/inquiries/choices";
 import { InquiryForm } from "@/features/inquiries/components/inquiry-form";
 import { InquirySection } from "@/features/inquiries/components/inquiry-section";
@@ -15,7 +16,7 @@ const page = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata(await getBrand(), page);
+  return buildManagedMetadata(await getBrand(), page);
 }
 
 export default async function Page() {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/page-hero";
-import { buildPageMetadata, getBrand } from "@/features/branding/server";
+import { getBrand } from "@/features/branding/server";
+import { buildManagedMetadata } from "@/features/content/metadata";
 import { InquiryForm } from "@/features/inquiries/components/inquiry-form";
 import { InquirySection } from "@/features/inquiries/components/inquiry-section";
 import { steps } from "@/features/inquiries/fields";
@@ -8,7 +9,7 @@ import { steps } from "@/features/inquiries/fields";
 const page = { title: "Improve a product", description: "Repair, redesign, upgrade or maintain a website or application you already have.", path: "/improve" };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata(await getBrand(), page);
+  return buildManagedMetadata(await getBrand(), page);
 }
 
 export default function Page() {

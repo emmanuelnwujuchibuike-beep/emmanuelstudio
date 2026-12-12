@@ -1,85 +1,77 @@
 import type { Metadata } from "next";
-import { ArrowRight, BriefcaseBusiness, CalendarRange, Film, Inbox, LayoutList, Palette } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ActivityList } from "@/features/admin/components/activity-list";
+import { getDashboardMetrics, getRecentActivity } from "@/features/admin/dashboard";
 import { requireAdmin } from "@/lib/auth/admin";
 
-export const metadata: Metadata = { title: "Overview" };
+export const metadata: Metadata = { title: "Dashboard" };
 
-const sections = [
-  {
-    href: "/admin/inquiries",
-    title: "Inquiries",
-    description: "Requests from the site: projects, hiring, collaborations, improvements and film bookings.",
-    icon: Inbox,
-  },
-  {
-    href: "/admin/slots",
-    title: "Production slots",
-    description: "When commercial films can be made, how many at once, and how long a slot is held.",
-    icon: CalendarRange,
-  },
-  {
-    href: "/admin/brand",
-    title: "Brand identity",
-    description: "Name, assets, contact, SEO and regional settings.",
-    icon: Palette,
-  },
-  {
-    href: "/admin/motion-graphics",
-    title: "Motion graphics",
-    description: "Upload the videos shown on the Work page.",
-    icon: Film,
-  },
-  {
-    href: "/admin/services",
-    title: "Services",
-    description: "The service pages: words, order, visibility and links.",
-    icon: LayoutList,
-  },
-  {
-    href: "/admin/hire",
-    title: "Hire Me",
-    description: "Engagement arrangements, packages, budgets and deposit defaults.",
-    icon: BriefcaseBusiness,
-  },
-];
-
-export default function AdminOverviewPage() {
+export default function AdminDashboardPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-40 max-w-xl" />}>
-      <Overview />
-    </Suspense>
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-2">
+        <p className="type-label text-ink-muted">Administration</p>
+        <h1 className="type-h2">Dashboard</h1>
+        <p className="type-body-sm max-w-prose text-ink-secondary">What needs attention, what is live, and what changed recently. Every number opens the list behind it.</p>
+      </div>
+      <Suspense fallback={<Skeleton className="h-72 w-full" />}>
+        <Metrics />
+      </Suspense>
+      <section className="flex flex-col gap-4" aria-labelledby="recent-activity">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="recent-activity" className="type-h3">
+            Recent activity
+          </h2>
+          <Link href="/admin/activity" className="type-body-sm text-ink-secondary underline-offset-4 hover:text-ink hover:underline">
+            Full log
+          </Link>
+        </div>
+        <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+          <Recent />
+        </Suspense>
+      </section>
+    </div>
   );
 }
 
-async function Overview() {
+async function Metrics() {
   await requireAdmin();
+  const groups = await getDashboardMetrics();
+  if (!groups) return <p role="alert">Supabase is not configured.</p>;
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <p className="type-label text-ink-muted">Administration</p>
-        <h1 className="type-h2">Overview</h1>
-      </div>
-      <ul className="flex max-w-xl flex-col gap-4">
-        {sections.map(({ href, title, description, icon: Icon }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              className="group flex items-center gap-5 rounded-lg border border-line bg-surface p-card transition-colors hover:border-line-accent"
-            >
-              <Icon className="size-6 shrink-0 text-champagne" aria-hidden />
-              <span className="flex flex-1 flex-col gap-1">
-                <span className="type-h3">{title}</span>
-                <span className="type-body-sm text-ink-secondary">{description}</span>
-              </span>
-              <ArrowRight className="size-5 shrink-0 text-ink-muted transition-transform group-hover:translate-x-1" aria-hidden />
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <p className="type-body-sm text-ink-muted">More sections arrive in later stages.</p>
+    <div className="flex flex-col gap-8" data-dashboard-metrics>
+      {groups.map((group) => (
+        <section key={group.title} className="flex flex-col gap-3" aria-label={group.title}>
+          <h2 className="type-label text-ink-muted">{group.title}</h2>
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            {group.metrics.map((m) => (
+              <li key={m.label}>
+                <Link
+                  href={m.href}
+                  className="group flex h-full flex-col gap-2 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-line-accent"
+                  data-metric={m.label}
+                >
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="font-heading text-3xl leading-none tabular-nums">{m.value ?? "—"}</span>
+                    <ArrowUpRight className="size-4 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+                  </span>
+                  <span className="type-body-sm text-ink">{m.label}</span>
+                  {m.hint ? <span className="type-meta text-ink-muted">{m.hint}</span> : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
+}
+
+async function Recent() {
+  await requireAdmin();
+  const { items, missing } = await getRecentActivity(null, 12);
+  return <ActivityList items={items} missing={missing} />;
 }

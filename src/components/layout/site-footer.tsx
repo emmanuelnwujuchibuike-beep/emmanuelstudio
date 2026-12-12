@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
-import { footerColumns, legalNav, primaryCta } from "@/config/navigation";
+import type { SiteNavigation } from "@/features/content/navigation";
 import {
   BrandMark,
   getBrandContactEmail,
@@ -31,7 +31,8 @@ const linkStyles =
  * social profiles that aren't configured are left out entirely, never
  * rendered as empty or broken links.
  */
-export async function SiteFooter({ brand }: { brand: BrandIdentity }) {
+export async function SiteFooter({ brand, navigation }: { brand: BrandIdentity; navigation: SiteNavigation }) {
+  const { footerColumns, legal: legalNav, cta: primaryCta } = navigation;
   const year = await getCurrentYear(brand.regional.timezone);
   const email = getBrandContactEmail(brand);
   const whatsapp = getWhatsAppUrl(brand);

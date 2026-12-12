@@ -6,6 +6,7 @@ import { createSupabasePublicServerClient, createSupabaseServerClient } from "@/
 import type { Tables } from "@/types/database";
 import { codeProjects } from "./data";
 import { MOTION, motionCategories } from "./categories";
+import { rowToProject } from "./stored";
 import type { Project } from "./types";
 
 /** Cache tag expired (with updateTag) whenever a video changes in the admin. */
@@ -71,11 +72,38 @@ async function getUploadedProjects(): Promise<Project[]> {
   return [];
 }
 
+/**
+ * Published projects from portfolio_projects (Part 12), in their kept order.
+ * Until that table exists (migration not applied) the projects kept in code
+ * are used, so the portfolio never disappears.
+ */
+async function getStoredProjects(): Promise<Project[]> {
+  "use cache";
+  cacheTag(PORTFOLIO_CACHE_TAG);
+  cacheLife("days");
+
+  const supabase = createSupabasePublicServerClient();
+  if (!supabase) return codeProjects;
+  try {
+    const { data, error } = await supabase
+      .from("portfolio_projects")
+      .select("*")
+      .eq("status", "published")
+      .order("sort_order", { ascending: true });
+    if (!error) return data.map(rowToProject);
+    if (error.code !== "PGRST205") console.error("[portfolio] Could not load projects:", error.message);
+  } catch (error) {
+    console.error("[portfolio] Project lookup failed:", error);
+  }
+  cacheLife("minutes");
+  return codeProjects;
+}
+
 /** Every public project: featured first, then in the order they are kept. */
 export async function getProjects(): Promise<Project[]> {
-  const uploaded = await getUploadedProjects();
-  const taken = new Set(codeProjects.map((p) => p.slug));
-  return [...codeProjects, ...uploaded.filter((p) => !taken.has(p.slug))]
+  const [stored, uploaded] = await Promise.all([getStoredProjects(), getUploadedProjects()]);
+  const taken = new Set(stored.map((p) => p.slug));
+  return [...stored, ...uploaded.filter((p) => !taken.has(p.slug))]
     .filter((p) => p.status === "published" && p.visibility === "public")
     .sort((a, b) => (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999));
 }

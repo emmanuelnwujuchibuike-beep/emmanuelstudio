@@ -5,6 +5,7 @@ import { AnchorScroll } from "@/components/navigation/anchor-scroll";
 import { BackToTop } from "@/components/navigation/back-to-top";
 import { SiteHeader } from "@/components/navigation/site-header";
 import { getBrand } from "@/features/branding/server";
+import { getSiteNavigation } from "@/features/content/navigation";
 
 /**
  * Public site shell (Server Component): header → main → footer, plus the
@@ -13,16 +14,16 @@ import { getBrand } from "@/features/branding/server";
  * layouts and never render this navigation.
  */
 export default async function PublicLayout({ children }: LayoutProps<"/">) {
-  const brand = await getBrand();
+  const [brand, navigation] = await Promise.all([getBrand(), getSiteNavigation()]);
   return (
     <>
       <ScrollState />
       <AnchorScroll />
-      <SiteHeader brand={brand} />
+      <SiteHeader brand={brand} navigation={navigation} />
       <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         {children}
       </main>
-      <SiteFooter brand={brand} />
+      <SiteFooter brand={brand} navigation={navigation} />
       <FloatingLayer>
         <BackToTop />
       </FloatingLayer>

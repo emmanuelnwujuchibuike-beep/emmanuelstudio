@@ -120,5 +120,6 @@ export interface Project {
   preview?: LivePreview | null;
   /** Chosen related projects, by slug; otherwise the same category is used. */
   relatedSlugs?: string[];
-  seo?: { title?: string; description?: string };
+  /** Share image overrides the cover in link previews (admin-managed projects). */
+  seo?: { title?: string; description?: string; image?: StaticImageData | string };
 }

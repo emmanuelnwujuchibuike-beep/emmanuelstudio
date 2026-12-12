@@ -4,7 +4,8 @@ import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { InPreparation } from "@/components/shared/in-preparation";
-import { buildPageMetadata, getBrand } from "@/features/branding/server";
+import { getBrand } from "@/features/branding/server";
+import { buildManagedMetadata } from "@/features/content/metadata";
 import { CatalogueFilter } from "@/features/products/components/catalogue-filter";
 import { FeaturedBundle } from "@/features/products/components/featured-bundle";
 import { OfferingRow } from "@/features/products/components/offering-row";
@@ -17,7 +18,7 @@ const page = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata(await getBrand(), page);
+  return buildManagedMetadata(await getBrand(), page);
 }
 
 export default async function ProductsPage() {

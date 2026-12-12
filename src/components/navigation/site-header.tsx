@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { ButtonLink } from "@/components/ui/button";
-import { hireCta, mobileNav, primaryCta, primaryNav } from "@/config/navigation";
+import type { SiteNavigation } from "@/features/content/navigation";
 import { BrandMark, getBrandContactEmail, getBrandInitials, getBrandSocialLinks, type BrandIdentity } from "@/features/branding";
 import { MobileMenu } from "./mobile-menu";
 import { HeaderTone } from "./header-tone";
@@ -21,7 +21,8 @@ import { ThemeSwitch } from "./theme-toggle";
  *   so only the content below it changes.
  * - Desktop links from `lg`; below that, the dedicated mobile menu.
  */
-export function SiteHeader({ brand }: { brand: BrandIdentity }) {
+export function SiteHeader({ brand, navigation }: { brand: BrandIdentity; navigation: SiteNavigation }) {
+  const { primary: primaryNav, mobile: mobileNav, cta: primaryCta, hire: hireCta } = navigation;
   return (
     <header
       className={

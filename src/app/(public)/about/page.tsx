@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/layout/page-intro";
+import { PageHero } from "@/components/layout/page-hero";
 import { InPreparation } from "@/components/shared/in-preparation";
 import { buildPageMetadata, getBrand } from "@/features/branding/server";
 
@@ -16,7 +16,7 @@ export default async function AboutPage() {
   const brand = await getBrand();
   return (
     <>
-      <PageIntro
+      <PageHero art="about"
         index="05"
         eyebrow="About"
         title={

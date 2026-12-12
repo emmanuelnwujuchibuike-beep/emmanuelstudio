@@ -16,7 +16,7 @@ export const defaultHomepage: HomepageContent = {
       order: 10,
       heading: { text: "", accent: null }, // The hero statement lives in hero-content.ts.
       description: null,
-      cta: { label: "Explore my work", href: "/work" },
+      cta: { label: "Explore work", href: "/work" },
       secondaryCta: { label: "Start a project", href: homeRoutes.start },
     },
     {

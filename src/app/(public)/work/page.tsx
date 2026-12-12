@@ -2,6 +2,7 @@ import "@/styles/work.css";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { Container } from "@/components/layout/container";
+import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { ButtonLink } from "@/components/ui";
 import { primaryCta } from "@/config/navigation";
@@ -26,12 +27,16 @@ export default async function WorkPage() {
   const projects = await getProjects();
   return (
     <>
-      <Container className="flex flex-col gap-3 pt-[clamp(1.75rem,1rem+3vw,4rem)] pb-[clamp(1.5rem,1rem+2vw,3rem)] sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="work-title">Work</h1>
-        <p className="type-body max-w-[34ch] text-ink-secondary sm:pb-2 sm:text-right">
-          Films, websites and apps. Demonstrations are marked.
-        </p>
-      </Container>
+      <PageHero
+        art="work"
+        eyebrow="Work"
+        title={
+          <>
+            Work, <span className="type-editorial text-ink-secondary">made and shown</span>
+          </>
+        }
+        lead="Films, websites, applications and SaaS products. Pieces made to show an idea are marked as demonstrations."
+      />
 
       <Section
         spacing="none"

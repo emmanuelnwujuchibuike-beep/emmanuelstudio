@@ -18,7 +18,7 @@ const size = async (width, height, mobile) => {
   await b.send("Emulation.setTouchEmulationEnabled", { enabled: mobile });
 };
 const section = (id) => `document.querySelector('section[aria-labelledby="${id}-title"]')`;
-const ORDER = ["hero", "work", "guide", "introduction", "build", "services", "hire", "collaborate", "improve", "process", "about", "closing"];
+const ORDER = ["hero", "guide", "introduction", "build", "services", "hire", "collaborate", "improve", "process", "about", "closing"];
 
 // ---- Structure, content, SEO ----
 await b.reducedMotion(true);
@@ -26,7 +26,7 @@ await size(1440, 900, false);
 await b.goto(`${base}/`);
 await sleep(1500);
 const ids = await b.ev(`[...document.querySelectorAll("main section")].map((s) => s.getAttribute("aria-labelledby")?.replace("-title", ""))`);
-check("the guide, and the eleven sections in the briefed order", JSON.stringify(ids) === JSON.stringify(ORDER), ids.join(" > "));
+check("the guide, and the ten sections (the work lives on /work) in the briefed order", JSON.stringify(ids) === JSON.stringify(ORDER), ids.join(" > "));
 check("every section is labelled by a heading that exists", await b.ev(`[...document.querySelectorAll("main section")].every((s) => /^H[12]$/.test(document.getElementById(s.getAttribute("aria-labelledby"))?.tagName))`));
 check("exactly one h1", (await b.ev(`document.querySelectorAll("h1").length`)) === 1);
 const levels = await b.ev(`[...document.querySelectorAll("main h1, main h2, main h3, main h4")].map((h) => +h.tagName[1])`);
@@ -35,38 +35,16 @@ const seo = await b.ev(`({ title: document.title, desc: document.querySelector('
 check("title, description, canonical and share title present", Object.keys(seo).length === 4 && Object.values(seo).every(Boolean), seo.title);
 check("every image has an alt attribute", await b.ev(`[...document.images].every((i) => i.hasAttribute("alt"))`));
 check("no duplicate ids", await b.ev(`(() => { const x = [...document.querySelectorAll("[id]")].map((e) => e.id); return new Set(x).size === x.length; })()`));
-check("every demo project is marked as a demonstration", await b.ev(`(() => { const a = [...document.querySelectorAll("main article:not([data-hire-package])")]; return a.length > 0 && a.every((x) => x.textContent.includes("(demonstration)") || x.querySelector('a[href="/work/frenzsave-promo"]')); })()`));
-check("the work is near the top: it starts within two screens", await b.ev(`document.getElementById("work").getBoundingClientRect().top + scrollY < innerHeight * 2`));
-const films = await b.ev(`(async () => {
-  const w = document.getElementById("work");
-  const chip = [...w.querySelectorAll(".filter-choice")].find((c) => c.textContent.includes("motion"));
-  chip.click();
-  await new Promise((r) => setTimeout(r, 300));
-  const shown = [...w.querySelectorAll("li[data-slot] article")].map((a) => a.querySelector("h3 a").getAttribute("href"));
-  w.querySelector(".filter-choice").click();
-  await new Promise((r) => setTimeout(r, 300));
-  return { shown, all: w.querySelectorAll("li[data-slot]").length };
-})()`);
-check("choosing Commercial motion graphics shows only the films", JSON.stringify(films.shown) === JSON.stringify(["/work/frenzsave-promo", "/work/rodo", "/work/hushless"]), JSON.stringify(films));
-check("All shows every kind again", films.all === 8, String(films.all));
-// Films only move for visitors who have not asked for reduced motion.
-await b.reducedMotion(false);
+check("the home page does not repeat the work: no work section", await b.ev(`!document.getElementById("work")`));
+// Every way in sits in the first screen: on a phone, Hire me and Collaborate need no scrolling.
+await size(390, 844, true);
 await b.goto(`${base}/`);
-await sleep(1200);
-await b.ev(`document.querySelector("#work article[data-film]").scrollIntoView({ block: "center", behavior: "instant" })`);
-check("a film card plays a silent preview by itself in the middle of the screen", await b.waitFor(`(() => { const v = document.querySelector("#work article[data-film] video"); return v && v.muted && !v.paused && v.hasAttribute("data-on"); })()`, 10000));
-// Scroll slowly through every film card: at no moment may two previews play.
-const most = await b.ev(`(async () => {
-  let most = 0;
-  const end = document.querySelector("#work").getBoundingClientRect().bottom + scrollY;
-  for (let y = document.querySelector("#work").offsetTop; y < end; y += 60) {
-    scrollTo(0, y);
-    await new Promise((r) => setTimeout(r, 120));
-    most = Math.max(most, [...document.querySelectorAll("video")].filter((v) => !v.paused).length);
-  }
-  return most;
-})()`);
-check("only one video plays at a time while scrolling", most === 1, `most at once: ${most}`);
+await sleep(1500);
+const ways = await b.ev(`[...document.querySelectorAll("[data-hero-ways] a")].map((a) => ({ href: a.getAttribute("href"), bottom: Math.round(a.getBoundingClientRect().bottom) }))`);
+check("phone: the hero offers work, start, hire and collaborate", JSON.stringify(ways.map((w) => w.href)) === JSON.stringify(["/work", "/start-a-project", "/hire", "/collaborate"]), JSON.stringify(ways));
+check("phone: Hire me and Collaborate are on screen without scrolling", ways.length === 4 && ways.every((w) => w.bottom <= 844), JSON.stringify(ways.map((w) => w.bottom)));
+check("phone: Hire me sits in the header too", await b.ev(`(() => { const a = document.querySelector('.site-header a[data-cta="hire"]'); return !!a && a.getBoundingClientRect().width > 0; })()`));
+await size(1440, 900, false);
 await b.reducedMotion(true);
 await b.goto(`${base}/`);
 await sleep(1200);
@@ -83,8 +61,7 @@ check("portrait or its fallback renders", await b.ev(`!!${section("about")}.quer
 
 // ---- Calls to action ----
 const expected = {
-  hero: ["/work", "/start-a-project"],
-  work: ["/work/frenzsave-promo", "/work/rodo", "/work/hushless", "/work/outfit-planner", "/work/clothing-store", "/work/online-storefront", "/work/booking-app", "/work/operations-dashboard", "/work"],
+  hero: ["/work", "/start-a-project", "/hire", "/collaborate"],
   // Part 07: plus the featured offerings from the catalogue.
   build: ["/products", "/work", "/products/website-videos-promotion", "/products/website-development", "/products/commercial-video"],
   // Part 09: each service name links to its page.

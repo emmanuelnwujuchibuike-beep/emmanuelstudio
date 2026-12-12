@@ -37,7 +37,7 @@ await b.viewport(1440, 900);
 await b.goto(`${base}/work`);
 await sleep(1000);
 check("one h1, and heading levels never skip", await b.ev(`(() => { const l = [...document.querySelectorAll("main h1, main h2, main h3")].map((h) => +h.tagName[1]); return l.filter((x) => x === 1).length === 1 && l.every((x, i) => !i || x <= l[i - 1] + 1); })()`));
-check("four portfolio categories, exactly as briefed", JSON.stringify(await b.ev(`[...document.querySelectorAll('${WORK} .filter-choice')].map((x) => x.firstElementChild.textContent)`)) === JSON.stringify(["All", "Websites", "Web applications", "Digital products", "Commercial motion graphics"]));
+check("five portfolio categories, SaaS products and Native apps included", JSON.stringify(await b.ev(`[...document.querySelectorAll('${WORK} .filter-choice')].map((x) => x.firstElementChild.textContent)`)) === JSON.stringify(["All", "Websites", "Web applications", "SaaS products", "Native apps", "Commercial motion graphics"]));
 const nine = await b.ev(`[...document.querySelectorAll('${FILM} .filter-choice')].map((x) => x.firstElementChild.textContent)`);
 check("nine motion categories, exactly as briefed", JSON.stringify(nine) === JSON.stringify(["All", ...NINE]));
 check("no project is listed twice", await b.ev(`(() => { const h = [...document.querySelectorAll('${WORK} article a')].map((a) => a.getAttribute("href")); return new Set(h).size === h.length; })()`));
@@ -55,7 +55,7 @@ check("the nine film types stay on the Work page; the motion service shows the f
 check("homepage Promote group leads to the films", homeNames.includes('href="/work#motion-graphics"'));
 
 // ---- Every category filter ----
-const expected = { All: 8, Websites: 2, "Web applications": 3, "Digital products": 0, "Commercial motion graphics": 3 };
+const expected = { All: 8, Websites: 2, "Web applications": 3, "SaaS products": 1, "Native apps": 0, "Commercial motion graphics": 3 };
 await b.ev(`window.__same = true; 0`);
 for (const [label, at] of Object.entries(expected)) {
   await b.ev(`${button(WORK, label)}.click()`);
@@ -237,7 +237,7 @@ check("phone: choosing from it filters", await b.ev(`!!document.querySelector('[
 
 // ---- Accessibility ----
 const axe = readFileSync(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
-for (const [path, width] of [["/work", 1440], ["/work", 390], ["/work?category=digital-products&film=explainers", 1440], ["/work/frenzsave-promo", 1440], ["/work/frenzsave-promo", 390], ["/work/online-storefront", 390], ["/work/rodo", 1440], ["/work/hushless", 390], ["/work/clothing-store", 390]]) {
+for (const [path, width] of [["/work", 1440], ["/work", 390], ["/work?category=native-apps&film=explainers", 1440], ["/work/frenzsave-promo", 1440], ["/work/frenzsave-promo", 390], ["/work/online-storefront", 390], ["/work/rodo", 1440], ["/work/hushless", 390], ["/work/clothing-store", 390]]) {
   await b.viewport(width, width < 768 ? 844 : 900);
   await b.goto(base + path);
   await sleep(1200);

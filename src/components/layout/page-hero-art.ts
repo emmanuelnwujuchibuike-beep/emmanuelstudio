@@ -2,7 +2,7 @@
  * The pathway pages' rendered rooms (scripts/art/pathways.py → public/media/heroes),
  * shared by PageHero and next.config.ts. Plain data: no imports.
  */
-export type HeroArt = "hire" | "collaborate" | "products" | "services" | "improve" | "start";
+export type HeroArt = "hire" | "collaborate" | "products" | "services" | "improve" | "start" | "work" | "about" | "contact" | "legal";
 export type HeroMood = "day" | "night";
 
 /** Which page opens on which room. */
@@ -13,6 +13,11 @@ export const heroPages: Record<string, HeroArt> = {
   "/services": "services",
   "/improve": "improve",
   "/start-a-project": "start",
+  "/work": "work",
+  "/about": "about",
+  "/contact": "contact",
+  "/privacy": "legal",
+  "/terms": "legal",
 };
 
 export const heroSrc = (art: HeroArt, mood: HeroMood, w: number) => `/media/heroes/${art}-${mood}-${w}.webp`;

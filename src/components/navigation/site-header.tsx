@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { ButtonLink } from "@/components/ui/button";
-import { primaryCta, primaryNav } from "@/config/navigation";
+import { hireCta, mobileNav, primaryCta, primaryNav } from "@/config/navigation";
 import { BrandMark, getBrandContactEmail, getBrandInitials, getBrandSocialLinks, type BrandIdentity } from "@/features/branding";
 import { MobileMenu } from "./mobile-menu";
 import { HeaderTone } from "./header-tone";
@@ -43,7 +43,7 @@ export function SiteHeader({ brand }: { brand: BrandIdentity }) {
           <ul className="flex items-center gap-1 xl:gap-2">
             {primaryNav.map((item) => (
               <li key={item.href}>
-                <NavLink href={item.href} matchNested={item.href !== "/"}>
+                <NavLink href={item.href} matchNested>
                   {item.label}
                 </NavLink>
               </li>
@@ -69,13 +69,16 @@ export function SiteHeader({ brand }: { brand: BrandIdentity }) {
           >
             {primaryCta.label}
           </ButtonLink>
+          <ButtonLink href={hireCta.href} size="sm" variant="secondary" data-cta="hire" className="lg:hidden">
+            {hireCta.label}
+          </ButtonLink>
           <div className="lg:hidden">
             <MobileMenu
               logo={<BrandMark brand={brand} size="sm" initials className="[&>span:last-child]:text-xl" />}
               brandName={`${getBrandInitials(brand)}, ${brand.brandName}`}
               email={getBrandContactEmail(brand)}
               socials={getBrandSocialLinks(brand)}
-              items={primaryNav}
+              items={mobileNav}
               cta={primaryCta}
             />
           </div>

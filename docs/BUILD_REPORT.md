@@ -1077,3 +1077,20 @@ Checks (production build, port 3217):
 - e2e-hire 44/44 (new: six pages carry their room, all 36 files served; a page loads exactly one picture). services 66/66, products 77/77, home 86/86, navigation 93/93, work 124/124, hero 56/56 (one earlier run missed mobile FCP under load; rerun 1.27 s). tsc and eslint clean.
 - Lighthouse phone: LCP 1.0–1.5 s, FCP 0.9–1.4 s on all six; accessibility, best practices, SEO 100. Desktop LCP 0.3–0.5 s. Before the preload, phone LCP was 1.8 s (collaborate) and 2.0 s (services). Blocking time: see issue 39.
 - Screenshots: `docs/screenshots/page-heroes/` (six pages dark and light at 1440, services at 768 and 390, one combined sheet).
+
+## Rooms on every page, header and home buttons, SaaS category, FrenzSave colours (2026-12-12)
+
+Asked for: every page hero on its rendered room (Work had none); Hire me and Collaborate visible without looking for them; selected work off the home page, with Hire me and Collaborate in the first screen; SaaS products and Native apps in the Work filter, FrenzSave as a SaaS product; FrenzSave's blue and violet blended into the site's colours.
+
+- **Four more rooms** (`scripts/art/pathways.py`): Work (three framed prints), About (brass wall lamp, shelf with books and a mug), Contact (brass letterbox with a letter), Legal (clipboard on a peg, used by /privacy and /terms). 8 renders → 24 WebP files, 4–15 KB each. `PageHero` now opens /work, /about, /contact, /privacy and /terms; every public page except home (its own 3D wall) and project pages opens on a room.
+- **Header**: Hire me and Collaborate are top-level links; Home left the bar (the logo goes home). On phones a "Hire me" button sits in the header beside the menu; the menu lists Home, the main pages and Improve a product (9 links).
+- **Home**: the selected-work section is gone (Explore work opens /work). The opening now has four buttons: Explore work, Start a project, Hire me, Collaborate, a 2 × 2 grid on phones, all above the fold at 390 × 844.
+- **Work filter**: SaaS products and Native apps always show (Native apps reads 0 until there is one); "Digital products" removed. FrenzSave is now its own SaaS product entry (screens, live preview of frenzsave.com) beside the FrenzSave promo film.
+- **FrenzSave colours**: a 3D LUT (`scripts/art/frenzsave/warm-lut.mjs`) turns its blues and violets to champagne and bronze, keeping neutrals; applied to the six FrenzSave images and the three promo films.
+
+Checks (production build, port 3217, Part 11 work set aside so the tested tree is exactly the commit):
+- e2e-hire 44/44 (eleven pages carry their room), home 83/83, navigation 93/93, work 126/126, services 66/66, hero 56/56, case studies 57/57. tsc and eslint clean.
+- e2e-products 75/77: the two failing checks are about `product_enquiries`, a table the Part 11 migration removed from the database (it was never used); the test is updated with Part 11.
+- Tests updated to the new layout: four hero buttons, seven header links, nine menu links (the menu check now waits for its stagger to finish rather than a fixed 700 ms), the new categories.
+- Lighthouse phone: /work LCP 1.2 s, /about, /contact, /privacy 1.0 s; FCP 0.9–1.1 s; CLS ≤ 0.001.
+- Screenshots: `docs/screenshots/page-heroes/work-about-contact-privacy-1440.png` and `…-390.png`.

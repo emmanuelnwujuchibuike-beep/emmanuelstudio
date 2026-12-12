@@ -36,9 +36,10 @@ const sections: Record<HomeSectionId, ComponentType<HomeSectionProps>> = {
 /** Homepage: which sections appear, and in what order, is content. */
 export default async function HomePage() {
   const content = await getHomepage();
-  // The guide follows the work when it is shown, otherwise the hero.
-  const guideAfter = content.sections.some((s) => s.id === "work") ? "work" : "hero";
-  return content.sections.map((settings) => {
+  // The work has its own page, opened from the hero's first button: the home page does not repeat it.
+  const shown = content.sections.filter((s) => s.id !== "work");
+  const guideAfter = "hero";
+  return shown.map((settings) => {
     const Component = sections[settings.id];
     return (
       <Fragment key={settings.id}>

@@ -35,7 +35,7 @@ await shoot("work-mobile-full", "/work", 390, 844, { full: true });
 await shoot("motion-desktop", "/work", 1440, 900, { selector: "#motion-graphics" });
 await shoot("motion-mobile", "/work", 390, 844, { selector: "#motion-graphics" });
 await shoot("work-filtered-desktop", "/work?category=web-applications", 1440, 900, { selector: "section[aria-labelledby=featured-title]" });
-await shoot("work-empty-desktop", "/work?category=digital-products", 1440, 900);
+await shoot("work-empty-desktop", "/work?category=native-apps", 1440, 900);
 await shoot("motion-empty-desktop", "/work?film=explainers", 1440, 900, { selector: "#motion-graphics" });
 await shoot("film-desktop-full", "/work/frenzsave-promo", 1440, 900, { full: true });
 await shoot("film-mobile-full", "/work/frenzsave-promo", 390, 844, { full: true });

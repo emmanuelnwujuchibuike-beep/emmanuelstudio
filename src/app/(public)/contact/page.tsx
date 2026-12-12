@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/layout/page-intro";
+import { PageHero } from "@/components/layout/page-hero";
 import { InPreparation } from "@/components/shared/in-preparation";
 import { getBrandContactEmail } from "@/features/branding";
 import { buildPageMetadata, getBrand } from "@/features/branding/server";
@@ -20,7 +20,7 @@ export default async function ContactPage() {
   const email = getBrandContactEmail(brand);
   return (
     <>
-      <PageIntro
+      <PageHero art="contact"
         index="06"
         eyebrow="Contact"
         title={
@@ -42,7 +42,7 @@ export default async function ContactPage() {
             />
           </a>
         ) : null}
-      </PageIntro>
+      </PageHero>
       <InPreparation primary={null}>The project inquiry form is being prepared and will be available here soon.</InPreparation>
     </>
   );

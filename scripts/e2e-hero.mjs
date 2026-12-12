@@ -65,7 +65,7 @@ const media = (b, features) => b.send("Emulation.setEmulatedMedia", { features: 
     check(`${name}: no horizontal overflow`, !m.overflow);
     check(`${name}: the name is in the first screen`, m.bottom <= h && m.right <= w, `bottom ${Math.round(m.bottom)}`);
     check(`${name}: picture wall shown, nothing broken`, m.imgs >= 6 && m.broken === 0, `${m.imgs} pictures`);
-    check(`${name}: both buttons work`, m.ctas.length === 2 && m.ctas.every((c) => c.hit) && m.ctas[0].href === "/work" && m.ctas[1].href === "/start-a-project");
+    check(`${name}: all four ways in work`, m.ctas.length === 4 && m.ctas.every((c) => c.hit) && m.ctas.map((c) => c.href).join(" ") === "/work /start-a-project /hire /collaborate", m.ctas.map((c) => c.href).join(" "));
     if (!mobile) check(`${name}: buttons in the first screen`, m.ctas.every((c) => c.bottom <= h));
     await b.screenshot(join(outDir, `hero-${name}.png`));
   }

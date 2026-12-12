@@ -357,7 +357,73 @@ elif SHOT == "improve":
     cyl(.016, .05, (lx_, -.075, pz + .0), mat("hole", 1, 0, (.01, .01, .01))[0])  # hung through its end hole
     box((.045, .008, .11), (lx_, -.097, pz - .52), mat("vial", .05, 0, (.35, .9, .3), 0, .6)[0], .005)
     spot((X, 0, pz - .3))
-else:
+elif SHOT == "work":
+    # A small gallery: three framed prints, hung as a cluster.
+    def frame(cx, cz, w, h):
+        box((w, .03, h), (cx, -.016, cz), INK, .004)
+        box((w - .06, .002, h - .06), (cx, -.032, cz), IVORY, 0)
+        return -.0335
+    X = .44
+    y = frame(X - .30, 1.52, .50, .68)  # tall: a brass sun over a horizon
+    cyl(.09, .002, (X - .30, y, 1.62), BRASS)
+    box((.32, .001, .010), (X - .30, y, 1.40), LINE, 0)
+    box((.32, .001, .16), (X - .30, y, 1.31), mat("print-earth", .8, 0, (.30, .20, .12))[0], 0)
+    y = frame(X + .17, 1.72, .36, .36)  # square: bars like a chart
+    for i, hgt in enumerate((.10, .16, .22, .13)):
+        box((.035, .001, hgt), (X + .07 + i * .065, y, 1.62 + hgt / 2), INK if i % 2 else BRASS, 0)
+    y = frame(X + .17, 1.25, .36, .26)  # wide: a page layout
+    box((.14, .001, .03), (X + .10, y, 1.31), INK, 0)
+    box((.20, .001, .008), (X + .13, y, 1.27), LINE, 0)
+    box((.08, .001, .10), (X + .26, y, 1.25), BRASS, 0)
+    spot((X - .05, 0, 1.5), 90)
+elif SHOT == "about":
+    # The studio's corner: a lit brass wall lamp over a shelf with books and a mug.
+    X = .42
+    lx, lz = X - .22, 1.86
+    cyl(.05, .02, (lx, -.01, lz), BRASS, bevel=.004)
+    tube([(lx, -.01, lz), (lx, -.20, lz), (lx, -.24, lz - .05)], .009, BRASS)
+    bpy.ops.mesh.primitive_cone_add(vertices=96, radius1=.13, radius2=.045, depth=.16, location=(lx, -.24, lz - .12))
+    shade = bpy.context.object
+    shade.data.materials.append(BRASS)
+    for p in shade.data.polygons:
+        p.use_smooth = True
+    sm = shade.modifiers.new("s", "SOLIDIFY")
+    sm.thickness = .004
+    bulb = bpy.data.lights.new("bulb", "POINT")
+    bulb.energy, bulb.color, bulb.shadow_soft_size = (30 if NIGHT else 8), (1, .74, .45), .03
+    bo = bpy.data.objects.new("bulb", bulb)
+    bo.location = (lx, -.24, lz - .17)
+    scene.collection.objects.link(bo)
+    top = shelf(X + .05, 1.20, .86)
+    for i, (w, h, m) in enumerate(((.05, .30, INK), (.04, .27, IVORY), (.055, .32, mat("book-red", .6, 0, (.35, .07, .04))[0]))):
+        box((w, .20, h), (X - .28 + i * .062, -.13, top + h / 2), m, .004)
+    box((.30, .20, .045), (X - .02, -.13, top + .0225), mat("book-olive", .6, 0, (.18, .17, .09))[0], .004)  # lying flat
+    cx = X + .30
+    cyl(.055, .12, (cx, -.13, top + .06), IVORY, (0, 0, 0), bevel=.004)
+    torus(.035, .009, (cx + .065, -.13, top + .065), (rad(90), 0, 0), IVORY)
+    spot((X, 0, 1.45))
+elif SHOT == "contact":
+    # A brass letterbox on the wall, a letter waiting in its slot.
+    z, k = 1.40, 1.4
+    box((.46 * k, .15 * k, .34 * k), (X, -.075 * k, z), BRASS, .014)
+    box((.30 * k, .004, .022 * k), (X, -.152 * k, z + .10 * k), INK, .004)  # the slot
+    box((.22 * k, .006, .05 * k), (X, -.153 * k, z - .06 * k), IVORY, .002)  # name plate, blank
+    box((.26 * k, .004, .17 * k), (X + .03, -.13 * k, z + .22 * k), PAPER, .001, (rad(-12), 0, rad(3)))  # the letter
+    box((.26 * k, .001, .08 * k), (X + .03, -.133 * k, z + .25 * k), mat("flap", .9, 0, (.78, .75, .70))[0], 0, (rad(-12), 0, rad(3)))
+    spot((X, 0, z), 80)
+elif SHOT == "legal":
+    # A clipboard on a peg: a page of plain terms, set in neat lines.
+    z, k = 1.40, 1.3
+    peg(X, z + .40 * k, .06)
+    box((.48 * k, .014, .66 * k), (X, -.03, z), SHELF, .01)
+    box((.40 * k, .002, .56 * k), (X, -.039, z - .03 * k), PAPER, .001)
+    box((.14 * k, .03, .05 * k), (X, -.05, z + .31 * k), STEEL, .008)
+    box((.20 * k, .001, .026 * k), (X - .09 * k, -.0405, z + .19 * k), INK, 0)
+    for i in range(14):
+        w = (.34 if i % 5 != 4 else .18) * k
+        box((w, .001, .007 * k), (X - .17 * k + w / 2, -.0405, z + (.13 - i * .03) * k), LINE, 0)
+    spot((X, 0, z))
+elif SHOT == "start":
     # A blank sheet pinned to the wall, with the first lines of a page drawn on it.
     S_W, S_H, z = .62, .82, 1.48
     sheet = box((S_W, .003, S_H), (X, -.008, z), PAPER, .001, (0, rad(-2), 0))

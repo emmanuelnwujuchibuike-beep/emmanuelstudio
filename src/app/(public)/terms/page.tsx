@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/layout/page-intro";
+import { PageHero } from "@/components/layout/page-hero";
 import { InPreparation } from "@/components/shared/in-preparation";
 import { buildPageMetadata, getBrand } from "@/features/branding/server";
 
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function TermsPage() {
   return (
     <>
-      <PageIntro eyebrow="Legal" title="Terms of service" />
+      <PageHero art="legal" eyebrow="Legal" title="Terms of service" />
       <InPreparation primary={null}>This document is being prepared and will be published here before launch.</InPreparation>
     </>
   );

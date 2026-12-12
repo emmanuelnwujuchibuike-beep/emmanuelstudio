@@ -4,7 +4,8 @@ import type { Category, Classification } from "./types";
 export const portfolioCategories: readonly Category[] = [
   { id: "websites", label: "Websites" },
   { id: "web-applications", label: "Web applications" },
-  { id: "digital-products", label: "Digital products" },
+  { id: "saas", label: "SaaS products", always: true },
+  { id: "native-apps", label: "Native apps", always: true },
   { id: "motion-graphics", label: "Commercial motion graphics" },
 ];
 

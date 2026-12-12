@@ -24,7 +24,7 @@ export async function Hero({ settings }: Pick<HomeSectionProps, "settings">) {
       <HeroWall />
 
       <Container className="grid min-h-[calc(100svh-var(--header-height))] grid-cols-1 content-center gap-y-6 pt-2 pb-[calc(clamp(2.5rem,8vw,7.5rem)+2.5rem)] lg:grid-cols-12 lg:gap-x-8 lg:pt-10">
-        <div aria-hidden className="h-[min(19.5rem,71vw)] lg:hidden" />
+        <div aria-hidden className="h-[min(16rem,58vw)] lg:hidden" />
 
         <div className="hero-leave relative z-10 flex flex-col gap-6 lg:col-span-7 lg:gap-6 lg:self-center">
           {eyebrow ? (
@@ -46,17 +46,24 @@ export async function Hero({ settings }: Pick<HomeSectionProps, "settings">) {
 
           <p className="open-rise type-body-lg max-w-[36rem] text-ink-secondary">{brand.shortDescription}</p>
 
-          <div className="open-rise flex flex-col gap-3 [--i:1] sm:flex-row sm:flex-wrap">
+          {/* Every way in, in the first screen: two by two on a phone, one row on wider screens. */}
+          <div data-hero-ways="" className="open-rise grid grid-cols-2 gap-3 [--i:1] sm:flex sm:flex-wrap">
             {settings.cta ? (
-              <ButtonLink href={settings.cta.href} size="lg" iconRight={<ArrowUpRight className="size-4" aria-hidden />}>
+              <ButtonLink href={settings.cta.href} size="lg" className="px-4 max-sm:h-12 sm:px-7" iconRight={<ArrowUpRight className="size-4" aria-hidden />}>
                 {settings.cta.label}
               </ButtonLink>
             ) : null}
             {settings.secondaryCta ? (
-              <ButtonLink href={settings.secondaryCta.href} size="lg" variant="secondary">
+              <ButtonLink href={settings.secondaryCta.href} size="lg" variant="secondary" className="px-4 max-sm:h-12 sm:px-7">
                 {settings.secondaryCta.label}
               </ButtonLink>
             ) : null}
+            <ButtonLink href="/hire" size="lg" variant="secondary" className="px-4 max-sm:h-12 sm:px-7" data-pathway="hire">
+              Hire me
+            </ButtonLink>
+            <ButtonLink href="/collaborate" size="lg" variant="secondary" className="px-4 max-sm:h-12 sm:px-7" data-pathway="collaborate">
+              Collaborate
+            </ButtonLink>
           </div>
 
           <dl className="open-rise mt-2 grid [--i:2] grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 sm:flex sm:flex-wrap sm:gap-x-10 lg:mt-4">

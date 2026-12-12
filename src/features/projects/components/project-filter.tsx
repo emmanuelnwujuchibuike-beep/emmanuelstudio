@@ -54,7 +54,7 @@ export function ProjectFilter({ param, label, options, items, noun, variant, lis
   const active = options.find((option) => option.id === requested)?.id ?? "";
   const matching = (id: string) => (id ? items.filter((item) => item.tags.includes(id)) : items);
   // Small buttons leave out a kind with nothing in it; the larger lists show every kind.
-  const choices = [{ id: "", label: "All" }, ...(variant === "chips" ? options.filter((o) => matching(o.id).length) : options)];
+  const choices = [{ id: "", label: "All" }, ...(variant === "chips" ? options.filter((o) => o.always || matching(o.id).length) : options)];
   const visible = matching(active).map((item) => item.id);
   const aside = variant === "index";
 

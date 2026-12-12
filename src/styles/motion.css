@@ -128,7 +128,7 @@
 @media (width < 64rem) {
   .hero-wall {
     inset: calc(var(--header-height) + env(safe-area-inset-top) + 0.25rem) 0.5rem auto;
-    height: min(21rem, 76vw);
+    height: min(17.5rem, 63vw);
     border-radius: 2rem;
     mask-image: linear-gradient(#000 68%, transparent);
   }

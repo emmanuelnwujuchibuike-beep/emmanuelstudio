@@ -12,6 +12,8 @@ export type Visibility = "public" | "hidden";
 export interface Category {
   id: string;
   label: string;
+  /** Kept in the small filter buttons even with nothing in it yet. */
+  always?: boolean;
 }
 
 export interface MediaImage {

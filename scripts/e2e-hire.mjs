@@ -50,7 +50,7 @@ const products = await get("/products");
 check("/products is still the catalogue, with no hire packages mixed in", products.status === 200 && !/data-hire-package/.test(products.html) && /data-offering|offering/.test(products.html));
 
 // ---- Rendered room heroes on the pathway pages ----
-const ART = { "/hire": "hire", "/collaborate": "collaborate", "/products": "products", "/services": "services", "/improve": "improve", "/start-a-project": "start" };
+const ART = { "/hire": "hire", "/collaborate": "collaborate", "/products": "products", "/services": "services", "/improve": "improve", "/start-a-project": "start", "/work": "work", "/about": "about", "/contact": "contact", "/privacy": "legal", "/terms": "legal" };
 const heroIssues = [];
 for (const [path, art] of Object.entries(ART)) {
   const page = path === "/hire" ? hire : await get(path);
@@ -60,7 +60,7 @@ for (const [path, art] of Object.entries(ART)) {
     if (r.status !== 200) heroIssues.push(`${art}-${mood}-${w}: ${r.status}`);
   }
 }
-check("the six pathway pages open on their rendered room, day and night, three sizes each", !heroIssues.length, heroIssues.slice(0, 4).join(" | "));
+check("every page hero opens on its rendered room, day and night, three sizes each", !heroIssues.length, heroIssues.slice(0, 4).join(" | "));
 
 // ---- Admin gate ----
 const admin = await get("/admin/hire", { redirect: "manual" });

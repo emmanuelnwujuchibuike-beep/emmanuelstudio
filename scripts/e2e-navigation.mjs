@@ -81,10 +81,11 @@ try {
       cls: window.__cls,
     })`);
     const expectedTitle = route.title ? `${route.title} — ${brandName}` : null;
-    const activeOk = ["/privacy", "/terms"].includes(route.path) ? info.current.length === 0 : info.current.length === 1 && info.current[0] === route.path;
+    // The logo is the way home, so "/" has no nav link to mark.
+    const activeOk = ["/", "/privacy", "/terms"].includes(route.path) ? info.current.length === 0 : info.current.length === 1 && info.current[0] === route.path;
     check(
       `Route ${route.path}: 200, one <h1>, header + main + footer, ${route.title ? "titled" : "home title"}`,
-      res.status === 200 && info.h1 === 1 && info.main && info.header && info.footer && info.navLinks === 6 && (expectedTitle ? info.title === expectedTitle : info.title.includes(brandName)),
+      res.status === 200 && info.h1 === 1 && info.main && info.header && info.footer && info.navLinks === 7 && (expectedTitle ? info.title === expectedTitle : info.title.includes(brandName)),
       `status ${res.status}, title "${info.title}", h1 ${info.h1}, links ${info.navLinks}`,
     );
     check(`Route ${route.path}: active nav state`, activeOk, `aria-current on ${JSON.stringify(info.current)}`);
@@ -161,13 +162,13 @@ try {
   const second = await b.ev(`({label: document.activeElement.getAttribute("aria-label"), outline: getComputedStyle(document.activeElement).outlineStyle})`);
   check("Keyboard: then the brand/home link, with a visible focus ring", second.label.endsWith(`${brandName} — home`) && second.outline !== "none", JSON.stringify(second));
   const order = [];
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 9; i++) {
     await b.key("Tab");
     order.push(await b.ev(`document.activeElement.getAttribute("href")`));
   }
-  check("Keyboard: nav links, the theme switch, then the CTA, in visual order", JSON.stringify(order) === JSON.stringify(["/", "/work", "/products", "/services", "/about", "/contact", null, "/start-a-project"]), order.join(" "));
+  check("Keyboard: nav links, the theme switch, then the CTA, in visual order", JSON.stringify(order) === JSON.stringify(["/work", "/products", "/services", "/hire", "/collaborate", "/about", "/contact", null, "/start-a-project"]), order.join(" "));
   // Back to "Work" and activate with Enter
-  for (let i = 0; i < 6; i++) await b.key("Tab", { shift: true });
+  for (let i = 0; i < 8; i++) await b.key("Tab", { shift: true });
   await b.ev(`window.__spa = true`);
   await b.key("Enter");
   const viaKeyboard = await b.waitFor(`location.pathname === "/work"`, 5000);
@@ -266,14 +267,15 @@ try {
     const state = await b.ev(`({
       desktop: ${visible(SEL.desktopNav)},
       menu: ${visible(SEL.menuButton)},
-      cta: ${visible(`${SEL.header} [data-cta]`)},
+      cta: ${visible(`${SEL.header} [data-cta=""]`)},
+      hire: ${visible(`${SEL.header} [data-cta="hire"]`)},
       headerH: document.querySelector('${SEL.header}').getBoundingClientRect().height,
       clipped: (()=>{const n=document.querySelector('${SEL.header} a[aria-label$="— home"] span span:last-child'); return n ? n.scrollWidth>n.clientWidth : false})(),
       overflow: ${noOverflow},
     })`);
     check(
-      `${w < 768 ? "Mobile" : "Tablet"} ${w}px: compact header — logo + menu button${w >= 768 ? " + CTA" : ""}, no desktop links`,
-      !state.desktop && state.menu && (w >= 768 ? state.cta : !state.cta) && !state.clipped && state.headerH <= 72,
+      `${w < 768 ? "Mobile" : "Tablet"} ${w}px: compact header — logo + Hire me + menu button${w >= 768 ? " + CTA" : ""}, no desktop links`,
+      !state.desktop && state.menu && state.hire && (w >= 768 ? state.cta : !state.cta) && !state.clipped && state.headerH <= 72,
       JSON.stringify(state),
     );
     check(`${w < 768 ? "Mobile" : "Tablet"} ${w}px: no horizontal overflow (page)`, state.overflow);
@@ -282,7 +284,8 @@ try {
     // Open the menu
     await b.click(SEL.menuButton);
     const opened = await b.waitFor(`document.querySelector("${SEL.dialog}").open`, 2000);
-    await sleep(700);
+    // The links arrive one after another: wait until the last has settled.
+    await b.waitFor(`[...document.querySelectorAll("${SEL.dialog} nav li")].every((li) => getComputedStyle(li).opacity === "1")`, 3000);
     const menu = await b.ev(`({
       expanded: document.querySelector('${SEL.menuButton}').getAttribute("aria-expanded"),
       locked: getComputedStyle(document.documentElement).overflow === "hidden",
@@ -299,9 +302,9 @@ try {
       JSON.stringify({ expanded: menu.expanded, locked: menu.locked, focus: menu.focusLabel }),
     );
     check(
-      `Mobile menu ${w}px: all 6 links + CTA, large touch targets (≥ 44px), active page marked, no overflow`,
-      menu.links.length === 6 && menu.links.every((l) => l.h >= 44 && l.vis === "1") && menu.cta && menu.current === "/" && menu.overflow,
-      menu.links.map((l) => Math.round(l.h)).join("/"),
+      `Mobile menu ${w}px: all 9 links + CTA, large touch targets (≥ 44px), active page marked, no overflow`,
+      menu.links.length === 9 && menu.links.every((l) => l.h >= 44 && l.vis === "1") && menu.cta && menu.current === "/" && menu.overflow,
+      `${menu.links.map((l) => Math.round(l.h)).join("/")} vis ${menu.links.map((l) => l.vis).join("")} cta ${menu.cta} current ${menu.current} fits ${menu.overflow}`,
     );
     if ([320, 390].includes(w)) await shot(b, `mobile-${w}-menu-open.png`);
 

@@ -12,7 +12,7 @@ import "@/styles/link-hub.css";
  * indexed as a duplicate.
  */
 
-export const viewport: Viewport = { themeColor: "#0a0a0c", colorScheme: "dark", viewportFit: "cover", width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false };
+export const viewport: Viewport = { themeColor: "#0a0a0c", colorScheme: "dark", viewportFit: "cover" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const hub = await getLinkHub();

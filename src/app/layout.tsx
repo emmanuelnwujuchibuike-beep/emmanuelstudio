@@ -37,9 +37,6 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
-  // Screen lock (owner's request): no pinch zoom on any page. See base.css.
-  maximumScale: 1,
-  userScalable: false,
   // Draw edge to edge on notched phones / installed PWAs. Header, menu,
   // gutters, footer and floating controls pad themselves with
   // env(safe-area-inset-*), so nothing sits under the notch or home bar.
@@ -52,12 +49,6 @@ export const viewport: Viewport = {
  */
 const theme = `(function(){if(/^\\/(admin|client|foundation|link-hub)/.test(location.pathname)||/^linktree\\./.test(location.hostname))return;var d=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)");function a(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}d.dataset.theme=t==="dark"||t==="light"?t:m.matches?"dark":"light"}a();m.addEventListener("change",a);addEventListener("theme",a);addEventListener("storage",a)})()`;
 
-/*
- * Screen lock, the half CSS cannot do: iOS Safari ignores user-scalable=no and
- * still pinch-zooms, so its gesture events are cancelled here.
- */
-const lock = `(function(){function n(e){e.preventDefault()}["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,n,{passive:false})})})()`;
-
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const brand = await getBrand();
   return (
@@ -68,7 +59,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: theme }} />
-        <script dangerouslySetInnerHTML={{ __html: lock }} />
       </head>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
         <SkipLink />

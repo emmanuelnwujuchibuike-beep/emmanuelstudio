@@ -55,7 +55,8 @@ check("item counts match the brief", JSON.stringify(Object.values(counts)) === "
 
 // ---- Dynamic branding ----
 const about = await b.ev(`${section("about")}.textContent`);
-const brandName = await b.ev(`document.querySelector(".site-header a")?.textContent.trim()`);
+// The header shows initials ("EC"); its label carries the full published name ("EC, Emmanuel Chris — home").
+const brandName = await b.ev(`document.querySelector(".site-header a")?.getAttribute("aria-label")?.replace(/^[^,]*,\\s*/, "").replace(/\\s*—\\s*home$/, "").trim()`);
 check("about section uses the published brand name", !!brandName && about.includes(brandName), brandName);
 check("portrait or its fallback renders", await b.ev(`!!${section("about")}.querySelector("[data-portrait-fallback], img")`));
 

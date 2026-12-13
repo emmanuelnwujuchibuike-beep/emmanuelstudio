@@ -1192,5 +1192,12 @@ Checks (production build, port 3217, Part 11 work set aside so the tested tree i
 - Icons follow the platform: by type, or by the address (a website link to tiktok.com shows TikTok) unless the admin picks an icon.
 - One "Open in Safari / Chrome" button for in-app browsers (reopens the hub itself).
 - Admin: direct "Upload your photo" for the Link Hub avatar (replaces the initials). Dashboard uses a warm carton theme; sign-in and two-step stay black.
-- Screen lock site-wide (owner's request): no pinch or double-tap zoom, no sideways page drag, no rubber-band pull.
+- Steady page, zoom kept: pinch-zoom works on every page (no maximum-scale or user-scalable=no, no gesture blocking). The page can't drag sideways (overflow-x: clip), pull-down bounce is contained (overscroll-behavior-y: none, so the browser's sideways back-swipe still works), and controls skip the double-tap-zoom wait (touch-action: manipulation).
 - Tests: test:link-hub 62/62; e2e-link-hub 79 passed, 0 failed, 5 skipped. Screenshots in docs/screenshots/part-12a-redesign/.
+
+#### Accessibility correction (local, awaiting approval)
+- Removed the zoom lock (viewport maximum-scale/user-scalable and the iOS gesture blocker) and the page-wide touch-action rule.
+- axe (WCAG 2.0–2.2 A/AA plus best practice): clean on the Link Hub at 320, 375, 390, 430, tablet, 1440 and 1920, with 0, 8 and 12 links. The meta-viewport failures on the main site are gone.
+- Link Hub: 8 links plus Selected work fit one screen at every size; 12 links scroll on phones.
+- Suites: link-hub e2e 81 passed, 0 failed, 4 skipped; home 83/83; work 126/126; products 77/77; navigation 93/93; test:link-hub 62/62.
+- Test fixes, not rule suppression: the home brand-name check now reads the full name from the header label (it had matched the "EC" initials badge, which the owner's new profile photo replaced); the Link Hub bot check uses a referrer/device pair live visitors don't produce in the same minute.

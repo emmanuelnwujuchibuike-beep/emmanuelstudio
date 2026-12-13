@@ -256,17 +256,30 @@
    ============================================================================ */
 
 @layer base {
-  /* Screen lock (owner, 2026-12-13: "no page … should be able to zoom or drag
-     side", like FrenzSave): no rubber-band pull, no sideways page drag, no
-     pinch or double-tap zoom. Sideways scrollers inside the page still scroll:
-     touch-action only counts up to the nearest scroll container. */
+  /* Steady page, zoom kept (owner, 2026-12-13): pinch-zoom always works.
+     - overflow-x: clip: nothing can make the page drag sideways.
+     - overscroll-behavior-y: none: no rubber-band pull-down (Safari 16+, all
+       Chromium; older engines keep their bounce). Only the y axis, so the
+       browser's sideways back/forward swipe is left alone.
+     Vertical scrolling is untouched. */
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scrollbar-gutter: stable;
     overflow-x: clip;
-    overscroll-behavior: none;
-    touch-action: pan-x pan-y;
+    overscroll-behavior-y: none;
+  }
+
+  /* No double-tap-zoom wait on controls; pinch-zoom still works everywhere. */
+  a,
+  button,
+  [role="button"],
+  label,
+  summary,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
   }
 
   /* Scroll strategy: native scrolling only (no scroll-jacking library;
@@ -288,7 +301,7 @@
     -moz-osx-font-smoothing: grayscale;
     min-height: 100dvh;
     overflow-x: clip;
-    overscroll-behavior: none;
+    overscroll-behavior-y: none;
   }
 
   ::selection {

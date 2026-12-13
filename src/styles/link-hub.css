@@ -10,10 +10,11 @@
  * centred card (.lh-frame) on the dark gallery, never stretched across the screen.
  */
 
-/* No rubber-band drag on the hub (it fits one screen); normal browser gestures stay. */
+/* No rubber-band pull on the hub (it fits one screen); zoom and the browser's
+   sideways back/forward swipe stay. */
 html:has(.lh-root:not([data-preview])),
 html:has(.lh-root:not([data-preview])) body {
-  overscroll-behavior: none;
+  overscroll-behavior-y: none;
   scrollbar-gutter: auto;
   background: #0a0a0c;
 }

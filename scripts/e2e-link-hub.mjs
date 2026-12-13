@@ -102,7 +102,7 @@ try {
   check("1. it is server-rendered: profile name and links are in the HTML", /<h1[^>]*>[^<]+</.test(html) && (html.match(/class="lh-btn"/g) ?? []).length >= 1);
   check("1. Selected work is the one automatic item, linking to the Work page", /<a href="https:\/\/[^"]+\/work" class="lh-btn" data-link="selected-work"/.test(html));
   check("1. no destination URLs are printed on the buttons", !html.includes("lh-dest"));
-  check("1. pinch zoom is switched off (owner's screen lock)", /maximum-scale=1/.test(html) && /user-scalable=no/.test(html));
+  check("1. pinch zoom is allowed (no maximum-scale or user-scalable=no)", /<meta name="viewport"/.test(html) && !/maximum-scale/.test(html) && !/user-scalable/.test(html));
   const r1b = await get(`${hub}/link-hub`, { redirect: "manual" });
   check("1. /link-hub on the subdomain folds back to /", r1b.status >= 300 && r1b.status < 400 && new URL(r1b.headers.get("location"), hub).pathname === "/", `${r1b.status}`);
 
@@ -211,7 +211,9 @@ try {
       await post({ kind: "click", linkId: firstLink, ref: "instagram", device: "mobile" });
       await post({ kind: "click", linkId: firstLink, ref: "instagram", device: "mobile" });
     }
-    await post({ kind: "view", ref: "direct", device: "desktop" }, { ua: UA.bot });
+    // A combination real visitors are unlikely to produce in the same minute, so
+    // live traffic can't be mistaken for the bot.
+    await post({ kind: "view", ref: "pinterest", device: "tablet" }, { ua: UA.bot });
     await sleep(800);
     const rows = (await rest(`link_hub_events?select=*&at=gte.${since}&referrer=eq.instagram&order=at`)).data ?? [];
     const views = rows.filter((r) => r.kind === "view");
@@ -219,7 +221,7 @@ try {
     check("13. a page view is recorded", views.length >= 1);
     check("13. a repeat view within 30 minutes is not counted twice", new Set(views.map((v) => v.visitor)).size === views.length);
     if (firstLink) check("13. a tap is recorded against its link, a double tap once", clicks.filter((c) => c.link_id === firstLink).length === 1, `${clicks.length}`);
-    check("13. bots are not counted", ((await rest(`link_hub_events?select=id&at=gte.${since}&device=eq.desktop&referrer=eq.direct`)).data ?? []).length === 0);
+    check("13. bots are not counted", ((await rest(`link_hub_events?select=id&at=gte.${since}&device=eq.tablet&referrer=eq.pinterest`)).data ?? []).length === 0);
     const cols = Object.keys(rows[0] ?? {});
     check("14. stored events hold no address, browser string or referrer URL", cols.length > 0 && cols.every((c) => ["id", "at", "kind", "link_id", "visitor", "referrer", "device"].includes(c)), cols.join(","));
     check("14. the visitor id is a one-way daily hash (32 hex)", rows.every((r) => /^[0-9a-f]{32}$/.test(r.visitor)));
@@ -252,7 +254,7 @@ try {
     const m = await b.ev(`(()=>{const art=document.querySelector(".lh-art img");const cards=[...document.querySelectorAll(".lh-btn,.lh-social")];const d=document.documentElement;return {
       overflow: d.scrollWidth - innerWidth,
       fits: d.scrollHeight <= innerHeight,
-      locked: getComputedStyle(d).overscrollBehaviorY === "none" && getComputedStyle(d).touchAction === "pan-x pan-y",
+      steady: (()=>{const c=getComputedStyle(d);return c.overscrollBehaviorY==="none"&&c.overscrollBehaviorX!=="none"&&c.overflowX==="clip"&&c.touchAction==="auto"&&getComputedStyle(document.querySelector(".lh-btn")).touchAction==="manipulation"})(),
       art: art?.currentSrc?.split("/").pop() ?? null,
       artLoaded: !!art && art.complete && art.naturalWidth > 0,
       small: cards.filter(c=>{const r=c.getBoundingClientRect();return r.height<44||r.width<44}).length,
@@ -260,7 +262,7 @@ try {
       cls: window.__cls }})()`);
     check(`15. ${name}: no sideways scrolling, art loaded, tap targets ≥ 44 px`, m.overflow <= 0 && m.artLoaded && m.small === 0 && m.h1, `art ${m.art}, cls ${m.cls.toFixed(3)}`);
     check(`15. ${name}: layout shift < 0.1`, m.cls < 0.1, m.cls.toFixed(3));
-    check(`15. ${name}: one screen, no scrolling; no rubber-band pull or pinch zoom`, m.fits && m.locked);
+    check(`15. ${name}: one screen, no scrolling; no pull-down bounce or sideways drag; pinch zoom and back-swipe left alone`, m.fits && m.steady);
     await b.screenshot(join(outDir, `hub-${name}.png`));
   }
   await b.viewport(390, 844);

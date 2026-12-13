@@ -99,8 +99,10 @@ try {
   const r1 = await get(`${hub}/`);
   const html = await r1.text();
   check("1. the hub loads at linktree.<host>/", r1.status === 200 && html.includes('class="lh-root"'), `${r1.status}`);
-  check("1. it is server-rendered: profile name and links are in the HTML", /<h1[^>]*>[^<]+</.test(html) && (html.match(/class="lh-card"/g) ?? []).length >= 1);
-  check("1. one featured link at most", (html.match(/lh-card-featured|data-featured/g) ?? []).length <= 2);
+  check("1. it is server-rendered: profile name and links are in the HTML", /<h1[^>]*>[^<]+</.test(html) && (html.match(/class="lh-btn"/g) ?? []).length >= 1);
+  check("1. Selected work is the one automatic item, linking to the Work page", /<a href="https:\/\/[^"]+\/work" class="lh-btn" data-link="selected-work"/.test(html));
+  check("1. no destination URLs are printed on the buttons", !html.includes("lh-dest"));
+  check("1. pinch zoom is switched off (owner's screen lock)", /maximum-scale=1/.test(html) && /user-scalable=no/.test(html));
   const r1b = await get(`${hub}/link-hub`, { redirect: "manual" });
   check("1. /link-hub on the subdomain folds back to /", r1b.status >= 300 && r1b.status < 400 && new URL(r1b.headers.get("location"), hub).pathname === "/", `${r1b.status}`);
 
@@ -172,8 +174,8 @@ try {
   await b.goto(`${hub}/`);
   await sleep(400);
   const shown = await b.ev(`(()=>{const x=[...document.querySelectorAll("[data-handoff]")].filter(x=>!x.hidden);return {n:x.length,label:x[0]?.textContent.trim(),target:x[0]?.dataset.handoff,inapp:document.querySelector(".lh-root").dataset.inapp}})()`);
-  check("12. inside Instagram on iPhone, web links offer “Open in Safari”", shown.n > 0 && /Open in Safari/.test(shown.label) && shown.inapp === "instagram", JSON.stringify(shown));
-  check("12. the handoff targets the link's real address", /^https:\/\//.test(shown.target ?? ""));
+  check("12. inside Instagram on iPhone, the page offers “Open in Safari”", shown.n > 0 && /Open in Safari/.test(shown.label) && shown.inapp === "instagram", JSON.stringify(shown));
+  check("12. the handoff reopens this page at its real https address", /^https:\/\//.test(shown.target ?? ""));
   await b.screenshot(join(outDir, "hub-mobile-instagram.png"));
   if (shown.n) {
     await b.click("[data-handoff]:not([hidden])");
@@ -247,8 +249,10 @@ try {
     await b.viewport(w, h);
     await b.goto(`${hub}/`);
     await sleep(700);
-    const m = await b.ev(`(()=>{const art=document.querySelector(".lh-art img");const cards=[...document.querySelectorAll(".lh-card,.lh-social")];return {
-      overflow: document.documentElement.scrollWidth - innerWidth,
+    const m = await b.ev(`(()=>{const art=document.querySelector(".lh-art img");const cards=[...document.querySelectorAll(".lh-btn,.lh-social")];const d=document.documentElement;return {
+      overflow: d.scrollWidth - innerWidth,
+      fits: d.scrollHeight <= innerHeight,
+      locked: getComputedStyle(d).overscrollBehaviorY === "none" && getComputedStyle(d).touchAction === "pan-x pan-y",
       art: art?.currentSrc?.split("/").pop() ?? null,
       artLoaded: !!art && art.complete && art.naturalWidth > 0,
       small: cards.filter(c=>{const r=c.getBoundingClientRect();return r.height<44||r.width<44}).length,
@@ -256,6 +260,7 @@ try {
       cls: window.__cls }})()`);
     check(`15. ${name}: no sideways scrolling, art loaded, tap targets ≥ 44 px`, m.overflow <= 0 && m.artLoaded && m.small === 0 && m.h1, `art ${m.art}, cls ${m.cls.toFixed(3)}`);
     check(`15. ${name}: layout shift < 0.1`, m.cls < 0.1, m.cls.toFixed(3));
+    check(`15. ${name}: one screen, no scrolling; no rubber-band pull or pinch zoom`, m.fits && m.locked);
     await b.screenshot(join(outDir, `hub-${name}.png`));
   }
   await b.viewport(390, 844);

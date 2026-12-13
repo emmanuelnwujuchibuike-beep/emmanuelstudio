@@ -38,6 +38,24 @@ export function measure(url: string, kind: "image" | "video"): Promise<{ width: 
 
 const typeOf = (item: MediaItem) => (item.kind === "video" ? (item.format === "WEBM" ? "video/webm" : "video/mp4") : `image/${item.format.toLowerCase()}`);
 
+/**
+ * Uploads one picture straight into the media library (the same path as the
+ * picker's "Upload new"). Returns its reference and a local preview URL.
+ */
+export async function uploadPicture(file: File, onProgress: (p: number) => void): Promise<{ ok: true; ref: string; url: string } | { ok: false; error: string }> {
+  const rule = mediaRules.image;
+  if (!(rule.types as readonly string[]).includes(file.type)) return { ok: false, error: "Use a WebP, PNG or JPEG picture." };
+  if (file.size > rule.maxBytes) return { ok: false, error: `That file is too large: the limit is ${rule.maxBytes / 1048576} MB.` };
+  const start = await startMediaUpload({ name: file.name, type: file.type, size: file.size });
+  if (!start.ok) return { ok: false, error: start.error };
+  try {
+    await putFile(start.data.signedUrl, file, onProgress);
+  } catch (e) {
+    return { ok: false, error: (e as Error).message || "The upload failed." };
+  }
+  return { ok: true, ref: start.data.ref, url: URL.createObjectURL(file) };
+}
+
 interface Props {
   open: boolean;
   onClose: () => void;

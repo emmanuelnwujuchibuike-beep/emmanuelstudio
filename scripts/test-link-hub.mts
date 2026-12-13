@@ -6,6 +6,10 @@ import assert from "node:assert/strict";
 import { destinationOf, detectInApp, detectOS, handoffHref, handoffLabel, isLive, nextScheduleChange, phoneDigits, safeHttps, whatsappUrl } from "../src/features/link-hub/destination";
 import { defaultBrand } from "../src/features/branding/defaults";
 import { defaultLinkHub } from "../src/features/link-hub/defaults";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { siInstagram, siTiktok, siWhatsapp, siX, siYoutube } from "simple-icons";
+import { HubIcon } from "../src/features/link-hub/components/hub-icon";
 import { hubFrom, resolveHub } from "../src/features/link-hub/resolve";
 import { linkHubSchema } from "../src/features/link-hub/schema";
 
@@ -179,10 +183,47 @@ test("an invalid stored hub falls back to the default, never to broken links", (
   const h = hubFrom({ links: [{ id: "x", type: "custom", url: "javascript:alert(1)" }] } as never, defaultBrand);
   assert.deepEqual(h, defaultLinkHub(defaultBrand));
 });
-test("the default hub invents nothing: only main-site pages, no socials or numbers the brand lacks", () => {
+test("the default hub invents nothing: no links, socials or numbers; Selected work is the one automatic item", () => {
   const h = defaultLinkHub({ ...defaultBrand, social: Object.fromEntries(Object.keys(defaultBrand.social).map((k) => [k, null])) as never, contact: { ...defaultBrand.contact, whatsapp: null, phone: null } });
   assert.equal(h.socials.length, 0);
-  assert.ok(h.links.every((l) => l.type === "website" && l.url!.startsWith("https://www.emmanuelstudio.dev")), JSON.stringify(h.links.map((l) => l.url)));
+  assert.equal(h.links.length, 0);
+  assert.equal(h.maxLinks, 8);
+  const r = resolveHub(h, defaultBrand, now, (x) => x);
+  assert.equal(r.selectedWork?.title, "Selected work");
+  assert.equal(r.selectedWork?.href, "https://www.emmanuelstudio.dev/work");
+  assert.equal(r.selectedWork?.description, "Explore selected websites, applications, products and films.");
+  assert.equal(r.groups.reduce((n, g) => n + g.links.length, 0) + (r.featured ? 1 : 0), 0);
+});
+test("Selected work can be hidden or reworded", () => {
+  assert.equal(resolveHub(linkHubSchema.parse({ ...valid, selectedWork: { visible: false } }) as never, defaultBrand, now, (r) => r).selectedWork, null);
+  assert.equal(resolveHub(linkHubSchema.parse({ ...valid, selectedWork: { visible: true, description: "Films and sites." } }) as never, defaultBrand, now, (r) => r).selectedWork?.description, "Films and sites.");
+});
+test("the link limit defaults to 8, refuses more links than it allows, and can be raised", () => {
+  const many = Array.from({ length: 9 }, (_, i) => link({ id: `link-${String(i).padStart(6, "0")}`, url: `https://example.com/${i}` }));
+  assert.equal(linkHubSchema.safeParse({ ...valid, sections: [], links: many }).success, false);
+  assert.equal(linkHubSchema.safeParse({ ...valid, sections: [], links: many, maxLinks: 8 }).success, false);
+  const raised = linkHubSchema.parse({ ...valid, sections: [], links: many, maxLinks: 12 });
+  const r = resolveHub(raised as never, defaultBrand, now, (x) => x);
+  assert.equal(r.maxLinks, 12);
+  assert.equal(r.groups[0]!.links.length, 9);
+  assert.equal(linkHubSchema.safeParse({ ...valid, maxLinks: 0 }).success, false);
+});
+test("the panel colour is one of the presets", () => {
+  assert.equal(linkHubSchema.safeParse({ ...valid, appearance: { ...valid.appearance, panel: "carton" } }).success, true);
+  assert.equal(linkHubSchema.safeParse({ ...valid, appearance: { ...valid.appearance, panel: "#fff" } }).success, false);
+});
+
+test("buttons show the platform's own icon, by type or by address", () => {
+  const icon = (props: object) => renderToStaticMarkup(createElement(HubIcon, { type: "website", ...props } as never));
+  assert.ok(icon({ type: "social", platform: "tiktok" }).includes(siTiktok.path));
+  assert.ok(icon({ type: "whatsapp" }).includes(siWhatsapp.path));
+  assert.ok(icon({ href: "https://www.tiktok.com/@someone" }).includes(siTiktok.path), "a Website link to TikTok shows TikTok");
+  assert.ok(icon({ type: "custom", href: "https://instagram.com/someone" }).includes(siInstagram.path));
+  assert.ok(icon({ href: "https://twitter.com/someone" }).includes(siX.path));
+  assert.ok(icon({ href: "https://youtu.be/abc" }).includes(siYoutube.path));
+  assert.ok(icon({ href: "https://wa.me/2348000000000" }).includes(siWhatsapp.path));
+  assert.ok(!icon({ href: "https://www.tiktok.com/@someone", icon: "star" }).includes(siTiktok.path), "an icon the admin picked wins");
+  assert.ok(!icon({ href: "https://example.com" }).includes(siTiktok.path));
 });
 
 console.log(`\n${passed} passed`);

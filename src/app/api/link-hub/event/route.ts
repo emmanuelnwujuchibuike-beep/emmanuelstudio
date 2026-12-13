@@ -19,7 +19,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
  */
 
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|headless|lighthouse|pagespeed|python|curl|wget|httpclient|axios|node-fetch|go-http|java\//i;
-const extraIds = /^(social-[a-z]+|announcement|footer-website|contact-email|contact-phone)$/;
+const extraIds = /^(selected-work|social-[a-z]+|announcement|footer-website|contact-email|contact-phone|page)$/;
 
 const body = z.object({
   kind: z.enum(["view", "click", "handoff"]),

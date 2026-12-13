@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { destinationOf, emailPattern, phoneDigits, platformInfo, safeHttps } from "./destination";
-import { accents, artFocus, linkIcons, linkStyles, linkTypes, overlays, platforms } from "./types";
+import { accents, artFocus, linkIcons, linkStyles, linkTypes, overlays, panels, platforms } from "./types";
 
 /*
  * Validation for the stored Link Hub. Runs on the server for every save and
@@ -106,12 +106,15 @@ export const linkHubSchema = z
       .max(12, "Up to 12 social shortcuts."),
     sections: z.array(z.object({ id, title: plain(40, "Section title").min(1, "Give the section a title.") })).max(8, "Up to 8 sections."),
     links: z.array(hubLinkSchema).max(60, "Up to 60 links."),
+    maxLinks: z.number().int().min(1, "Show at least one link.").max(60, "Up to 60 links.").optional(),
+    selectedWork: z.object({ visible: z.boolean(), description: optionalPlain(90, "Selected work description") }).optional(),
     appearance: z.object({
       art: z.object({ desktop: optionalMedia, tablet: optionalMedia, mobile: optionalMedia }),
       focus: z.enum(artFocus),
       accent: z.enum(accents),
       overlay: z.enum(overlays),
       linkStyle: z.enum(linkStyles),
+      panel: z.enum(panels).optional(),
       announcement: z
         .object({ text: plain(140, "Announcement"), url: httpsUrl("Announcement link").optional().or(z.literal("").transform(() => undefined)), visible: z.boolean() })
         .optional(),
@@ -126,5 +129,7 @@ export const linkHubSchema = z
       ids.add(l.id);
       if (l.sectionId && !hub.sections.some((s) => s.id === l.sectionId)) ctx.addIssue({ code: "custom", path: ["links", i, "sectionId"], message: `${l.title}: its section no longer exists.` });
     });
+    const max = hub.maxLinks ?? 8;
+    if (hub.links.length > max) ctx.addIssue({ code: "custom", path: ["links"], message: `There are ${hub.links.length} links but the limit is ${max}. Raise the limit or remove links.` });
     if (hub.links.filter((l) => l.featured).length > 1) ctx.addIssue({ code: "custom", path: ["links"], message: "Only one link can be featured." });
   });

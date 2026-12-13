@@ -12,7 +12,7 @@ import "@/styles/link-hub.css";
  * indexed as a duplicate.
  */
 
-export const viewport: Viewport = { themeColor: "#050506", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0a0a0c", colorScheme: "dark", viewportFit: "cover", width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false };
 
 export async function generateMetadata(): Promise<Metadata> {
   const hub = await getLinkHub();
@@ -33,7 +33,7 @@ export default async function LinkHubPage() {
   const hub = await getLinkHub();
   return (
     <>
-      <HubView hub={hub} />
+      <HubView hub={hub} pageUrl={linkHubUrl().toString()} />
       <HubClient />
     </>
   );

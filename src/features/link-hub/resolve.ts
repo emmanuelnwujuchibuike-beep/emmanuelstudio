@@ -1,7 +1,7 @@
 // Pure: turns stored Link Hub content into what the page renders. Used by the
 // public page, the admin draft preview and the unit tests.
 import type { BrandIdentity } from "@/features/branding/types";
-import { defaultLinkHub, mainSiteUrl } from "./defaults";
+import { defaultLinkHub, mainSiteUrl, selectedWorkDescription } from "./defaults";
 import { destinationOf, isLive, platformInfo, type Destination } from "./destination";
 import { linkHubSchema } from "./schema";
 import type { HubLink, LinkHubContent, Platform } from "./types";
@@ -21,6 +21,10 @@ export interface ResolvedHub {
   profile: LinkHubContent["profile"] & { avatarUrl: string | null; initials: string; websiteShown: string | null };
   socials: { platform: Platform; label: string; href: string }[];
   featured: ResolvedLink | null;
+  /** The one automatic item: the main site's Work page. */
+  selectedWork: ResolvedLink | null;
+  /** The owner's limit; above 8 the page is allowed to scroll. */
+  maxLinks: number;
   groups: { id: string | null; title: string | null; links: ResolvedLink[] }[];
   contact: { email: string | null; phone: string | null };
   appearance: LinkHubContent["appearance"] & { artSet: ArtSet; customArt: boolean };
@@ -44,8 +48,10 @@ export function resolveHub(content: LinkHubContent, brand: BrandIdentity, now: n
   const site = mainSiteUrl();
   const skipped: string[] = [];
   const resolved: ResolvedLink[] = [];
+  const maxLinks = content.maxLinks ?? 8;
   for (const l of content.links) {
     if (!isLive(l, now)) continue;
+    if (resolved.length >= maxLinks) break;
     const d = destinationOf(l, site);
     if (!d) {
       skipped.push(l.title);
@@ -84,6 +90,24 @@ export function resolveHub(content: LinkHubContent, brand: BrandIdentity, now: n
       return d ? [{ platform: s.platform, label: platformInfo[s.platform].label, href: d.href }] : [];
     }),
     featured,
+    selectedWork:
+      content.selectedWork?.visible === false
+        ? null
+        : {
+            id: "selected-work",
+            type: "website",
+            title: "Selected work",
+            description: content.selectedWork?.description || selectedWorkDescription,
+            icon: "grid",
+            visible: true,
+            featured: false,
+            style: "solid",
+            href: new URL("/work", site).toString(),
+            kind: "web",
+            shown: `${site.host.replace(/^www\./, "")}/work`,
+            thumbUrl: null,
+          },
+    maxLinks,
     groups: groups.filter((g) => g.links.length),
     contact: {
       email: p.showContact && p.email ? p.email : null,

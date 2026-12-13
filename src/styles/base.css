@@ -256,10 +256,17 @@
    ============================================================================ */
 
 @layer base {
+  /* Screen lock (owner, 2026-12-13: "no page … should be able to zoom or drag
+     side", like FrenzSave): no rubber-band pull, no sideways page drag, no
+     pinch or double-tap zoom. Sideways scrollers inside the page still scroll:
+     touch-action only counts up to the nearest scroll container. */
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scrollbar-gutter: stable;
+    overflow-x: clip;
+    overscroll-behavior: none;
+    touch-action: pan-x pan-y;
   }
 
   /* Scroll strategy: native scrolling only (no scroll-jacking library;
@@ -280,6 +287,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100dvh;
+    overflow-x: clip;
+    overscroll-behavior: none;
   }
 
   ::selection {

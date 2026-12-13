@@ -32,9 +32,12 @@ export const accents = ["champagne", "electric", "violet", "silver"] as const;
 export type Accent = (typeof accents)[number];
 export const overlays = ["soft", "medium", "strong"] as const;
 export const artFocus = ["left", "centre", "right"] as const;
+/** Colour of the panel under the art (the links sit on it). */
+export const panels = ["champagne", "sand", "carton", "charcoal"] as const;
+export type Panel = (typeof panels)[number];
 
 /** Icons an admin can pick for a link; "auto" (or none) follows the link type. */
-export const linkIcons = ["auto", "sparkles", "grid", "briefcase", "bag", "globe", "calendar", "play", "book", "pen", "code", "star", "link"] as const;
+export const linkIcons = ["auto", "app", "sparkles", "grid", "briefcase", "bag", "globe", "calendar", "play", "book", "pen", "code", "star", "link"] as const;
 export type LinkIcon = (typeof linkIcons)[number];
 
 export interface HubLink {
@@ -97,6 +100,10 @@ export interface LinkHubContent {
   socials: HubSocial[];
   sections: HubSection[];
   links: HubLink[];
+  /** How many of the owner's links show. Up to 8 fit one phone screen; more make the page scroll. Default 8. */
+  maxLinks?: number;
+  /** The one automatic item: the main site's Work page. Shown unless switched off. */
+  selectedWork?: { visible: boolean; description?: string };
   appearance: {
     /** Media references per layout; empty means the rendered sculpture. */
     art: { desktop?: string; tablet?: string; mobile?: string };
@@ -104,6 +111,8 @@ export interface LinkHubContent {
     accent: Accent;
     overlay: (typeof overlays)[number];
     linkStyle: (typeof linkStyles)[number];
+    /** Panel colour; missing means champagne. */
+    panel?: Panel;
     announcement?: { text: string; url?: string; visible: boolean };
     footer?: string;
   };

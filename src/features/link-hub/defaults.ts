@@ -31,24 +31,13 @@ const brandSocials: Partial<Record<SocialPlatform, Platform>> = {
   github: "github",
 };
 
-const site = (path: string) => new URL(path, mainSiteUrl()).toString();
-
-const link = (id: string, title: string, description: string, url: string, extra: Partial<HubLink> = {}): HubLink => ({
-  id,
-  type: "website",
-  title,
-  description,
-  url,
-  visible: true,
-  featured: false,
-  style: "solid",
-  ...extra,
-});
+/** The automatic Selected work item's wording unless the owner changes it. */
+export const selectedWorkDescription = "Explore selected websites, applications, products and films.";
 
 /**
  * Until the admin publishes a hub, it shows the brand's published identity and
- * the main site's real pages. Nothing is invented: social shortcuts and
- * WhatsApp appear only when the brand already has them.
+ * one link to the main site's work. Nothing is invented: social shortcuts
+ * appear only when the brand already has them; every other link is the owner's.
  */
 export function defaultLinkHub(brand: BrandIdentity): LinkHubContent {
   const socials: HubSocial[] = [];
@@ -56,34 +45,23 @@ export function defaultLinkHub(brand: BrandIdentity): LinkHubContent {
     const url = brand.social[key as SocialPlatform];
     if (url && platform) socials.push({ platform, url });
   }
-  const links: HubLink[] = [
-    link("start-project", "Start a project", "Websites, applications and SaaS products, designed and built.", site("/start-a-project"), {
-      featured: true,
-      badge: "Featured",
-      buttonLabel: "Start a project",
-      icon: "sparkles",
-    }),
-    link("selected-work", "Selected work", "Films, websites, applications and products.", site("/work"), { icon: "grid" }),
-    link("hire-me", "Hire me", "For a project, a month, a week or an hour.", site("/hire"), { icon: "briefcase" }),
-    link("products", "Products", "Paid projects with clear scopes and prices.", site("/products"), { icon: "bag" }),
-    link("website", "Website", "Services, work, products and contact.", site("/"), { icon: "globe" }),
-  ];
-  if (brand.contact.whatsapp) {
-    links.push({ id: "whatsapp", type: "whatsapp", title: "WhatsApp", description: "Send a message", phone: brand.contact.whatsapp, visible: true, featured: false, style: "solid" });
-  }
+  // The only automatic item is Selected work (see selectedWork below); every
+  // link (WhatsApp, TikTok, Instagram, X, website, app…) is added by the owner.
+  const links: HubLink[] = [];
   return {
     profile: {
       name: brand.brandName,
       title: brand.professionalTitle ?? undefined,
       bio: brand.shortDescription,
       location: brand.contact.location ?? undefined,
-      website: site("/"),
       email: brand.contact.primaryEmail ?? undefined,
       showContact: false,
     },
     socials,
     sections: [],
     links,
-    appearance: { art: {}, focus: "right", accent: "champagne", overlay: "medium", linkStyle: "solid" },
+    maxLinks: 8,
+    selectedWork: { visible: true, description: selectedWorkDescription },
+    appearance: { art: {}, focus: "right", accent: "champagne", overlay: "medium", linkStyle: "solid", panel: "champagne" },
   };
 }

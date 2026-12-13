@@ -1182,3 +1182,15 @@ Checks (production build, port 3217, Part 11 work set aside so the tested tree i
 - Screenshots: `docs/screenshots/part-12a/` (320, 375, 390, 430, 768, 1024 landscape, 1440, 1920; Instagram view and the fallback note).
 
 **To go live.** In Vercel add the domain `linktree.emmanuelstudio.dev` to this project and the DNS record it shows (usually CNAME `linktree` → `cname.vercel-dns.com`); then set `NEXT_PUBLIC_LINK_HUB_URL=https://linktree.emmanuelstudio.dev` (also sends the main domain's `/link-hub` to the subdomain). Optional `LINK_HUB_SECRET` for the visitor hash (falls back to the Supabase secret key).
+
+### Part 12A revision: Link Hub visual redesign (local, awaiting owner approval)
+
+- Two zones: the sculpture on top, a flowing iridescent ribbon wave, then a warm champagne panel (admin can switch to sand, carton or charcoal).
+- Compact buttons: platform icon and short title, no destination URLs. Two per row on phones; from 700 px the page is a centred 34rem card.
+- Selected work is the only automatic item (links to /work, description editable, can be hidden). Every other link comes from the admin.
+- Link limit: default 8, adjustable in Admin → Link Hub. Up to 8 links plus Selected work fit one screen at 320–1920 px; above 8 the page scrolls.
+- Icons follow the platform: by type, or by the address (a website link to tiktok.com shows TikTok) unless the admin picks an icon.
+- One "Open in Safari / Chrome" button for in-app browsers (reopens the hub itself).
+- Admin: direct "Upload your photo" for the Link Hub avatar (replaces the initials). Dashboard uses a warm carton theme; sign-in and two-step stay black.
+- Screen lock site-wide (owner's request): no pinch or double-tap zoom, no sideways page drag, no rubber-band pull.
+- Tests: test:link-hub 62/62; e2e-link-hub 79 passed, 0 failed, 5 skipped. Screenshots in docs/screenshots/part-12a-redesign/.

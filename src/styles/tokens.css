@@ -251,3 +251,51 @@ body:has(.hero-wall) .site-header:not([data-tone]) {
   --line: rgb(183 171 255 / 0.18);
   --line-strong: rgb(183 171 255 / 0.36);
 }
+
+/* Admin dashboard: warm carton in every theme (the sign-in pages stay black).
+   Set on :root so dialogs, the page background and form controls follow. */
+:root:has([data-admin-theme="carton"]) {
+  color-scheme: light;
+
+  --canvas: #dcc7a1;
+  --canvas-raised: #e8d8b9;
+  --surface: #e8d8b9;
+  --surface-raised: #f3e8d2;
+  --surface-overlay: #cfb88e;
+  --surface-glass: rgb(232 216 185 / 0.78);
+
+  --ink: #17130d;
+  --ink-secondary: #3d352a;
+  --ink-muted: #51493d;
+  --ink-inverse: #f4ecdc;
+
+  --line: rgb(40 30 16 / 0.16);
+  --line-strong: rgb(40 30 16 / 0.3);
+  --line-accent: rgb(98 73 224 / 0.45);
+
+  --accent-violet: var(--es-violet-600);
+  --accent-violet-soft: #4f39c4;
+  --accent-electric: #1d5fc4;
+  --accent-electric-soft: #1d5fc4;
+  --champagne: #5a4518;
+  --champagne-soft: #7a6535;
+
+  --success: #24704f;
+  --warning: #855e12;
+  --danger: #a02c35;
+
+  --action: #17130d;
+  --action-ink: #f4ecdc;
+  --action-hover: #2c251b;
+
+  --focus-ring: #17130d;
+
+  --shadow-sm: 0 1px 2px rgb(40 30 16 / 0.12);
+  --shadow-md: 0 8px 24px -8px rgb(40 30 16 / 0.22);
+  --shadow-lg: 0 24px 64px -16px rgb(40 30 16 / 0.3);
+  --shadow-inset-top: inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+:root:has([data-admin-theme="carton"]),
+:root:has([data-admin-theme="carton"]) body {
+  background-color: var(--canvas);
+}

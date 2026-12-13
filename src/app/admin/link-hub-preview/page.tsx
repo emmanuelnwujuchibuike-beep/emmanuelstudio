@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getBrand } from "@/features/branding/server";
 import { getContentForAdmin } from "@/features/content/queries";
 import { HubView } from "@/features/link-hub/components/hub-view";
+import { linkHubUrl } from "@/features/link-hub/defaults";
 import { hubFrom, hubMediaUrl, resolveHub } from "@/features/link-hub/queries";
 import type { LinkHubContent } from "@/features/link-hub/types";
 import { requireAdmin } from "@/lib/auth/admin";
@@ -67,7 +68,7 @@ async function Preview({ searchParams }: { searchParams: Promise<Record<string, 
           Not shown (destination incomplete or not allowed): {hub.skipped.join(", ")}
         </p>
       ) : null}
-      <HubView hub={hub} preview />
+      <HubView hub={hub} pageUrl={linkHubUrl().toString()} preview />
     </div>
   );
 }

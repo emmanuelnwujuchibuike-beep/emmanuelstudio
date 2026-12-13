@@ -45,7 +45,7 @@ export function AdminShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div data-admin-theme="carton" className="flex min-h-dvh flex-col bg-canvas text-ink">
       <header className="sticky top-0 z-(--z-header) border-b border-line bg-canvas/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-site items-center gap-4 px-gutter py-3">
           <Link href="/admin" className="type-label shrink-0 text-ink">

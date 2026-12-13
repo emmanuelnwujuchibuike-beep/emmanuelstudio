@@ -1,4 +1,4 @@
-import { AtSign, BookOpen, Briefcase, CalendarDays, Code2, Globe, LayoutGrid, Link2, Mail, PenTool, Phone, Play, ShoppingBag, Sparkles, Star, type LucideIcon } from "lucide-react";
+import { AtSign, BookOpen, Briefcase, CalendarDays, Code2, Globe, LayoutGrid, Link2, Mail, PenTool, Phone, Play, ShoppingBag, Smartphone, Sparkles, Star, type LucideIcon } from "lucide-react";
 import {
   siBehance,
   siDiscord,
@@ -16,9 +16,11 @@ import {
   siX,
   siYoutube,
 } from "simple-icons";
+import { platformInfo } from "../destination";
 import type { LinkIcon, LinkType, Platform } from "../types";
 
 const picked: Record<Exclude<LinkIcon, "auto">, LucideIcon> = {
+  app: Smartphone,
   sparkles: Sparkles,
   grid: LayoutGrid,
   briefcase: Briefcase,
@@ -56,8 +58,32 @@ const marks: Partial<Record<Platform | "whatsapp", { path: string }>> = {
   whatsapp: siWhatsapp,
 };
 
-export function HubIcon({ type, platform, icon, className = "size-5" }: { type: LinkType; platform?: Platform; icon?: LinkIcon; className?: string }) {
-  const key = type === "whatsapp" ? "whatsapp" : type === "social" ? platform : undefined;
+/** The platform an address belongs to, from its host (www.tiktok.com → tiktok). */
+function platformOf(href?: string): Platform | "whatsapp" | "app" | undefined {
+  if (!href) return undefined;
+  let host: string;
+  try {
+    host = new URL(href).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return undefined;
+  }
+  if (host === "wa.me" || host.endsWith("whatsapp.com")) return "whatsapp";
+  if (host === "apps.apple.com" || host === "play.google.com" || host === "testflight.apple.com") return "app";
+  for (const [p, info] of Object.entries(platformInfo)) if (info.hosts.some((h) => host === h || host.endsWith(`.${h}`))) return p as Platform;
+  return undefined;
+}
+
+/**
+ * The button's icon: the platform's own mark when the link is on a known
+ * platform (by its type, or by its address, so a "Website" link to tiktok.com
+ * still shows TikTok), unless the admin picked an icon; otherwise by type.
+ */
+export function HubIcon({ type, platform, icon, href, className = "size-5" }: { type: LinkType; platform?: Platform; icon?: LinkIcon; href?: string; className?: string }) {
+  const picks = icon && icon !== "auto";
+  const found = type === "whatsapp" ? "whatsapp" : type === "social" && platform && platform !== "other" ? platform : picks ? undefined : platformOf(href);
+  const key = found === "app" ? undefined : found;
+  if (found === "app") return <Smartphone aria-hidden className={className} strokeWidth={1.6} />;
+  if (key === "linkedin") return <Briefcase aria-hidden className={className} strokeWidth={1.6} />;
   const mark = key ? marks[key] : undefined;
   if (mark) {
     return (
@@ -67,7 +93,7 @@ export function HubIcon({ type, platform, icon, className = "size-5" }: { type: 
     );
   }
   const Icon =
-    icon && icon !== "auto"
+    picks
       ? picked[icon]
       : type === "social" ? (platform === "linkedin" ? Briefcase : AtSign) : type === "email" ? Mail : type === "phone" ? Phone : type === "product" ? ShoppingBag : type === "project" ? LayoutGrid : type === "custom" ? Link2 : Globe;
   return <Icon aria-hidden className={className} strokeWidth={1.6} />;

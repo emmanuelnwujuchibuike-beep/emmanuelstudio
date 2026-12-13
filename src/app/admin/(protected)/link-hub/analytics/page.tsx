@@ -93,7 +93,7 @@ async function Report() {
   const draft = hubFrom(admin.draft as Partial<LinkHubContent>, brand);
   const titles = new Map<string, string>([...draft.links, ...hub.links].map((l) => [l.id, l.title]));
   const nameOf = (id: string) =>
-    titles.get(id) ?? (id.startsWith("social-") ? `Social: ${id.slice(7)}` : { announcement: "Announcement", "footer-website": "Footer website", "contact-email": "Contact email", "contact-phone": "Contact phone" }[id] ?? "Removed link");
+    titles.get(id) ?? (id.startsWith("social-") ? `Social: ${id.slice(7)}` : { "selected-work": "Selected work", page: "Open in browser", announcement: "Announcement", "footer-website": "Footer website", "contact-email": "Contact email", "contact-phone": "Contact phone" }[id] ?? "Removed link");
 
   const views = events.filter((e) => e.kind === "view");
   const taps = events.filter((e) => e.kind === "click");

@@ -47,7 +47,7 @@ export const viewport: Viewport = {
  * Light or dark, decided before anything is painted: the visitor's choice in
  * the menu, else their device's setting. The admin area stays dark.
  */
-const theme = `(function(){if(/^\\/(admin|client|foundation)/.test(location.pathname))return;var d=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)");function a(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}d.dataset.theme=t==="dark"||t==="light"?t:m.matches?"dark":"light"}a();m.addEventListener("change",a);addEventListener("theme",a);addEventListener("storage",a)})()`;
+const theme = `(function(){if(/^\\/(admin|client|foundation|link-hub)/.test(location.pathname)||/^linktree\\./.test(location.hostname))return;var d=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)");function a(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}d.dataset.theme=t==="dark"||t==="light"?t:m.matches?"dark":"light"}a();m.addEventListener("change",a);addEventListener("theme",a);addEventListener("storage",a)})()`;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const brand = await getBrand();

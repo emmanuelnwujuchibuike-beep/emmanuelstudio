@@ -26,7 +26,9 @@
     "test:case-studies": "node scripts/e2e-case-studies.mjs",
     "test:services": "node scripts/e2e-services.mjs",
     "test:hire": "node scripts/test-hire.mjs",
-    "test:hire:e2e": "node scripts/e2e-hire.mjs"
+    "test:hire:e2e": "node scripts/e2e-hire.mjs",
+    "test:link-hub": "tsx scripts/test-link-hub.mts",
+    "test:link-hub:e2e": "node scripts/e2e-link-hub.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -44,6 +46,7 @@
     "react-dom": "19.3.1",
     "react-hook-form": "^7.93.0",
     "server-only": "^0.0.1",
+    "simple-icons": "^16.40.0",
     "tailwind-merge": "^3.7.3",
     "three": "^0.187.0",
     "zod": "^4.6.7"
@@ -58,6 +61,7 @@
     "eslint-config-next": "16.5.0",
     "supabase": "^2.101.0",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   },
   "engines": {

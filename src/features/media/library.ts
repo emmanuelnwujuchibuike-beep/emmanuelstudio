@@ -23,8 +23,28 @@ export type { MediaItem, MediaUse };
 
 const kindOf = (mime: string) => (mime.startsWith("image/") ? "image" : mime.startsWith("video/") ? "video" : "other");
 
+/** The Link Hub's rendered sculpture, one picture per layout (public/media/link-hub). */
+const linkHubArt = [
+  { layout: "desktop", width: 1920, height: 1080 },
+  { layout: "tablet", width: 1240, height: 1653 },
+  { layout: "mobile", width: 780, height: 1688 },
+] as const;
+
 export function builtinItems(): MediaItem[] {
-  return Object.entries(builtinMedia).map(([key, img]) => ({
+  const art: MediaItem[] = linkHubArt.map((a) => ({
+    ref: `/media/link-hub/sculpture-${a.layout}-${a.width}.webp`,
+    name: `link-hub-sculpture-${a.layout}`,
+    source: "built-in",
+    url: `/media/link-hub/sculpture-${a.layout}-${a.width}.webp`,
+    kind: "image",
+    format: "WebP",
+    size: null,
+    width: a.width,
+    height: a.height,
+    uploadedAt: null,
+    path: null,
+  }));
+  return [...art, ...Object.entries(builtinMedia).map(([key, img]): MediaItem => ({
     ref: `builtin:${key}`,
     name: key,
     source: "built-in",
@@ -36,7 +56,7 @@ export function builtinItems(): MediaItem[] {
     height: img.height,
     uploadedAt: null,
     path: null,
-  }));
+  }))];
 }
 
 type StorageClient = NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>;
@@ -111,13 +131,14 @@ export async function getMediaUsage(): Promise<Map<string, MediaUse[]>> {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return uses;
 
-  const [projects, products, productMedia, videos, brand, pages] = await Promise.all([
+  const [projects, products, productMedia, videos, brand, pages, hub] = await Promise.all([
     supabase.from("portfolio_projects").select("id, title, status, cover, videos, story, screens, seo"),
     supabase.from("products").select("id, name, slug, published, cover_key"),
     supabase.from("product_media").select("product_id, media_key, path"),
     supabase.from("portfolio_videos").select("id, title, published, video_path, poster_path"),
     supabase.from("brand_settings").select("*"),
     supabase.from("site_content").select("content, published").eq("key", "pages"),
+    supabase.from("site_content").select("content, published").eq("key", "link-hub"),
   ]);
 
   const refPattern = /(builtin:[a-z0-9-]+|storage:[A-Za-z0-9._\-/]+|\/media\/[A-Za-z0-9._\-/]+)/g;
@@ -154,6 +175,13 @@ export async function getMediaUsage(): Promise<Map<string, MediaUse[]>> {
     for (const [path, page] of Object.entries(content.pages ?? {})) {
       if (page.image) add(page.image, { where: `Share image for ${path}${row.published ? "" : " (draft)"}`, href: "/admin/content/seo", live: row.published });
     }
+  }
+  for (const row of hub.data ?? []) {
+    const c = row.content as { profile?: { avatar?: string }; appearance?: { art?: Record<string, string | undefined> }; links?: { title: string; thumbnail?: string }[] };
+    const at = (where: string) => ({ where: `Link Hub: ${where}${row.published ? "" : " (draft)"}`, href: "/admin/link-hub", live: row.published });
+    if (c.profile?.avatar) add(c.profile.avatar, at("profile picture"));
+    for (const [layout, ref] of Object.entries(c.appearance?.art ?? {})) if (ref) add(ref, at(`${layout} background`));
+    for (const l of c.links ?? []) if (l.thumbnail) add(l.thumbnail, at(`picture for “${l.title}”`));
   }
   return uses;
 }

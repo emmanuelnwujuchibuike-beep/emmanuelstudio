@@ -1,4 +1,5 @@
 import {
+  Link2,
   Activity,
   BriefcaseBusiness,
   CalendarRange,
@@ -47,6 +48,7 @@ export const adminNav: { title: string; items: AdminNavItem[] }[] = [
       { href: "/admin/services", label: "Services", icon: LayoutList, nested: true },
       { href: "/admin/content/homepage", label: "Homepage", icon: Home, nested: true },
       { href: "/admin/content/navigation", label: "Navigation and footer", icon: Compass, nested: true },
+      { href: "/admin/link-hub", label: "Link Hub", icon: Link2, nested: true },
     ],
   },
   { title: "Brand", items: [{ href: "/admin/brand", label: "Identity, contact and social", icon: Palette, nested: true }] },

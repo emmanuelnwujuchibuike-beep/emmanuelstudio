@@ -1,0 +1,435 @@
+/*
+ * Link Hub (linktree.emmanuelstudio.dev). Always dark: the rendered gallery is
+ * dark, and the links sit on it. The art is a fixed, art-directed <picture>
+ * (a separate render per layout); a veil darkens it only where text sits.
+ */
+
+.lh-root {
+  --lh-accent: var(--champagne);
+  --lh-accent-ink: #15120c;
+  --lh-ink: #f4f2ee;
+  --lh-ink-2: rgb(244 242 238 / 0.74);
+  --lh-ink-3: rgb(244 242 238 / 0.56);
+  --lh-card: rgb(13 13 17 / 0.74);
+  --lh-card-hover: rgb(22 22 28 / 0.86);
+  --lh-line: rgb(255 255 255 / 0.09);
+  --lh-line-strong: rgb(255 255 255 / 0.18);
+  --lh-veil: 0.62;
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  color: var(--lh-ink);
+  background: #050506;
+  font-family: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+}
+.lh-root[data-accent="electric"] { --lh-accent: var(--accent-electric-soft); --lh-accent-ink: #06122b; }
+.lh-root[data-accent="violet"] { --lh-accent: var(--accent-violet-soft); --lh-accent-ink: #120a2b; }
+.lh-root[data-accent="silver"] { --lh-accent: #d9dce3; --lh-accent-ink: #111216; }
+.lh-root[data-overlay="soft"] { --lh-veil: 0.5; }
+.lh-root[data-overlay="strong"] { --lh-veil: 0.78; }
+
+/* ---- Art ---------------------------------------------------------------------- */
+.lh-art,
+.lh-veil {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.lh-root[data-preview] .lh-art,
+.lh-root[data-preview] .lh-veil {
+  position: absolute;
+}
+.lh-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  animation: lh-settle 2.6s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+.lh-root[data-focus="left"] .lh-art-img { transform: scaleX(-1); animation-name: lh-settle-mirrored; }
+.lh-veil {
+  z-index: -1;
+  /* Phone: the sculpture stands in the top third; the floor darkens under the links. */
+  background:
+    linear-gradient(to bottom, rgb(5 5 6 / 0) 18%, rgb(5 5 6 / calc(var(--lh-veil) * 0.9)) 40%, rgb(5 5 6 / calc(var(--lh-veil) + 0.2)) 70%),
+    radial-gradient(120% 60% at 50% 0%, rgb(5 5 6 / 0) 40%, rgb(5 5 6 / 0.35) 100%);
+}
+
+@keyframes lh-settle {
+  from { transform: scale(1.045); opacity: 0.2; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes lh-settle-mirrored {
+  from { transform: scaleX(-1) scale(1.045); opacity: 0.2; }
+  to { transform: scaleX(-1) scale(1); opacity: 1; }
+}
+
+/* ---- Column ------------------------------------------------------------------- */
+.lh-main {
+  position: relative;
+  width: min(100% - 2.5rem, 34rem);
+  margin-inline: auto;
+  padding-top: max(36svh, 15rem);
+  padding-bottom: max(3rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+/* Tablet, portrait: the sculpture above, the column centred beneath. */
+@media (min-width: 700px) {
+  .lh-main { padding-top: max(40svh, 20rem); }
+  .lh-veil {
+    background:
+      linear-gradient(to bottom, rgb(5 5 6 / 0) 26%, rgb(5 5 6 / calc(var(--lh-veil) * 0.85)) 48%, rgb(5 5 6 / calc(var(--lh-veil) + 0.18)) 78%);
+  }
+}
+
+/* Landscape: the column beside the sculpture, which stands right of centre. */
+@media (min-width: 1100px), (min-width: 700px) and (orientation: landscape) {
+  .lh-main {
+    margin-inline: clamp(1.5rem, 8vw, 9rem) auto;
+    padding-top: clamp(3rem, 10vh, 7rem);
+    width: min(100% - 3rem, 30rem);
+  }
+  .lh-veil {
+    background:
+      linear-gradient(to right, rgb(5 5 6 / calc(var(--lh-veil) + 0.22)) 0%, rgb(5 5 6 / calc(var(--lh-veil) * 0.9)) 34%, rgb(5 5 6 / 0) 58%),
+      linear-gradient(to top, rgb(5 5 6 / 0.55), rgb(5 5 6 / 0) 30%);
+  }
+  .lh-root[data-focus="left"] .lh-main { margin-inline: auto clamp(1.5rem, 8vw, 9rem); }
+  .lh-root[data-focus="left"] .lh-veil {
+    background:
+      linear-gradient(to left, rgb(5 5 6 / calc(var(--lh-veil) + 0.22)) 0%, rgb(5 5 6 / calc(var(--lh-veil) * 0.9)) 34%, rgb(5 5 6 / 0) 58%),
+      linear-gradient(to top, rgb(5 5 6 / 0.55), rgb(5 5 6 / 0) 30%);
+  }
+  .lh-root[data-focus="centre"] .lh-main { margin-inline: auto; padding-top: clamp(3rem, 12vh, 8rem); }
+  .lh-root[data-focus="centre"] .lh-veil { background: rgb(5 5 6 / calc(var(--lh-veil) + 0.08)); }
+}
+
+/* ---- Announcement ------------------------------------------------------------- */
+.lh-announce {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--lh-line-strong);
+  border-radius: 999px;
+  background: rgb(10 10 13 / 0.7);
+  font-size: 0.8125rem;
+  color: var(--lh-ink);
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+}
+.lh-announce-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--lh-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--lh-accent) 22%, transparent);
+}
+a.lh-announce:hover { border-color: color-mix(in oklab, var(--lh-accent) 60%, transparent); }
+
+/* ---- Profile ------------------------------------------------------------------ */
+.lh-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.lh-avatar {
+  width: 5.25rem;
+  height: 5.25rem;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 1px solid var(--lh-line-strong);
+  box-shadow: 0 0 0 4px rgb(5 5 6 / 0.6), 0 18px 40px -18px rgb(0 0 0 / 0.9);
+  margin-bottom: 0.5rem;
+}
+.lh-avatar-initials {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 120% at 30% 20%, #2a2a31, #0d0d10 70%);
+  font-family: var(--font-outfit), sans-serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--lh-accent);
+}
+.lh-name {
+  font-family: var(--font-outfit), sans-serif;
+  font-size: clamp(2.1rem, 7vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+.lh-role {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lh-accent);
+}
+.lh-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--lh-ink-3);
+}
+.lh-bio {
+  max-width: 34ch;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--lh-ink-2);
+  text-wrap: pretty;
+}
+.lh-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.lh-social {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--lh-line);
+  background: rgb(13 13 17 / 0.6);
+  color: var(--lh-ink-2);
+  transition: color 0.2s, border-color 0.2s, transform 0.2s;
+}
+.lh-social:hover { color: var(--lh-ink); border-color: var(--lh-line-strong); transform: translateY(-1px); }
+
+/* ---- Links -------------------------------------------------------------------- */
+.lh-group { display: flex; flex-direction: column; gap: 0.75rem; }
+.lh-group-title {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lh-ink-3);
+}
+.lh-list { display: flex; flex-direction: column; gap: 0.625rem; }
+.lh-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  animation: lh-rise 0.6s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms + 120ms);
+}
+.lh-list .lh-item:nth-child(2) { --i: 1; }
+.lh-list .lh-item:nth-child(3) { --i: 2; }
+.lh-list .lh-item:nth-child(4) { --i: 3; }
+.lh-list .lh-item:nth-child(5) { --i: 4; }
+.lh-list .lh-item:nth-child(n + 6) { --i: 5; }
+@keyframes lh-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.lh-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.125rem;
+  border: 1px solid var(--lh-line);
+  background: var(--lh-card);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  backdrop-filter: blur(10px) saturate(1.1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 20px 40px -30px rgb(0 0 0 / 0.9);
+  transition: background-color 0.2s, border-color 0.2s, transform 0.18s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.lh-card:hover { background: var(--lh-card-hover); border-color: var(--lh-line-strong); transform: translateY(-1px); }
+.lh-card:active { transform: translateY(0) scale(0.995); }
+.lh-card:focus-visible,
+.lh-social:focus-visible,
+.lh-handoff:focus-visible,
+.lh-announce:focus-visible,
+.lh-sheet-btn:focus-visible {
+  outline: 2px solid var(--lh-accent);
+  outline-offset: 3px;
+}
+.lh-card-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 4.25rem;
+  padding: 0.85rem 1rem;
+}
+.lh-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.8rem;
+  background: rgb(255 255 255 / 0.045);
+  border: 1px solid var(--lh-line);
+  color: var(--lh-ink);
+}
+.lh-thumb {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.8rem;
+  object-fit: cover;
+}
+.lh-text { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; flex: 1; }
+.lh-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.lh-badge {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  color: var(--lh-accent-ink);
+  background: var(--lh-accent);
+}
+.lh-desc { font-size: 0.875rem; line-height: 1.4; color: var(--lh-ink-2); }
+.lh-dest {
+  font-size: 0.75rem;
+  color: var(--lh-ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lh-arrow { flex: none; color: var(--lh-ink-3); transition: transform 0.2s, color 0.2s; }
+.lh-card:hover .lh-arrow { color: var(--lh-ink); transform: translate(2px, -2px); }
+
+/* Styles: per link, or for every link from the appearance settings. */
+.lh-root[data-links="outline"] .lh-item[data-style="solid"] .lh-card,
+.lh-item[data-style="outline"] .lh-card { background: rgb(8 8 10 / 0.35); border-color: var(--lh-line-strong); }
+.lh-root[data-links="accent"] .lh-item[data-style="solid"] .lh-icon,
+.lh-item[data-style="accent"] .lh-icon { color: var(--lh-accent); border-color: color-mix(in oklab, var(--lh-accent) 35%, transparent); }
+.lh-item[data-style="accent"] .lh-card { border-color: color-mix(in oklab, var(--lh-accent) 30%, transparent); }
+
+/* Featured: larger, with an optional wide picture and its own button. */
+.lh-item-featured .lh-card {
+  border-color: color-mix(in oklab, var(--lh-accent) 34%, transparent);
+  background:
+    radial-gradient(140% 90% at 0% 0%, color-mix(in oklab, var(--lh-accent) 10%, transparent), transparent 55%),
+    var(--lh-card);
+}
+.lh-item-featured .lh-card-row { flex-wrap: wrap; padding: 1.1rem 1.15rem; min-height: 5.5rem; }
+.lh-item-featured .lh-title { font-family: var(--font-outfit), sans-serif; font-size: 1.25rem; letter-spacing: -0.01em; }
+.lh-thumb-wide { width: 100%; aspect-ratio: 16 / 8; object-fit: cover; border-bottom: 1px solid var(--lh-line); }
+.lh-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  padding: 0.6rem 1rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--lh-accent-ink);
+  background: var(--lh-accent);
+  transition: filter 0.2s;
+}
+.lh-card:hover .lh-cta { filter: brightness(1.06); }
+@media (max-width: 419px) {
+  .lh-item-featured .lh-cta { width: 100%; justify-content: center; margin-left: 0; }
+}
+
+/* In-app browsers only: reopen a web link in the system browser. */
+.lh-handoff {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--lh-line);
+  background: rgb(8 8 10 / 0.6);
+  color: var(--lh-ink-2);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.lh-handoff:hover { color: var(--lh-ink); border-color: var(--lh-line-strong); }
+.lh-handoff[hidden] { display: none; }
+
+/* ---- Contact and footer ------------------------------------------------------- */
+.lh-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  font-style: normal;
+  font-size: 0.875rem;
+}
+.lh-contact a,
+.lh-footer a {
+  color: var(--lh-ink-2);
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.25);
+  text-underline-offset: 4px;
+}
+.lh-contact a:hover,
+.lh-footer a:hover { color: var(--lh-ink); }
+.lh-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--lh-ink-3);
+}
+
+/* ---- Handoff help ------------------------------------------------------------- */
+.lh-sheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 10;
+  width: min(100% - 2rem, 26rem);
+  /* Centred with margins: the rise animation owns transform. */
+  margin-inline: auto;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--lh-line-strong);
+  background: #111115;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.9);
+  animation: lh-rise 0.3s ease-out both;
+}
+.lh-sheet[hidden] { display: none; }
+.lh-sheet-title { font-weight: 600; }
+.lh-sheet-text { margin-top: 0.25rem; font-size: 0.875rem; color: var(--lh-ink-2); }
+.lh-sheet-actions { display: flex; gap: 0.5rem; margin-top: 0.85rem; }
+.lh-sheet-btn {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--lh-accent-ink);
+  background: var(--lh-accent);
+  cursor: pointer;
+}
+.lh-sheet-close { color: var(--lh-ink); background: transparent; border: 1px solid var(--lh-line-strong); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-art-img,
+  .lh-item,
+  .lh-sheet { animation: none; }
+  .lh-card,
+  .lh-social,
+  .lh-arrow { transition: none; }
+  .lh-card:hover,
+  .lh-social:hover { transform: none; }
+}

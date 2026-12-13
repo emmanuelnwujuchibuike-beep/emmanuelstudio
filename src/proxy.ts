@@ -34,5 +34,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/client/:path*", "/api/:path*"],
+  // Link Hub beacons skip the session refresh: they carry no session.
+  matcher: ["/admin/:path*", "/client/:path*", "/api/((?!link-hub/).*)"],
 };

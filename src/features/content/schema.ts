@@ -1,3 +1,4 @@
+import { linkHubSchema } from "@/features/link-hub/schema";
 import { z } from "zod";
 import { homeSectionIds } from "@/features/home/content/types";
 
@@ -128,4 +129,5 @@ export const contentSchemas = {
   navigation: navigationSchema,
   footer: footerSchema,
   pages: pagesSchema,
+  "link-hub": linkHubSchema,
 } as const;

@@ -193,8 +193,18 @@ export type PortfolioProjectRow = {
   preview: Json | null; related_slugs: string[]; seo: Json;
   created_at: string; updated_at: string; updated_by: string | null;
 };
-export type SiteContentKey = "homepage" | "navigation" | "footer" | "pages" | "seo";
+export type SiteContentKey = "homepage" | "navigation" | "footer" | "pages" | "seo" | "link-hub";
 export type SiteContentRow = { key: SiteContentKey; published: boolean; content: Json; created_at: string; updated_at: string; updated_by: string | null };
+export type LinkHubEventRow = {
+  id: number;
+  at: string;
+  kind: "view" | "click" | "handoff";
+  link_id: string | null;
+  visitor: string;
+  referrer: string;
+  device: "mobile" | "tablet" | "desktop";
+};
+
 export type AdminActivityRow = {
   id: number; at: string; actor: string | null; entity: string; entity_id: string | null;
   action: "created" | "updated" | "published" | "unpublished" | "archived" | "deleted" | "price_changed";
@@ -312,6 +322,12 @@ export interface Database {
       portfolio_projects: CatalogueTable<PortfolioProjectRow>;
       site_content: CatalogueTable<SiteContentRow>;
       admin_activity: { Row: AdminActivityRow; Insert: never; Update: never; Relationships: [] };
+      link_hub_events: {
+        Row: LinkHubEventRow;
+        Insert: { kind: LinkHubEventRow["kind"]; link_id?: string | null; visitor: string; referrer: string; device: LinkHubEventRow["device"]; at?: string };
+        Update: never;
+        Relationships: [];
+      };
       brand_settings_audit: {
         Row: {
           id: number;

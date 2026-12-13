@@ -1,4 +1,5 @@
 import type { HomepageOverrides } from "@/features/home/content/types";
+import type { LinkHubContent } from "@/features/link-hub/types";
 
 /**
  * What the admin may store in site_content. Every shape is an *edit* over the
@@ -53,7 +54,9 @@ export interface SiteContentMap {
   navigation: NavigationContent;
   footer: FooterContent;
   pages: PagesContent;
+  /** The Link Hub is stored whole (not as edits): Partial until something is saved. */
+  "link-hub": Partial<LinkHubContent>;
 }
 
 export type ContentKey = keyof SiteContentMap;
-export const contentKeys = ["homepage", "navigation", "footer", "pages"] as const satisfies readonly ContentKey[];
+export const contentKeys = ["homepage", "navigation", "footer", "pages", "link-hub"] as const satisfies readonly ContentKey[];

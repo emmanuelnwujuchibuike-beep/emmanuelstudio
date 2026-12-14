@@ -278,12 +278,12 @@ export function LinkHubEditor({
               <HubIcon type="website" icon="grid" className="size-4" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="type-body font-semibold">Selected work</p>
-              <p className="type-meta text-ink-muted">The one automatic item, from your website’s Work page. It does not count towards the limit.</p>
+              <p className="type-body font-semibold">Start or view project</p>
+              <p className="type-meta text-ink-muted">The one automatic item: it opens your website’s landing page. It does not count towards the limit.</p>
             </div>
           </div>
           <Toggle
-            label="Show Selected work"
+            label="Show Start or view project"
             checked={hub.selectedWork?.visible !== false}
             onChange={(visible) => setHub((h) => ({ ...h, selectedWork: { ...h.selectedWork, visible } }))}
           />
@@ -291,13 +291,13 @@ export function LinkHubEditor({
             label="Short description"
             max={90}
             value={hub.selectedWork?.description ?? ""}
-            hint="Empty uses: Explore selected websites, applications, products and films."
+            hint="Empty uses: Start a new project, or view websites, apps, products and films."
             onChange={(description) => setHub((h) => ({ ...h, selectedWork: { visible: h.selectedWork?.visible !== false, description } }))}
           />
         </div>
         <div className="flex flex-col gap-2 rounded-xl border border-line p-4">
           <div className="flex flex-wrap items-end gap-3">
-            <Field label="Link limit" hint="8 keeps the page on one phone screen with no scrolling.">
+            <Field label="Link limit" hint="Links fill the lower half of the page; more links scroll below.">
               {(f) => (
                 <Input
                   {...f}
@@ -466,11 +466,11 @@ export function LinkHubEditor({
         />
       </Section>
 
-      <Section id="appearance" title="Appearance" description="The sculpture sits at the top of the page; any picture from the media library can replace it. Buttons sit on the panel colour below the rainbow wave.">
+      <Section id="appearance" title="Appearance" description="The Work page's gallery wall sits at the top of the page; any picture from the media library can replace it. Buttons sit on the panel colour below the rainbow wave.">
         <div className="grid gap-4 md:grid-cols-3">
           {(["desktop", "tablet", "mobile"] as const).map((layout) => {
             const ref = hub.appearance.art[layout];
-            const url = mediaUrl(ref) ?? `/media/link-hub/sculpture-${layout}-${{ desktop: 1280, tablet: 834, mobile: 430 }[layout]}.webp`;
+            const url = mediaUrl(ref) ?? "/media/link-hub/backdrop-480.webp";
             return (
               <div key={layout} className="flex flex-col gap-2">
                 <p className="type-label capitalize">{layout === "mobile" ? "Phone" : layout} background</p>
@@ -484,7 +484,7 @@ export function LinkHubEditor({
                   </Button>
                   {ref ? (
                     <Button size="sm" variant="ghost" onClick={() => setLook({ art: { ...hub.appearance.art, [layout]: undefined } })}>
-                      Use the sculpture
+                      Use the gallery wall
                     </Button>
                   ) : null}
                 </div>

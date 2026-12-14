@@ -23,19 +23,15 @@ export type { MediaItem, MediaUse };
 
 const kindOf = (mime: string) => (mime.startsWith("image/") ? "image" : mime.startsWith("video/") ? "video" : "other");
 
-/** The Link Hub's rendered sculpture, one picture per layout (public/media/link-hub). */
-const linkHubArt = [
-  { layout: "desktop", width: 1920, height: 1080 },
-  { layout: "tablet", width: 1240, height: 1653 },
-  { layout: "mobile", width: 780, height: 1688 },
-] as const;
+/** The Link Hub's built-in background: the Work page's gallery wall, cropped square (public/media/link-hub). */
+const linkHubArt = [{ name: "backdrop", width: 960, height: 960 }] as const;
 
 export function builtinItems(): MediaItem[] {
   const art: MediaItem[] = linkHubArt.map((a) => ({
-    ref: `/media/link-hub/sculpture-${a.layout}-${a.width}.webp`,
-    name: `link-hub-sculpture-${a.layout}`,
+    ref: `/media/link-hub/${a.name}-${a.width}.webp`,
+    name: `link-hub-${a.name}`,
     source: "built-in",
-    url: `/media/link-hub/sculpture-${a.layout}-${a.width}.webp`,
+    url: `/media/link-hub/${a.name}-${a.width}.webp`,
     kind: "image",
     format: "WebP",
     size: null,

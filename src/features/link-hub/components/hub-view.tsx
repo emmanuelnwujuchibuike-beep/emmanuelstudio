@@ -3,14 +3,13 @@ import type { ResolvedHub, ResolvedLink } from "../queries";
 import { HubIcon } from "./hub-icon";
 
 /*
- * The Link Hub page: a compact identity card in two zones.
- *  - Top: the rendered sculpture, with the profile over the dark gallery floor.
- *  - An iridescent ribbon wave separates the zones.
- *  - Bottom: a warm champagne panel holding the buttons, two per row on phones.
- * The top zone takes whatever height the buttons leave, so up to eight of the
- * owner's links plus Selected work fit one phone screen; past that the page
- * simply scrolls. Every button is a plain link to the real destination; the
- * only script (HubClient) counts taps and helps in-app browsers.
+ * The Link Hub page: an identity card in two halves.
+ *  - Top half: the Work page's gallery wall, fading into the panel, with the profile.
+ *  - An iridescent ribbon wave separates the halves.
+ *  - Bottom: a warm champagne panel holding the buttons, two per row, starting
+ *    at the middle of the screen; more links continue below and the page scrolls.
+ * Every button is a plain link to the real destination; the only script
+ * (HubClient) counts taps and helps in-app browsers.
  */
 
 /** The ribbon: a thin, iridescent band with a soft highlight, over the panel colour. */
@@ -74,8 +73,8 @@ function LinkButton({ link, wide }: { link: ResolvedLink; wide: boolean }) {
             className="lh-thumb"
             loading="lazy"
             decoding="async"
-            width={28}
-            height={28}
+            width={38}
+            height={38}
           />
         ) : (
           <span className="lh-icon">
@@ -84,7 +83,7 @@ function LinkButton({ link, wide }: { link: ResolvedLink; wide: boolean }) {
               platform={link.platform}
               icon={link.icon}
               href={link.href}
-              className="size-[1.1rem]"
+              className={wide ? "size-[1.3rem]" : "size-[1.15rem]"}
             />
           </span>
         )}
@@ -95,15 +94,15 @@ function LinkButton({ link, wide }: { link: ResolvedLink; wide: boolean }) {
           ) : null}
         </span>
         {link.badge ? <span className="lh-badge">{link.badge}</span> : null}
-        {wide ? <ArrowUpRight className="lh-arrow size-4" aria-hidden /> : null}
+        {wide ? <ArrowUpRight className="lh-arrow size-[1.05rem]" aria-hidden /> : null}
       </a>
     </li>
   );
 }
 
 /**
- * Two per row on phones (four on wider screens): the automatic Selected work,
- * the featured link, a link with a description and a lone last link span the row.
+ * Two per row: the automatic "Start or view project" button and the featured
+ * link span the row, as does a lone last link.
  */
 function arrange(hub: ResolvedHub) {
   const out: { link: ResolvedLink; wide: boolean }[] = [];
@@ -131,21 +130,18 @@ export function HubView({
   const Main = preview ? "div" : "main";
   const top = arrange(hub);
   const phoneArt = a.art.mobile ? a.artSet.mobile : a.artSet.tablet;
-  const owned =
-    hub.groups.reduce((n, g) => n + g.links.length, 0) + (hub.featured ? 1 : 0);
   return (
     <div
       className="lh-root"
       data-accent={a.accent}
       data-panel={a.panel ?? "champagne"}
       data-links={a.linkStyle}
-      data-scroll={hub.maxLinks > 8 || owned > 8 ? "" : undefined}
       data-preview={preview || undefined}
     >
       <div className="lh-frame">
         <div className="lh-stage">
-          {/* The tablet render keeps the sculpture centred, so it suits the phone strip
-            and the desktop card alike; an admin's own phone picture still wins on phones. */}
+          {/* The built-in picture is one square crop for every screen; an admin's own
+            phone picture still wins on phones. */}
           <picture className="lh-art">
             <source
               media="(max-width: 699px)"

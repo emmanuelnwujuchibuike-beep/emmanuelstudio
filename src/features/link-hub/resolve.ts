@@ -1,7 +1,7 @@
 // Pure: turns stored Link Hub content into what the page renders. Used by the
 // public page, the admin draft preview and the unit tests.
 import type { BrandIdentity } from "@/features/branding/types";
-import { defaultLinkHub, mainSiteUrl, selectedWorkDescription } from "./defaults";
+import { defaultLinkHub, mainSiteUrl, oldSelectedWorkDescription, selectedWorkDescription, selectedWorkTitle } from "./defaults";
 import { destinationOf, isLive, platformInfo, type Destination } from "./destination";
 import { linkHubSchema } from "./schema";
 import type { HubLink, LinkHubContent, Platform } from "./types";
@@ -21,7 +21,7 @@ export interface ResolvedHub {
   profile: LinkHubContent["profile"] & { avatarUrl: string | null; initials: string; websiteShown: string | null };
   socials: { platform: Platform; label: string; href: string }[];
   featured: ResolvedLink | null;
-  /** The one automatic item: the main site's Work page. */
+  /** The one automatic item: "Start or view project", to the main site's landing page. */
   selectedWork: ResolvedLink | null;
   /** The owner's limit; above 8 the page is allowed to scroll. */
   maxLinks: number;
@@ -36,15 +36,21 @@ export interface ResolvedHub {
 /** Looks up a media-library reference (builtin:, storage:, /media/, https://) as a URL. */
 export type MediaUrl = (ref: string) => string | null;
 
-const builtinArt = (layout: "desktop" | "tablet" | "mobile") => {
-  const widths = { desktop: [1280, 1920, 2560], tablet: [834, 1240, 1640], mobile: [430, 780, 1170] }[layout];
-  const set = (ext: string) => widths.map((w) => `/media/link-hub/sculpture-${layout}-${w}.${ext} ${w}w`).join(", ");
-  return { avif: set("avif"), webp: `/media/link-hub/sculpture-${layout}-${widths[1]}.webp`, srcSet: set("webp") };
+/**
+ * The built-in background: the Work page's daylight gallery wall (black frames,
+ * brass), cropped square around the frames. Kept under /media/link-hub so the
+ * subdomain serves it itself (other paths there go to the main site).
+ */
+const builtinArt = () => {
+  const set = (ext: string) => [480, 720, 960].map((w) => `/media/link-hub/backdrop-${w}.${ext} ${w}w`).join(", ");
+  return { avif: set("avif"), webp: "/media/link-hub/backdrop-720.webp", srcSet: set("webp") };
 };
 
 /** Turns the stored hub into what the page renders. Pure: the draft preview uses it too. */
 export function resolveHub(content: LinkHubContent, brand: BrandIdentity, now: number, mediaUrl: MediaUrl): ResolvedHub {
   const urlOf = (ref: string | undefined) => (!ref ? null : ref.startsWith("https://") ? ref : mediaUrl(ref));
+  // The old sculpture renders are gone; a hub that still points at one gets the built-in picture.
+  const artRef = (ref: string | undefined) => (ref?.startsWith("/media/link-hub/sculpture-") ? undefined : ref);
   const site = mainSiteUrl();
   const skipped: string[] = [];
   const resolved: ResolvedLink[] = [];
@@ -66,13 +72,13 @@ export function resolveHub(content: LinkHubContent, brand: BrandIdentity, now: n
 
   const a = content.appearance;
   const custom = (ref: string | undefined) => {
-    const u = urlOf(ref);
+    const u = urlOf(artRef(ref));
     return u ? { webp: u } : null;
   };
   const artSet: ArtSet = {
-    desktop: custom(a.art.desktop) ?? builtinArt("desktop"),
-    tablet: custom(a.art.tablet) ?? custom(a.art.desktop) ?? builtinArt("tablet"),
-    mobile: custom(a.art.mobile) ?? builtinArt("mobile"),
+    desktop: custom(a.art.desktop) ?? builtinArt(),
+    tablet: custom(a.art.tablet) ?? custom(a.art.desktop) ?? builtinArt(),
+    mobile: custom(a.art.mobile) ?? builtinArt(),
   };
   const p = content.profile;
   const website = p.website ? destinationOf({ type: "website", url: p.website }, site) : null;
@@ -96,15 +102,19 @@ export function resolveHub(content: LinkHubContent, brand: BrandIdentity, now: n
         : {
             id: "selected-work",
             type: "website",
-            title: "Selected work",
-            description: content.selectedWork?.description || selectedWorkDescription,
+            title: selectedWorkTitle,
+            // A hub saved with the old wording takes the new one; the owner's own wording stays.
+            description:
+              content.selectedWork?.description && content.selectedWork.description !== oldSelectedWorkDescription
+                ? content.selectedWork.description
+                : selectedWorkDescription,
             icon: "grid",
             visible: true,
             featured: false,
             style: "solid",
-            href: new URL("/work", site).toString(),
+            href: new URL("/", site).toString(),
             kind: "web",
-            shown: `${site.host.replace(/^www\./, "")}/work`,
+            shown: site.host.replace(/^www\./, ""),
             thumbUrl: null,
           },
     maxLinks,
@@ -113,7 +123,7 @@ export function resolveHub(content: LinkHubContent, brand: BrandIdentity, now: n
       email: p.showContact && p.email ? p.email : null,
       phone: p.showContact && p.phone ? (destinationOf({ type: "phone", phone: p.phone }, site)?.shown ?? null) : null,
     },
-    appearance: { ...a, artSet, customArt: Boolean(a.art.desktop || a.art.mobile) },
+    appearance: { ...a, artSet, customArt: Boolean(artRef(a.art.desktop) || artRef(a.art.mobile)) },
     seo: {
       title: content.seo?.title || `${p.name}${p.title ? ` — ${p.title}` : ""}`,
       description: content.seo?.description || p.bio || brand.shortDescription,

@@ -189,14 +189,16 @@ test("the default hub invents nothing: no links, socials or numbers; Selected wo
   assert.equal(h.links.length, 0);
   assert.equal(h.maxLinks, 8);
   const r = resolveHub(h, defaultBrand, now, (x) => x);
-  assert.equal(r.selectedWork?.title, "Selected work");
-  assert.equal(r.selectedWork?.href, "https://www.emmanuelstudio.dev/work");
-  assert.equal(r.selectedWork?.description, "Explore selected websites, applications, products and films.");
+  assert.equal(r.selectedWork?.title, "Start or view project");
+  assert.equal(r.selectedWork?.href, "https://www.emmanuelstudio.dev/");
+  assert.equal(r.selectedWork?.description, "Start a new project, or view websites, apps, products and films.");
   assert.equal(r.groups.reduce((n, g) => n + g.links.length, 0) + (r.featured ? 1 : 0), 0);
 });
 test("Selected work can be hidden or reworded", () => {
   assert.equal(resolveHub(linkHubSchema.parse({ ...valid, selectedWork: { visible: false } }) as never, defaultBrand, now, (r) => r).selectedWork, null);
   assert.equal(resolveHub(linkHubSchema.parse({ ...valid, selectedWork: { visible: true, description: "Films and sites." } }) as never, defaultBrand, now, (r) => r).selectedWork?.description, "Films and sites.");
+  // A hub saved with the old default wording shows the new one.
+  assert.equal(resolveHub(linkHubSchema.parse({ ...valid, selectedWork: { visible: true, description: "Explore selected websites, applications, products and films." } }) as never, defaultBrand, now, (r) => r).selectedWork?.description, "Start a new project, or view websites, apps, products and films.");
 });
 test("the link limit defaults to 8, refuses more links than it allows, and can be raised", () => {
   const many = Array.from({ length: 9 }, (_, i) => link({ id: `link-${String(i).padStart(6, "0")}`, url: `https://example.com/${i}` }));

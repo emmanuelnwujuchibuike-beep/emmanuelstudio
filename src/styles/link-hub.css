@@ -1,17 +1,16 @@
 /*
- * Link Hub (linktree.emmanuelstudio.dev): a compact identity card in two zones.
- *   Top    — the rendered sculpture (cropped to the sculpture), then the
- *            profile on the dark gallery floor.
- *   Ribbon — a thin iridescent wave between the zones.
- *   Bottom — a warm champagne panel with the buttons.
- * The art takes whatever height the buttons leave, so the page fits one
- * screen; with a link limit above eight (data-scroll) the art keeps a fixed
- * height and the page scrolls. From 700 px wide the same composition becomes a
- * centred card (.lh-frame) on the dark gallery, never stretched across the screen.
+ * Link Hub (linktree.emmanuelstudio.dev): an identity card in two halves.
+ *   Top    — the Work page's gallery wall (black frames, brass), fading into
+ *            the panel colour, with the profile at its foot. Half the screen.
+ *   Ribbon — a thin iridescent wave between the halves.
+ *   Bottom — a warm champagne panel with the buttons, from the middle of the
+ *            screen down; more links simply continue below and the page scrolls.
+ * From 700 px wide the same composition becomes a centred card (.lh-frame) on
+ * the dark gallery, never stretched across the screen.
  */
 
-/* No rubber-band pull on the hub (it fits one screen); zoom and the browser's
-   sideways back/forward swipe stay. */
+/* No rubber-band pull on the hub; zoom and the browser's sideways
+   back/forward swipe stay. */
 html:has(.lh-root:not([data-preview])),
 html:has(.lh-root:not([data-preview])) body {
   overscroll-behavior-y: none;
@@ -80,28 +79,32 @@ html:has(.lh-root:not([data-preview])) body {
   .lh-frame {
     flex: none;
     width: min(100%, 34rem);
-    height: min(100dvh - 3rem, 56rem);
+    min-height: min(100dvh - 3rem, 56rem);
     border-radius: 1.75rem;
     overflow: hidden;
     border: 1px solid rgb(255 255 255 / 0.1);
     box-shadow: 0 40px 100px -30px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(0 0 0 / 0.6);
   }
-  .lh-root[data-scroll] .lh-frame { height: auto; }
 }
 
 /* ---- Top zone ----------------------------------------------------------------- */
+/* Half the screen (half the card on wider screens), whatever the number of links. */
 .lh-stage {
   position: relative;
-  flex: 1 1 auto;
+  flex: none;
   display: flex;
   flex-direction: column;
-  background: var(--lh-dark);
+  height: max(50svh, 17rem);
+  background: var(--panel);
+}
+@media (min-width: 700px) {
+  .lh-stage { height: clamp(17rem, 46dvh, 26rem); }
 }
 .lh-art {
   position: relative;
   flex: 1 1 auto;
   display: block;
-  min-height: 8.5rem;
+  min-height: 6rem;
   overflow: hidden;
 }
 .lh-art-img {
@@ -110,21 +113,19 @@ html:has(.lh-root:not([data-preview])) body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* The sculpture sits in the upper part of the render. */
-  object-position: 50% 16%;
+  /* The frames sit just above the middle of the picture. */
+  object-position: 50% 42%;
   animation: lh-settle 1.6s cubic-bezier(0.2, 0.7, 0.1, 1) both;
 }
-/* Into the floor: the art fades to the profile band's colour. */
+/* The wall fades into the panel colour, where the profile sits. */
 .lh-art::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 38%;
-  background: linear-gradient(to top, var(--lh-dark), rgb(10 10 12 / 0));
+  height: 45%;
+  background: linear-gradient(to top, var(--panel), color-mix(in oklab, var(--panel) 55%, transparent) 45%, transparent);
   pointer-events: none;
 }
-.lh-root[data-scroll] .lh-stage { flex: none; }
-.lh-root[data-scroll] .lh-art { flex: none; height: clamp(14rem, 40svh, 26rem); }
 @keyframes lh-settle {
   from { transform: scale(1.04); opacity: 0.25; }
   to { transform: none; opacity: 1; }
@@ -156,6 +157,7 @@ html:has(.lh-root:not([data-preview])) body {
 
 .lh-profile {
   position: relative;
+  color: var(--panel-ink);
   display: flex;
   align-items: center;
   gap: 0.85rem;
@@ -172,8 +174,8 @@ html:has(.lh-root:not([data-preview])) body {
   height: 3.5rem;
   border-radius: 999px;
   object-fit: cover;
-  border: 1.5px solid rgb(255 255 255 / 0.22);
-  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.9);
+  border: 2px solid var(--panel);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--panel-ink) 18%, transparent), 0 12px 26px -12px rgb(40 24 8 / 0.7);
 }
 @container hub (min-width: 600px) {
   .lh-avatar { width: 4.25rem; height: 4.25rem; }
@@ -198,22 +200,22 @@ html:has(.lh-root:not([data-preview])) body {
 .lh-role {
   font-family: var(--font-sora), sans-serif;
   font-size: 0.66rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--lh-accent);
+  color: var(--panel-ink-2);
 }
 .lh-bio {
   margin-top: 0.15rem;
   font-size: 0.8125rem;
   line-height: 1.38;
-  color: var(--lh-ink-2);
+  color: var(--panel-ink-2);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.lh-location { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--lh-ink-2); }
+.lh-location { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--panel-ink-2); }
 @container hub (min-width: 600px) {
   .lh-name { font-size: 1.85rem; }
   .lh-role { font-size: 0.72rem; }
@@ -227,30 +229,30 @@ html:has(.lh-root:not([data-preview])) body {
   height: 1.9rem;
   margin-bottom: -1px;
   flex: none;
-  filter: drop-shadow(0 0 6px rgb(181 152 255 / 0.35));
+  filter: drop-shadow(0 0 5px rgb(181 152 255 / 0.3));
 }
 .lh-ribbon-floor { fill: var(--panel); }
 
 /* ---- Bottom zone ---------------------------------------------------------------- */
 .lh-panel {
-  flex: none;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   background: var(--panel);
   color: var(--panel-ink);
-  padding: 0.35rem 0 max(0.9rem, env(safe-area-inset-bottom));
+  padding: 0.6rem 0 max(1.25rem, env(safe-area-inset-bottom));
 }
 .lh-column {
   width: min(100% - 2rem, 30rem);
   margin-inline: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.7rem;
 }
 @container hub (min-width: 600px) {
   .lh-panel { padding-block: 1rem max(1.5rem, env(safe-area-inset-bottom)); }
-  .lh-column { width: min(100% - 3rem, 44rem); gap: 0.65rem; }
+  .lh-column { width: min(100% - 3rem, 44rem); gap: 0.8rem; }
 }
 
 .lh-socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; }
@@ -278,13 +280,13 @@ html:has(.lh-root:not([data-preview])) body {
 .lh-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: 0.7rem;
 }
 .lh-wide { grid-column: 1 / -1; }
 /* Phones: a lone last button takes the whole row instead of leaving a gap. */
 .lh-group .lh-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @container hub (min-width: 600px) {
-  .lh-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+  .lh-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
   .lh-group .lh-item:last-child:nth-child(odd) { grid-column: auto; }
   .lh-group .lh-item.lh-wide { grid-column: 1 / -1; }
 }
@@ -299,22 +301,36 @@ html:has(.lh-root:not([data-preview])) body {
 }
 
 .lh-btn {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.75rem;
   height: 100%;
-  min-height: 2.875rem;
-  padding: 0.45rem 0.8rem;
-  border-radius: 0.875rem;
+  min-height: 3.75rem;
+  padding: 0.65rem 1rem 0.65rem 0.7rem;
+  border-radius: 1.15rem;
   border: 1px solid var(--btn-edge);
-  background: var(--btn);
+  /* A soft top light on a deep base: lacquer rather than flat paint. */
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--btn) 88%, white) 0%, var(--btn) 55%, color-mix(in oklab, var(--btn) 90%, black) 100%);
   color: var(--btn-ink);
   text-decoration: none;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 8px 18px -12px rgb(40 24 8 / 0.7);
-  transition: background-color 0.15s, transform 0.15s cubic-bezier(0.2, 0.7, 0.1, 1), box-shadow 0.15s;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25),
+    0 1px 2px rgb(40 24 8 / 0.25),
+    0 16px 30px -18px rgb(40 24 8 / 0.85);
+  transition: background-color 0.15s, transform 0.2s cubic-bezier(0.2, 0.7, 0.1, 1), box-shadow 0.2s;
 }
-.lh-btn:hover { background: var(--btn-hover); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 12px 22px -12px rgb(40 24 8 / 0.75); }
-.lh-btn:active { transform: scale(0.98); }
+.lh-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25),
+    0 2px 4px rgb(40 24 8 / 0.25),
+    0 22px 34px -18px rgb(40 24 8 / 0.9);
+}
+.lh-btn:active { transform: scale(0.98); transition-duration: 0.08s; }
 .lh-btn:focus-visible,
 .lh-social:focus-visible,
 .lh-handoff:focus-visible,
@@ -323,14 +339,16 @@ html:has(.lh-root:not([data-preview])) body {
   outline: 2px solid var(--panel-ink);
   outline-offset: 2px;
 }
-/* Selected work (and a featured link): an iridescent edge, the ribbon's colours. */
+/* The main button (and a featured link): an iridescent edge, the ribbon's colours. */
 .lh-btn[data-link="selected-work"],
 .lh-item[data-style="accent"] .lh-btn,
 .lh-root[data-links="accent"] .lh-btn {
   border: 1.5px solid transparent;
-  background: linear-gradient(var(--btn), var(--btn)) padding-box, var(--iris) border-box;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--btn) 88%, white), var(--btn) 55%, color-mix(in oklab, var(--btn) 90%, black)) padding-box,
+    var(--iris) border-box;
 }
-.lh-btn[data-link="selected-work"]:hover { background: linear-gradient(var(--btn-hover), var(--btn-hover)) padding-box, var(--iris) border-box; }
+.lh-btn[data-link="selected-work"] { min-height: 4.75rem; padding-block: 0.8rem; }
 .lh-item[data-style="outline"] .lh-btn,
 .lh-root[data-links="outline"] .lh-item[data-style="solid"] .lh-btn:not([data-link="selected-work"]) {
   background: transparent;
@@ -339,27 +357,54 @@ html:has(.lh-root:not([data-preview])) body {
   box-shadow: none;
 }
 
-.lh-icon { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; }
-.lh-thumb { flex: none; width: 1.75rem; height: 1.75rem; border-radius: 0.45rem; object-fit: cover; }
+/* Icons sit in a small round well; pictures in a rounded tile of the same size. */
+.lh-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, currentColor 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 12%, transparent);
+}
+.lh-thumb {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.7rem;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.lh-wide .lh-icon { width: 2.75rem; height: 2.75rem; }
 .lh-text { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .lh-title {
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-family: var(--font-outfit), sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .lh-desc {
-  margin-top: 0.1rem;
-  font-size: 0.72rem;
-  line-height: 1.25;
-  opacity: 0.7;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  opacity: 0.68;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.lh-wide .lh-title { font-size: 0.9375rem; }
+.lh-wide .lh-title { font-size: 1.1875rem; font-weight: 600; }
+/* The main button's line may take two lines rather than be cut off. */
+.lh-wide .lh-desc {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
 .lh-badge {
   flex: none;
   font-size: 0.6rem;
@@ -370,17 +415,34 @@ html:has(.lh-root:not([data-preview])) body {
   color: var(--lh-accent-ink);
   background: var(--lh-accent);
 }
-.lh-arrow { flex: none; opacity: 0.7; transition: transform 0.15s; }
+.lh-arrow {
+  flex: none;
+  box-sizing: content-box;
+  padding: 0.45rem;
+  border-radius: 999px;
+  opacity: 0.85;
+  background: color-mix(in oklab, currentColor 9%, transparent);
+  transition: transform 0.15s;
+}
 .lh-btn:hover .lh-arrow { transform: translate(2px, -2px); }
 
 /* Short phones (e.g. iPhone SE with Safari's bars): a little tighter, still ≥ 44 px targets. */
 @media (max-height: 620px) {
-  .lh-btn { min-height: 2.75rem; padding-block: 0.35rem; }
-  .lh-list, .lh-column { gap: 0.4rem; }
+  .lh-btn { min-height: 3.25rem; padding-block: 0.5rem; }
+  .lh-btn[data-link="selected-work"] { min-height: 4rem; }
+  .lh-list, .lh-column { gap: 0.55rem; }
   .lh-bio { -webkit-line-clamp: 1; }
   .lh-avatar { width: 3rem; height: 3rem; }
   .lh-name { font-size: 1.3rem; }
-  .lh-art { min-height: 6.5rem; }
+}
+/* Very narrow phones: two buttons a row still fit their titles. */
+@media (max-width: 359px) {
+  .lh-btn { gap: 0.55rem; padding-inline: 0.55rem 0.7rem; }
+  .lh-icon, .lh-thumb { width: 2.1rem; height: 2.1rem; }
+  .lh-title { font-size: 0.97rem; }
+  .lh-wide .lh-title { font-size: 1.08rem; }
+  .lh-wide .lh-icon { width: 2.4rem; height: 2.4rem; }
+  .lh-arrow { display: none; }
 }
 
 /* ---- In-app browsers: reopen this page in the system browser --------------------- */

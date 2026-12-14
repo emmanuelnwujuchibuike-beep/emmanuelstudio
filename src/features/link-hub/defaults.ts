@@ -31,12 +31,16 @@ const brandSocials: Partial<Record<SocialPlatform, Platform>> = {
   github: "github",
 };
 
-/** The automatic Selected work item's wording unless the owner changes it. */
-export const selectedWorkDescription = "Explore selected websites, applications, products and films.";
+/** The automatic main button (id "selected-work"): it opens the main site's landing page. */
+export const selectedWorkTitle = "Start or view project";
+/** Its wording unless the owner changes it. */
+export const selectedWorkDescription = "Start a new project, or view websites, apps, products and films.";
+/** The wording before the rename; a hub saved with it shows the new wording. */
+export const oldSelectedWorkDescription = "Explore selected websites, applications, products and films.";
 
 /**
  * Until the admin publishes a hub, it shows the brand's published identity and
- * one link to the main site's work. Nothing is invented: social shortcuts
+ * one link to the main site. Nothing is invented: social shortcuts
  * appear only when the brand already has them; every other link is the owner's.
  */
 export function defaultLinkHub(brand: BrandIdentity): LinkHubContent {
@@ -45,7 +49,7 @@ export function defaultLinkHub(brand: BrandIdentity): LinkHubContent {
     const url = brand.social[key as SocialPlatform];
     if (url && platform) socials.push({ platform, url });
   }
-  // The only automatic item is Selected work (see selectedWork below); every
+  // The only automatic item is "Start or view project" (selectedWork below); every
   // link (WhatsApp, TikTok, Instagram, X, website, app…) is added by the owner.
   const links: HubLink[] = [];
   return {

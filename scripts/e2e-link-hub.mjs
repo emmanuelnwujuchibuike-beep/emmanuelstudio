@@ -100,7 +100,7 @@ try {
   const html = await r1.text();
   check("1. the hub loads at linktree.<host>/", r1.status === 200 && html.includes('class="lh-root"'), `${r1.status}`);
   check("1. it is server-rendered: profile name and links are in the HTML", /<h1[^>]*>[^<]+</.test(html) && (html.match(/class="lh-btn"/g) ?? []).length >= 1);
-  check("1. Selected work is the one automatic item, linking to the Work page", /<a href="https:\/\/[^"]+\/work" class="lh-btn" data-link="selected-work"/.test(html));
+  check("1. Start or view project is the one automatic item, linking to the landing page", /<a href="https:\/\/[^"/]+\/" class="lh-btn" data-link="selected-work"/.test(html) && html.includes("Start or view project"));
   check("1. no destination URLs are printed on the buttons", !html.includes("lh-dest"));
   check("1. pinch zoom is allowed (no maximum-scale or user-scalable=no)", /<meta name="viewport"/.test(html) && !/maximum-scale/.test(html) && !/user-scalable/.test(html));
   const r1b = await get(`${hub}/link-hub`, { redirect: "manual" });
@@ -300,7 +300,7 @@ try {
   check("17. the main sitemap doesn't list the hub", !/link-hub|linktree/.test(mainSitemap));
   const other = await get(`${hub}/work`, { redirect: "manual" });
   check("17. other paths on the subdomain go to the main site, one hop", other.status === 308 && /^https:\/\/www\.emmanuelstudio\.dev\/work$/.test(other.headers.get("location") ?? ""), other.headers.get("location"));
-  const assets = await get(`${hub}/media/link-hub/sculpture-mobile-780.webp`);
+  const assets = await get(`${hub}/media/link-hub/backdrop-720.webp`);
   check("17. the hub's own pictures are served on the subdomain", assets.status === 200, `${assets.status}`);
   const headers = r1.headers;
   check("17. security headers on the hub", !!headers.get("content-security-policy") && headers.get("x-content-type-options") === "nosniff" && !!headers.get("referrer-policy"));

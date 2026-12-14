@@ -232,7 +232,6 @@ export function Guide() {
               {muted ? <VolumeX className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}
               {muted ? "Voice off" : "Voice on"}
             </button>
-            <span>Answers are recorded, not typed by AI.</span>
           </div>
         </div>
       </div>

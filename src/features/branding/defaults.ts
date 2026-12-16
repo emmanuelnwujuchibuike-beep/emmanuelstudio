@@ -7,7 +7,7 @@ import type { BrandIdentity, BrandSettingsColumns } from "./types";
 export const defaultBrand: BrandIdentity = {
   brandName: "Emmanuel Chris",
   studioName: "Emmanuel Chris Studio",
-  tagline: "Independent Digital Technology Studio",
+  tagline: "Digital Technology Studio",
   professionalTitle: "Digital technology consultant & engineer",
   shortDescription:
     "Digital products, technology consultancy and engineering — designed and built with precision.",

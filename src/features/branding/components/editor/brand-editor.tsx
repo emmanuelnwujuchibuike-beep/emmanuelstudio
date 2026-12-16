@@ -279,7 +279,7 @@ export function BrandEditor({
               {text("brand_name", "Brand name", { max: 80, required: true, hint: "Shown in navigation, titles and documents." })}
               {text("studio_name", "Studio / legal name", { max: 120, hint: "Used in copyright lines and contracts." })}
               {text("professional_title", "Professional title", { max: 120, placeholder: "Digital technology consultant" })}
-              {text("tagline", "Tagline", { max: 160, recommended: 60, placeholder: "Independent Digital Technology Studio" })}
+              {text("tagline", "Tagline", { max: 160, recommended: 60, placeholder: "Digital Technology Studio" })}
             </div>
             {area("short_description", "Short description", 300, { recommended: 160, hint: "One or two sentences for the homepage, footer and search results." })}
             {area("about_description", "Full description", 5000, { rows: 7, hint: "The longer story for the About page and proposals." })}

@@ -75,7 +75,7 @@ const swatchGroups = [
 
 const typeScale = [
   ["type-display", "Display", "Precision, made visible."],
-  ["type-h1", "Heading 1", "Independent technology studio"],
+  ["type-h1", "Heading 1", "Digital technology studio"],
   ["type-h2", "Heading 2 · section", "Selected work, 2021 — 2026"],
   ["type-h3", "Heading 3 · card", "Platform architecture & delivery"],
   ["type-body-lg", "Body large", "We design and engineer digital products for companies that care about the details others overlook."],

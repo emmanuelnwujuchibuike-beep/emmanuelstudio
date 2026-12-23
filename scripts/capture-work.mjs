@@ -37,8 +37,8 @@ await shoot("motion-mobile", "/work", 390, 844, { selector: "#motion-graphics" }
 await shoot("work-filtered-desktop", "/work?category=web-applications", 1440, 900, { selector: "section[aria-labelledby=featured-title]" });
 await shoot("work-empty-desktop", "/work?category=native-apps", 1440, 900);
 await shoot("motion-empty-desktop", "/work?film=explainers", 1440, 900, { selector: "#motion-graphics" });
-await shoot("film-desktop-full", "/work/frenzsave-promo", 1440, 900, { full: true });
-await shoot("film-mobile-full", "/work/frenzsave-promo", 390, 844, { full: true });
+await shoot("film-desktop-full", "/work/rodo", 1440, 900, { full: true });
+await shoot("film-mobile-full", "/work/rodo", 390, 844, { full: true });
 await shoot("demonstration-desktop", "/work/online-storefront", 1440, 900);
 await shoot("home-work-desktop", "/", 1440, 900, { selector: "section[aria-labelledby=work-title]" });
 await b.close();

@@ -78,7 +78,7 @@ export interface Screen {
  */
 export interface LivePreview {
   url: string;
-  /** The destination as visitors will read it, e.g. "frenzsave.com". */
+  /** The destination as visitors will read it, e.g. "example.com". */
   label: string;
   /** An administrator asked to show it inside the page. */
   embed: boolean;

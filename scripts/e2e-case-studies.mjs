@@ -13,7 +13,7 @@ const check = (name, pass, detail = "") => {
   console.log(`${pass ? "PASS" : "FAIL"}  ${name}${detail ? ` (${detail})` : ""}`);
 };
 
-const FILMS = ["hushless", "rodo", "frenzsave-promo"];
+const FILMS = ["hushless", "rodo"];
 const all = await (await fetch(`${base}/work`)).text();
 const slugs = [...new Set([...all.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]))];
 check("the work page lists the projects", slugs.length >= 4, slugs.join(", "));
@@ -106,21 +106,10 @@ check("related films are films", nav.related.every((h) => FILMS.some((s) => h.en
 check("a way back to all work", nav.back);
 check("the next step for a film is the commercial video service", nav.cta === "/products/commercial-video", nav.cta);
 
-// ---- FrenzSave: the live site ----
-await b.goto(`${base}/work/frenzsave-promo`);
-await sleep(800);
-const live = await b.ev(`(() => {
-  const a = document.querySelector("[data-live-preview] a[data-external]");
-  return { href: a?.href, target: a?.target, rel: a?.rel, text: a?.textContent ?? "", screens: document.querySelectorAll("[data-screens] img").length, iframes: document.querySelectorAll("iframe").length, embeddable: document.querySelector("[data-live-preview]")?.dataset.embeddable ?? "" };
-})()`);
-check("the live site link names where it goes and opens a new tab", live.href === "https://www.frenzsave.com/" && live.target === "_blank" && /noopener/.test(live.rel) && /noreferrer/.test(live.rel) && /frenzsave\.com/.test(live.text) && /new tab/.test(live.text), JSON.stringify(live));
-check("desktop and phone screens of the real site", live.screens === 2, String(live.screens));
-check("nothing from the other site loads until asked", live.iframes === 0);
-check(
-  "here, the site is shown as screens (it is not allowed to be framed by this address)",
-  !(await b.ev(`!!document.querySelector("[data-preview-live]")`)),
-  live.embeddable ? "server reports the site allows framing by a portfolio address" : "site does not allow framing yet",
-);
+// ---- Nothing leads to Frenzsave ----
+for (const slug of ["frenzsave", "frenzsave-promo"]) {
+  check(`/work/${slug} is gone`, /<title>Page not found/.test(await (await fetch(`${base}/work/${slug}`)).text()));
+}
 
 // ---- Thin demonstration: honest and out of search ----
 await b.goto(`${base}/work/online-storefront`);
@@ -131,7 +120,7 @@ check("…and shows no empty sections", !thin.heads.some((h) => /The concept|The
 
 // ---- Phone ----
 await b.viewport(390, 844, { mobile: true });
-for (const slug of ["hushless", "rodo", "frenzsave-promo", "online-storefront"]) {
+for (const slug of ["hushless", "rodo", "online-storefront"]) {
   await b.goto(`${base}/work/${slug}`);
   await sleep(600);
   const m = await b.ev(`({ over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll("main a.inline-flex, main button")].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 40).map((e) => e.textContent.trim().slice(0, 24)) })`);

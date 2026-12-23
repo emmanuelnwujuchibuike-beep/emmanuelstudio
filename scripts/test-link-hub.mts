@@ -67,7 +67,7 @@ test("social: address must be on the platform", () => {
 test("social 'other' accepts any safe https address", () => assert.ok(destinationOf({ type: "social", platform: "other", url: "https://mastodon.social/@a" }, site)));
 test("product and project links point at the main site", () => {
   assert.equal(destinationOf({ type: "product", slug: "website-development" }, site)?.href, "https://www.emmanuelstudio.dev/products/website-development");
-  assert.equal(destinationOf({ type: "project", slug: "frenzsave" }, site)?.href, "https://www.emmanuelstudio.dev/work/frenzsave");
+  assert.equal(destinationOf({ type: "project", slug: "rodo" }, site)?.href, "https://www.emmanuelstudio.dev/work/rodo");
   assert.equal(destinationOf({ type: "project", slug: "../admin" }, site), null);
 });
 

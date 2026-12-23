@@ -194,7 +194,7 @@ export async function getOffering(slug: string): Promise<Offering | null> {
   return (await getOfferings()).find((o) => o.slug === slug) ?? null;
 }
 
-/** Approved, dated audience figures for a platform (FrenzSave). */
+/** Approved, dated audience figures for a platform. */
 export async function getAudience(): Promise<AudienceStat[]> {
   return (await getCatalogue()).audience;
 }

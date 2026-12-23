@@ -51,7 +51,7 @@ const homeNames = await (await fetch(base)).text();
 // service shows the films.
 const workText = await b.ev(`document.body.textContent`);
 const motionService = await (await fetch(`${base}/services/commercial-motion-graphics`)).text();
-check("the nine film types stay on the Work page; the motion service shows the films", NINE.every((n) => workText.includes(n)) && /href="\/work\/(hushless|rodo|frenzsave-promo)"/.test(motionService));
+check("the nine film types stay on the Work page; the motion service shows the films", NINE.every((n) => workText.includes(n)) && /href="\/work\/(hushless|rodo)"/.test(motionService));
 check("homepage Promote group leads to the films", homeNames.includes('href="/work#motion-graphics"'));
 
 // ---- Every category filter ----
@@ -192,7 +192,7 @@ for (const href of hrefs) {
   check(`card opens ${href}`, ok && m.related >= 1 && m.cta && m.top < 5, m.title);
 }
 // Part 08: a demonstration with a full, original case study may be indexed; thin pages stay out.
-for (const [slug, isDemo, indexed] of [["online-storefront", true, false], ["rodo", true, true], ["hushless", true, true], ["clothing-store", true, false], ["frenzsave-promo", false, true]]) {
+for (const [slug, isDemo, indexed] of [["online-storefront", true, false], ["rodo", true, true], ["hushless", true, true], ["clothing-store", true, false]]) {
   const html = await (await fetch(`${base}/work/${slug}`)).text();
   const labelled = isDemo ? /data-classification="demonstration"/.test(html) : !/data-classification="demonstration"/.test(html);
   check(`${slug}: ${isDemo ? "labelled a demonstration" : "not a demonstration"}, ${indexed ? "may appear in search" : "kept out of search"}`, html.includes("noindex") === !indexed && labelled);
@@ -200,11 +200,9 @@ for (const [slug, isDemo, indexed] of [["online-storefront", true, false], ["rod
 await fetch(`${base}/work/no-such-project`);
 const missing = await fetch(`${base}/work/no-such-project`);
 check("an unknown project is a 404", missing.status === 404, `${missing.status}`);
-await b.goto(`${base}/work/frenzsave-promo`);
+await b.goto(`${base}/work/rodo`);
 await sleep(800);
 check("film page: no film downloaded on arrival", (await videoRequests()) === 0);
-await b.ev(`[...document.querySelectorAll("[data-player] button")].at(-1).click()`);
-check("film page: the vertical cut plays upright", await b.waitFor(`(() => { const v = [...document.querySelectorAll("main [data-player] video")].at(-1); return v?.videoHeight > v?.videoWidth; })()`, 20000));
 
 // ---- Keyboard ----
 await b.viewport(1440, 900);
@@ -237,7 +235,7 @@ check("phone: choosing from it filters", await b.ev(`!!document.querySelector('[
 
 // ---- Accessibility ----
 const axe = readFileSync(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
-for (const [path, width] of [["/work", 1440], ["/work", 390], ["/work?category=native-apps&film=explainers", 1440], ["/work/frenzsave-promo", 1440], ["/work/frenzsave-promo", 390], ["/work/online-storefront", 390], ["/work/rodo", 1440], ["/work/hushless", 390], ["/work/clothing-store", 390]]) {
+for (const [path, width] of [["/work", 1440], ["/work", 390], ["/work?category=native-apps&film=explainers", 1440], ["/work/online-storefront", 390], ["/work/rodo", 1440], ["/work/hushless", 390], ["/work/clothing-store", 390]]) {
   await b.viewport(width, width < 768 ? 844 : 900);
   await b.goto(base + path);
   await sleep(1200);
@@ -248,7 +246,7 @@ for (const [path, width] of [["/work", 1440], ["/work", 390], ["/work?category=n
 
 // ---- Responsive ----
 for (const width of [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]) {
-  for (const path of ["/work", "/work/frenzsave-promo", "/work/rodo", "/work/hushless"]) {
+  for (const path of ["/work", "/work/rodo", "/work/hushless"]) {
     await b.viewport(width, width < 768 ? 844 : 900);
     await b.goto(base + path);
     await sleep(500);

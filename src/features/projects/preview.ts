@@ -7,7 +7,7 @@
  * its host is on this list. Adding a host here is the administrator's
  * approval (Part 12 moves the list to the admin).
  */
-export const PREVIEW_HOSTS: readonly string[] = ["www.frenzsave.com", "frenzsave.com"];
+export const PREVIEW_HOSTS: readonly string[] = [];
 
 /** Other addresses this portfolio is reached at, besides its canonical one. */
 const KNOWN_ALIASES = ["https://emmanuelstudio-one.vercel.app"];

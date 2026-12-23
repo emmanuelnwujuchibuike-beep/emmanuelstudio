@@ -70,7 +70,7 @@ check("every service has its own description", seen.descriptions.size === 7);
 // ---- Reuse, not duplication ----
 const motion = await get("/services/commercial-motion-graphics");
 check("motion graphics links to the existing commercial video offering", motion.html.includes('href="/products/commercial-video"') && motion.html.includes('data-offering="commercial-video"'));
-check("motion graphics shows the real films", ["frenzsave-promo", "hushless", "rodo"].every((s) => motion.html.includes(`href="/work/${s}"`)));
+check("motion graphics shows the real films", ["hushless", "rodo"].every((s) => motion.html.includes(`href="/work/${s}"`)));
 check("motion graphics' main button opens its product, not a new one", /href="\/products\/commercial-video"[^>]*data-primary-pathway="paid"|data-primary-pathway="paid"[^>]*href="\/products\/commercial-video"/.test(motion.html) || motion.html.match(/<a[^>]*data-primary-pathway="paid"[^>]*>/)?.[0]?.includes("/products/commercial-video"));
 check("demonstration labels survive on service pages", /\(demonstration\)|Demonstration/i.test(motion.html));
 const consulting = await get("/services/technical-consulting");

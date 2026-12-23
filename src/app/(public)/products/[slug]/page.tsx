@@ -160,7 +160,7 @@ export default async function OfferingPage({ params }: Props) {
               {promotion.reporting ? <Spec label="Reporting">{promotion.reporting}</Spec> : null}
             </dl>
             <p className="type-body-sm max-w-[60ch] pt-6 text-ink-muted">
-              The promotion is exposure to the FrenzSave audience. It does not guarantee views, clicks, leads or sales.
+              The promotion is exposure to our platform’s audience. It does not guarantee views, clicks, leads or sales.
             </p>
           </Chapter>
         ) : null}

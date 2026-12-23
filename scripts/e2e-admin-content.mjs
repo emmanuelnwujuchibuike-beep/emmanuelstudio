@@ -75,9 +75,9 @@ try {
 
   const anonInsert = await rest("portfolio_projects", { key: ANON, method: "POST", body: { slug: `${slug}-x`, title: "x", description: "x", kind: "x", category: "websites", classification: "demonstration" } });
   check("visitors can't add projects", anonInsert.status === 401 || anonInsert.status === 403, `${anonInsert.status}`);
-  const anonUpdate = await rest(`portfolio_projects?slug=eq.frenzsave`, { key: ANON, method: "PATCH", prefer: "return=representation", body: { title: "hacked" } });
+  const anonUpdate = await rest(`portfolio_projects?slug=eq.rodo`, { key: ANON, method: "PATCH", prefer: "return=representation", body: { title: "hacked" } });
   check("visitors can't edit projects", Array.isArray(anonUpdate.data) ? anonUpdate.data.length === 0 : anonUpdate.status >= 400, `${anonUpdate.status}`);
-  const anonDelete = await rest(`portfolio_projects?slug=eq.frenzsave`, { key: ANON, method: "DELETE", prefer: "return=representation" });
+  const anonDelete = await rest(`portfolio_projects?slug=eq.rodo`, { key: ANON, method: "DELETE", prefer: "return=representation" });
   check("visitors can't delete projects", Array.isArray(anonDelete.data) ? anonDelete.data.length === 0 : anonDelete.status >= 400, `${anonDelete.status}`);
 
   // ---- 3. Site content: drafts are private ------------------------------------
@@ -114,18 +114,18 @@ try {
   const sm = await fetch(`${base}/sitemap.xml`);
   const xml = await sm.text();
   check("sitemap.xml is served", sm.ok && xml.includes("<urlset"));
-  check("sitemap lists projects, offerings and services", xml.includes("/work/frenzsave-promo") && xml.includes("/products/website-development") && xml.includes("/services/"));
+  check("sitemap lists projects, offerings and services", xml.includes("/work/rodo") && !/frenz/i.test(xml) && xml.includes("/products/website-development") && xml.includes("/services/"));
   check("sitemap leaves out admin, client, tracking and drafts", !/\/(admin|client|track|foundation)\b/.test(xml) && !xml.includes(slug));
   const robots = await (await fetch(`${base}/robots.txt`)).text();
   check("robots.txt points to the sitemap and keeps admin out", /Sitemap: .*sitemap\.xml/i.test(robots) && robots.includes("Disallow: /admin"));
 
   // ---- 7. The Work page comes from the database, in the kept order -------------
-  for (const s of all.filter((p) => p.status === "published").map((p) => p.slug)) {
+  for (const s of all.filter((p) => p.status === "published" && !/frenz/.test(p.slug)).map((p) => p.slug)) {
     const r = await fetch(`${base}/work/${s}`);
     check(`/work/${s} renders`, r.status === 200);
   }
   const order = [...work.matchAll(/href="\/work\/([a-z0-9-]+)"/g)].map((m) => m[1]).filter((s, i, a) => a.indexOf(s) === i);
-  check("featured projects keep their order (1, 1.5, 2…)", order.indexOf("frenzsave-promo") < order.indexOf("frenzsave") && order.indexOf("frenzsave") < order.indexOf("rodo"), order.slice(0, 4).join(", "));
+  check("featured projects keep their order (rodo, then hushless), and none leads to Frenzsave", order.indexOf("rodo") >= 0 && order.indexOf("rodo") < order.indexOf("hushless") && !order.some((x) => /frenz/.test(x)), order.slice(0, 4).join(", "));
 } finally {
   await rest(`portfolio_projects?slug=like.e2e-draft-*`, { method: "DELETE" });
   if (footerCreated) await rest("site_content?key=eq.footer&published=eq.false", { method: "DELETE" });

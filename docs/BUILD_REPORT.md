@@ -1208,3 +1208,11 @@ Checks (production build, port 3217, Part 11 work set aside so the tested tree i
 - Buttons: taller (61 px, was 46; the main button 87 px), larger Outfit titles, a lacquer gradient with soft depth, and icons in a round well. Two per row on every screen size. On phones under 360 px the arrow circle is hidden so the main title fits.
 - Main button: "Selected work" is now "Start or view project", linking to the main site's landing page (/) instead of /work. New default line: "Start a new project, or view websites, apps, products and films." A hub saved with the old default line shows the new one; an owner's own wording stays. The analytics id stays `selected-work` so past taps still count; the admin and analytics labels use the new name.
 - Checks: typecheck clean, lint clean, build passed; test:link-hub 62/62 (plus the old-wording case); e2e-link-hub 82 passed, 0 failed, 3 skipped. Screenshots in docs/screenshots/part-12a-half/.
+
+## Frenzsave removed from the public site (2026-12-23)
+
+- The two Frenzsave projects, the promo film (`public/media/frenzsave-promo`), its pictures and the live link are gone.
+- What is saved in the database is unchanged. Every public read goes through `src/lib/public-content.ts`, which leaves
+  out links, projects and pictures that lead there and rewords sentences that name it (the launch bundle keeps its
+  week of promotion). The admin still shows what was saved.
+- Checked by `npm run test:previews`.

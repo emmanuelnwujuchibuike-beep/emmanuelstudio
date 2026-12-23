@@ -1,13 +1,6 @@
 import type { Project } from "./types";
-import ai from "./media/frenzsave-ai.webp";
 import campaign from "./media/clothing-campaign.webp";
 import clothingStore from "./media/clothing-store.webp";
-import cover from "./media/frenzsave-cover.webp";
-import download from "./media/frenzsave-download.webp";
-import frenzsaveSite from "./media/frenzsave-site.webp";
-import frenzsaveSiteMobile from "./media/frenzsave-site-mobile.webp";
-import frenzsaveSaas from "./media/frenzsave-saas-cover.webp";
-import earn from "./media/frenzsave-earn.webp";
 import hushlessCover from "./media/hushless-cover.webp";
 import hushlessDark from "./media/hushless-dark.webp";
 import hushlessHood from "./media/hushless-hood.webp";
@@ -16,8 +9,6 @@ import hushlessName from "./media/hushless-name.webp";
 import hushlessRail from "./media/hushless-rail.webp";
 import hushlessTee from "./media/hushless-tee.webp";
 import outfitPlanner from "./media/outfit-planner.webp";
-import poster from "./media/frenzsave-poster.webp";
-import vertical from "./media/frenzsave-vertical.webp";
 import rodoBooth from "./media/rodo-booth.webp";
 import rodoCover from "./media/rodo-cover.webp";
 import rodoFlat from "./media/rodo-flat.webp";
@@ -41,121 +32,7 @@ const base: Pick<Project, "status" | "visibility" | "motionCategories" | "videos
   year: null,
 };
 
-const MEDIA = "/media/frenzsave-promo";
-
 export const codeProjects: Project[] = [
-  {
-    ...base,
-    id: "frenzsave-promo",
-    slug: "frenzsave-promo",
-    title: "Frenzsave promo film",
-    description: "Forty-two seconds that introduce a SaaS product without a word of narration.",
-    category: "motion-graphics",
-    motionCategories: ["saas-promos"],
-    kind: "Promotional video",
-    classification: "own-product",
-    year: 2026,
-    tools: ["HTML and CSS animation", "JavaScript", "Blender", "FFmpeg"],
-    featuredOrder: 1,
-    homepageOrder: null,
-    cover: {
-      type: "image",
-      image: { src: cover, alt: "A phone turning in warm light between the words Save, Discover, Create and earn" },
-    },
-    videos: [
-      {
-        id: "widescreen",
-        label: "Widescreen",
-        sources: [
-          { src: `${MEDIA}/film-1080.mp4`, type: "video/mp4" },
-        ],
-        poster: { src: poster, alt: "Title card: Meet Frenzsave" },
-        preview: `${MEDIA}/preview.mp4`,
-        width: 1920,
-        height: 1080,
-        seconds: 42,
-        fps: 60,
-        description:
-          "Animated type and interface, with music and sound effects and no speech. A link is pasted and a video saved, then the film moves through discovering, creating with AI and earning. A phone turns in warm light before the Frenzsave logo.",
-      },
-      {
-        id: "vertical",
-        label: "Vertical",
-        sources: [{ src: `${MEDIA}/vertical-720.mp4`, type: "video/mp4" }],
-        poster: { src: vertical, alt: "The vertical cut: a phone under the words Save, Discover, Create and earn" },
-        preview: null,
-        width: 720,
-        height: 1280,
-        seconds: 42,
-        fps: 30,
-        description: "The same film, recomposed for a phone screen.",
-      },
-    ],
-    story: {
-      overview: "A commercial for Frenzsave, carried by type, interface animation and sound.",
-      purpose: "Introduce the whole app in under a minute: saving, discovering, creating and earning.",
-      contribution: "The whole film, from motion design and 3D to the sound mix and the edit.",
-      direction:
-        "Words land with a spring and drop away one by one. Colour is graded to this studio’s warm champagne, and scenes change on the beat.",
-      process: [
-        { title: "Motion", text: "Every frame is drawn by code, so timing can be tuned to a single frame." },
-        { title: "3D", text: "The phone shot is modelled, lit and rendered in Blender." },
-        { title: "Sound", text: "Real recorded effects sit over the music. There is no voiceover." },
-      ],
-      result: "A finished film in two cuts: widescreen at 60 frames a second, and vertical for phones.",
-      gallery: [
-        { src: download, alt: "The download card, saving a video" },
-        { src: ai, alt: "The Create with AI scene" },
-        { src: earn, alt: "Three cards: sticker gifts, exclusive posts and creator analytics" },
-      ],
-    },
-    film: {
-      concept: "One app, four verbs. Each scene shows one of them happening on screen, so the film explains Frenzsave without a narrator.",
-      script: ["Meet Frenzsave", "Save. Discover. Create and earn."],
-      techniques: "Interface scenes are drawn and animated in code, frame by frame. The closing phone is modelled, lit and rendered in Blender.",
-      typography: "Words spring in, hold for a beat and drop away one at a time, in warm champagne on black.",
-      sound: "Music with real recorded effects on every move. No voiceover.",
-    },
-    preview: { url: "https://www.frenzsave.com/", label: "frenzsave.com", embed: true },
-    screens: [
-      { image: { src: frenzsaveSite, alt: "The Frenzsave home page: Save. Discover. Create and earn, above a box for pasting a video link", width: 1440, height: 900 }, device: "desktop", caption: "frenzsave.com on a laptop" },
-      { image: { src: frenzsaveSiteMobile, alt: "The Frenzsave home page on a phone, with the download box and the app’s bottom menu", width: 390, height: 844 }, device: "mobile", caption: "And on a phone" },
-    ],
-    relatedSlugs: ["frenzsave", "hushless", "rodo"],
-  },
-  {
-    ...base,
-    id: "frenzsave",
-    slug: "frenzsave",
-    title: "Frenzsave",
-    description: "Save, discover, create with AI and earn, in one SaaS product.",
-    category: "saas",
-    kind: "SaaS product",
-    classification: "own-product",
-    year: 2026,
-    tools: [],
-    featuredOrder: 1.5,
-    homepageOrder: null,
-    cover: {
-      type: "image",
-      image: { src: frenzsaveSaas, alt: "The Frenzsave home page: Save. Discover. Create and earn, above a box for pasting a video link" },
-    },
-    story: {
-      overview: "Frenzsave is my own SaaS product: save videos from the platforms people already use, discover what others share, and create with AI.",
-      purpose: null,
-      contribution: "The product itself: design and build.",
-      direction: null,
-      process: [],
-      result: null,
-      gallery: [],
-    },
-    preview: { url: "https://www.frenzsave.com/", label: "frenzsave.com", embed: true },
-    screens: [
-      { image: { src: frenzsaveSite, alt: "The Frenzsave home page: Save. Discover. Create and earn, above a box for pasting a video link", width: 1440, height: 900 }, device: "desktop", caption: "frenzsave.com on a laptop" },
-      { image: { src: frenzsaveSiteMobile, alt: "The Frenzsave home page on a phone, with the download box and the app’s bottom menu", width: 390, height: 844 }, device: "mobile", caption: "And on a phone" },
-    ],
-    relatedSlugs: ["frenzsave-promo"],
-  },
   {
     ...base,
     id: "demo-rodo",

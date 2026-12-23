@@ -69,7 +69,7 @@ export async function createVideoUpload(
   };
 }
 
-/** "Frenzsave promo film!" to "frenzsave-promo-film". */
+/** "Rodo dinner film!" to "rodo-dinner-film". */
 function slugify(title: string): string {
   return title
     .normalize("NFKD")

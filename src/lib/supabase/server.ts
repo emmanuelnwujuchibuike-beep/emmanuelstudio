@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import type { Database } from "@/types/database";
+import { publicContent } from "@/lib/public-content";
 import { supabasePublicConfig } from "./env";
 
 /**
@@ -53,6 +54,16 @@ export async function createSupabaseServerClient(): Promise<SupabaseClient<Datab
  */
 const uncachedFetch: typeof fetch = (input, init) => fetch(input, { ...init, cache: "no-store" });
 
+/** The same read, with anything that leads to a removed product taken out (lib/public-content.ts). */
+const publicFetch: typeof fetch = async (input, init) => {
+  const response = await uncachedFetch(input, init);
+  if (!response.ok || !/json/.test(response.headers.get("content-type") ?? "")) return response;
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  headers.delete("content-encoding");
+  return new Response(JSON.stringify(publicContent(await response.json())), { status: response.status, headers });
+};
+
 /**
  * Cookie-less server client for public, cacheable reads (e.g. published
  * projects). Safe inside `"use cache"` because it never touches the request.
@@ -62,6 +73,6 @@ export function createSupabasePublicServerClient(): SupabaseClient<Database> | n
   return createServerClient<Database>(
     supabasePublicConfig.url,
     supabasePublicConfig.publishableKey,
-    { cookies: { getAll: () => [] }, global: { fetch: uncachedFetch } },
+    { cookies: { getAll: () => [] }, global: { fetch: publicFetch } },
   );
 }

@@ -1,15 +1,6 @@
 import type { StaticImageData } from "next/image";
 import clothingCampaign from "./clothing-campaign.webp";
 import clothingStore from "./clothing-store.webp";
-import frenzsaveAi from "./frenzsave-ai.webp";
-import frenzsaveCover from "./frenzsave-cover.webp";
-import frenzsaveDownload from "./frenzsave-download.webp";
-import frenzsaveEarn from "./frenzsave-earn.webp";
-import frenzsavePoster from "./frenzsave-poster.webp";
-import frenzsaveSaasCover from "./frenzsave-saas-cover.webp";
-import frenzsaveSiteMobile from "./frenzsave-site-mobile.webp";
-import frenzsaveSite from "./frenzsave-site.webp";
-import frenzsaveVertical from "./frenzsave-vertical.webp";
 import hushlessCover from "./hushless-cover.webp";
 import hushlessDark from "./hushless-dark.webp";
 import hushlessHood from "./hushless-hood.webp";
@@ -36,15 +27,6 @@ import rodoTable from "./rodo-table.webp";
 export const builtinMedia: Record<string, StaticImageData> = {
   "clothing-campaign": clothingCampaign,
   "clothing-store": clothingStore,
-  "frenzsave-ai": frenzsaveAi,
-  "frenzsave-cover": frenzsaveCover,
-  "frenzsave-download": frenzsaveDownload,
-  "frenzsave-earn": frenzsaveEarn,
-  "frenzsave-poster": frenzsavePoster,
-  "frenzsave-saas-cover": frenzsaveSaasCover,
-  "frenzsave-site-mobile": frenzsaveSiteMobile,
-  "frenzsave-site": frenzsaveSite,
-  "frenzsave-vertical": frenzsaveVertical,
   "hushless-cover": hushlessCover,
   "hushless-dark": hushlessDark,
   "hushless-hood": hushlessHood,

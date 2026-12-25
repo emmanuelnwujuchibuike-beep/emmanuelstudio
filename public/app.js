@@ -31,7 +31,7 @@ $('dm').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.
 /* shop */
 const cats=()=>$('cats').innerHTML=['All',...new Set(P.map(p=>p.c))].map(c=>`<button aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join('');
 const grid=()=>{const q=$('q').value.trim().toLowerCase(),L=P.filter(p=>(cat==='All'||p.c===cat)&&(p.n+' '+p.l+' '+p.c+' '+Object.values(p.s).join(' ')).toLowerCase().includes(q));
- $('grid').innerHTML=L.map(p=>`<button class="card${p.f?' f':''}" data-open="${p.id}"><div class="ph"><img src="img/${p.im[0]}.webp" alt="${p.n}" loading="lazy" decoding="async"${p.ct?' style="object-fit:contain;background:#fff;padding:8%"':''}></div><h3>${p.n}</h3><span>${p.l}</span></button>`).join('')||'<p style="grid-column:1/-1">Nothing matches that. Try a brand, or ask AI order.</p>'};
+ $('grid').innerHTML=L.map(p=>`<button class="card${p.f?' f':''}" data-open="${p.id}"><div class="ph"><img src="img/${p.im[0]}${p.f&&innerWidth<900?'':'-s'}.webp" alt="${p.n}" loading="lazy" decoding="async"${p.ct?' style="object-fit:contain;background:#fff;padding:8%"':''}></div><h3>${p.n}</h3><span>${p.l}</span></button>`).join('')||'<p style="grid-column:1/-1">Nothing matches that. Try a brand, or ask AI order.</p>'};
 $('q').oninput=grid;$('cats').onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;cats();grid();$('cats').querySelector('[aria-pressed=true]').focus()}};
 let sel={};
 function detail(id){const p=by(id);sel={};for(const k in p.o||{})sel[k]=p.o[k][0];$('pt').textContent=p.c;
@@ -115,15 +115,19 @@ function desk(){$('od').innerHTML=orders.map((o,i)=>{const a=o.d===false?['Confi
 $('od').onclick=e=>{const b=e.target.closest('[data-o]');if(b){const o=orders[b.dataset.o];o.s=o.d===false&&o.s?3:o.s+1;desk()}};
 /* scroll */
 const caps=$$('.cap'),rail=$('rail'),play=$('play'),top0=$('top');
-/* plays a folder of rendered frames by scroll position. Frames arrive coarse to fine, so it works from the first few. */
-class Seq{constructor(c,dir,n){this.c=c;this.x=c.getContext('2d');this.dir=dir;this.n=n;this.f=[];this.at=-1;this.cur=0;this.go=0}
- load(){if(this.go)return;this.go=1;const o=[],s=new Set();for(let k=16;k;k>>=1)for(let i=0;i<this.n;i+=k)if(!s.has(i)){s.add(i);o.push(i)}if(!s.has(this.n-1))o.push(this.n-1);
-  const one=async()=>{while(o.length){const i=o.shift(),m=new Image();m.src=`seq/${this.dir}/${String(i).padStart(2,'0')}.webp`;try{await m.decode();this.f[i]=m;this.draw()}catch{}}};for(let k=0;k<5;k++)one()}
- draw(){let w=Math.round(this.cur*(this.n-1)),b=-1;for(let d=0;d<this.n&&b<0;d++)b=this.f[w-d]?w-d:this.f[w+d]?w+d:-1;if(b<0||b===this.at)return;const m=this.f[b],c=this.c;if(c.width!==m.naturalWidth){c.width=m.naturalWidth;c.height=m.naturalHeight}else this.x.clearRect(0,0,c.width,c.height);this.x.drawImage(m,0,0);if(this.at<0){c.classList.add('on');this.first?.()}this.at=b}
- to(t){const d=t-this.cur;if(Math.abs(d)<.002){return false}this.cur+=d*.3;this.draw();return true}}
+/* Plays the rendered opening by scroll position. All files are fetched once; only the pictures near the current one are
+   kept decoded (off the main thread), so drawing is instant and memory stays small. */
+class Seq{constructor(c,dir,n){Object.assign(this,{c,dir,n,x:c.getContext('2d'),b:[],p:new Map(),busy:new Set(),at:-1,cur:0,go:0})}
+ load(){if(this.go)return;this.go=1;const o=[],s=new Set();for(let k=8;k;k>>=1)for(let i=0;i<this.n;i+=k)if(!s.has(i)){s.add(i);o.push(i)}
+  const one=async()=>{while(o.length){const i=o.shift();try{this.b[i]=await(await fetch(`seq/${this.dir}/${String(i).padStart(3,'0')}.webp`)).blob();if(i%8===0||Math.abs(i-this.want())<12)await this.dec(i)}catch{}}};for(let k=0;k<6;k++)one()}
+ want(){return Math.round(this.cur*(this.n-1))}
+ async dec(i){if(!this.b[i]||this.p.has(i)||this.busy.has(i))return;this.busy.add(i);try{const m=await createImageBitmap(this.b[i]);this.p.set(i,m);this.draw()}catch{}this.busy.delete(i)}
+ near(){const w=this.want();for(let d=0;d<=10;d++){if(w+d<this.n)this.dec(w+d);if(d&&w-d>=0)this.dec(w-d)}for(const[i,m]of this.p)if(i%8&&Math.abs(i-w)>16){m.close();this.p.delete(i)}}
+ draw(){const w=this.want();let b=-1;for(let d=0;d<this.n&&b<0;d++)b=this.p.has(w-d)?w-d:this.p.has(w+d)?w+d:-1;if(b<0||b===this.at)return;const m=this.p.get(b),c=this.c;if(c.width!==m.width){c.width=m.width;c.height=m.height}else this.x.clearRect(0,0,c.width,c.height);this.x.drawImage(m,0,0);if(this.at<0){c.classList.add('on');this.first?.()}this.at=b}
+ to(t){const d=t-this.cur;if(Math.abs(d)<.0015)return false;this.cur+=d*.38;this.draw();this.near();return true}}
 /* scroll position to frame: slow on the phone, quick through the change of scene */
-const beat=p=>{const K=[[.02,0],[.16,.17],[.38,.35],[.46,.53],[.6,.67],[.72,.93],[.8,1]];if(p<=K[0][0])return 0;for(let i=1;i<K.length;i++)if(p<=K[i][0]){const[a,b]=K[i-1],[c,d]=K[i];return b+(d-b)*(p-a)/(c-a)}return 1};
-const wide=matchMedia('(min-width:900px)'),hero=new Seq($('gl'),wide.matches?'d':'m',64),vids=$$('[data-seq]').map(c=>({s:c.closest('.scrub'),q:new Seq(c,c.dataset.seq,48)}));
+const beat=p=>{const K=[[.02,0],[.16,.17],[.38,.35],[.46,.53],[.6,.67],[.665,.9],[.77,1]];if(p<=K[0][0])return 0;for(let i=1;i<K.length;i++)if(p<=K[i][0]){const[a,b]=K[i-1],[c,d]=K[i];return b+(d-b)*(p-a)/(c-a)}return 1};
+const wide=matchMedia('(min-width:900px)'),hero=new Seq($('gl'),wide.matches?'d':'m',120);
 hero.first=()=>$('still').classList.add('off');wide.addEventListener('change',()=>location.reload());
 /* positions are measured once and on resize, never while scrolling */
 let G=new Map(),vh=innerHeight,vw=innerWidth,railW=0,y=-1,ry=-1,run=false;
@@ -135,12 +139,13 @@ function frame(){let more=false;const Y=scrollY;
  if(Y!==y){const nav=Y>vh*.4;if(y<0||nav!==(y>vh*.4))$('hd').classList.toggle('s',nav);y=Y;fabs();
   const p=prog(top0);
   if(y<G.get(top0).h||capO[0]===undefined)caps.forEach((c,i)=>{const a=+c.dataset.a,b=+c.dataset.b,o=Math.min(1,Math.max(0,(p-a)/.05),Math.max(0,(b+.04-p)/.04));if(o===capO[i])return;const hit=o>.5;if(hit!==(capO[i]>.5)||capO[i]===undefined){c.style.pointerEvents=hit?'auto':'none';c.inert=!hit}capO[i]=o;c.style.opacity=o;c.style.transform=`translateY(${(1-o)*26*(p<a+.06?1:-1)}px)`})}
- const r=prog(play);if(Math.abs(r-ry)>.0004){ry+=ry<0?r+1:(r-ry)*.18;rail.style.transform=`translate3d(${-ry*railW}px,0,0)`;more=true}
+ if(wide.matches){const r=prog(play);if(Math.abs(r-ry)>.0004){ry+=ry<0?r+1:(r-ry)*.25;rail.style.transform=`translate3d(${-ry*railW}px,0,0)`;more=true}}
  if(y<G.get(top0).h&&hero.to(beat(prog(top0))))more=true;
- for(const o of vids){const b=box(o.s);if(b.top>vh*2.5||b.bottom<0)continue;o.q.load();if(o.q.to(prog(o.s)))more=true}
  if(more||scrollY!==y)requestAnimationFrame(frame);else run=false}
-let mvT;addEventListener('scroll',()=>{wake();if(!mvT)document.documentElement.classList.add('mv');clearTimeout(mvT);mvT=setTimeout(()=>{mvT=0;document.documentElement.classList.remove('mv')},160)},{passive:true});
+let mvT;addEventListener('scroll',()=>{wake();if(!mvT)$('fab').classList.add('mv');clearTimeout(mvT);mvT=setTimeout(()=>{mvT=0;$('fab').classList.remove('mv')},160)},{passive:true});
 let rz,rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rz);rz=setTimeout(measure,120)});
+/* the two films play by themselves when they come into view, and hold their last picture */
+const film=new IntersectionObserver(es=>{for(const x of es){const v=x.target;if(x.intersectionRatio>.45){if(!v.src)v.src=v.dataset.src;if(v.ended)v.currentTime=0;v.play().catch(()=>{})}else if(!x.isIntersecting)v.pause()}},{threshold:[0,.46]});$$('video').forEach(v=>film.observe(v));
 /* AI order character: a shopping bag with a face. It greets, then says what happens to the order. */
 const BOT='<svg viewBox="0 0 80 80" aria-hidden="true"><ellipse class="shw" cx="40" cy="74" rx="22" ry="3.500" fill="#0003"/><g class="bd"><path d="M28 23v-5a12 12 0 0 1 24 0v5" fill="none" stroke="#fff" stroke-width="8"/><g class="arm"><path d="M62 46c6-1 9-5 10-11" fill="none" stroke="#fff" stroke-width="9.500" stroke-linecap="round"/><path d="M62 46c6-1 9-5 10-11" fill="none" stroke="#f4551f" stroke-width="5.500" stroke-linecap="round"/></g><path d="M18 21h44a4 4 0 0 1 4 3.700l3 39.300a7 7 0 0 1-7 7.500H18a7 7 0 0 1-7-7.500l3-39.300A4 4 0 0 1 18 21z" fill="#f4551f" stroke="#fff" stroke-width="2.500"/><path d="M28 27v-9a12 12 0 0 1 24 0v9" fill="none" stroke="#15110e" stroke-width="3.600" stroke-linecap="round"/><rect x="20" y="31" width="40" height="28" rx="11" fill="#15110e"/><g class="ey" fill="#fff"><rect x="29" y="38" width="6" height="10" rx="3"/><rect x="45" y="38" width="6" height="10" rx="3"/></g><path d="M36 52c2.500 2 5.500 2 8 0" stroke="#ff8a5c" stroke-width="2.400" fill="none" stroke-linecap="round"/></g></svg>';
 $$('.bot').forEach(b=>b.innerHTML=BOT);

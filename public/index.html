@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>{let t=null;try{t=localStorage.ftTheme}catch{}const h=document.documentElement;h.dataset.theme=t||h.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}</script>
 <link rel="preload" href="font/sora.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="font/hanken.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="tex/wall.webp"><link rel="preload" as="image" href="seq/m/00.webp" media="(max-width:899px)"><link rel="preload" as="image" href="seq/d/00.webp" media="(min-width:900px)">
+<link rel="preload" as="image" href="tex/wall.webp"><link rel="preload" as="image" href="seq/m/000.webp" media="(max-width:899px)"><link rel="preload" as="image" href="seq/d/000.webp" media="(min-width:900px)">
 <style>
 @font-face{font-family:Sora;src:url(font/sora.woff2) format("woff2");font-weight:100 800;font-display:swap}@font-face{font-family:"Hanken Grotesk";src:url(font/hanken.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light;--bg:#faf8f4;--up:#fff;--sink:#f0ece4;--line:#e2dcd1;--ink:#15110e;--mute:#6a625a;--or:#f4551f;--ot:#c23c0c;--sh:0 24px 60px -30px #3a1c0a55}
@@ -56,7 +56,7 @@ a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}but
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 12.500H4zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8.500h16M4 15.500h16"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.300-4.200A8 8 0 1 1 8.500 19zM8.500 10.500h7M8.500 14h4.500"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6.500h11v10H3zM14 10h4l3 3.500v3h-7"/><circle cx="7.500" cy="17.500" r="1.900"/><circle cx="17" cy="17.500" r="1.900"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></symbol><symbol id="i-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol></svg>
 
 <style>
-#top{height:400vh;position:relative}
+#top{height:340vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
 .wall{position:absolute;inset:0;background:#faf8f4 url(tex/wall.webp) center/100% 100%}[data-theme=dark] .wall{background:#000 url(tex/wall-dark.webp) center/100% 100%}
 /* the 3D scene, rendered ahead of time and played by scroll; the first frame is a plain image so it shows at once */
@@ -64,7 +64,7 @@ a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}but
 canvas.pr{opacity:0}canvas.pr.on{opacity:1}#still.off{visibility:hidden}
 @media(min-width:900px){.pr{--u:min(56vw / 716,92.7svh / 716);left:72%;top:calc(48.6% - 388.8*var(--u));width:calc(780*var(--u));height:calc(800*var(--u));margin-left:calc(-421.6*var(--u))}}
 .stage::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(transparent,var(--bg));pointer-events:none}
-.cap{position:absolute;z-index:2;inset:auto 0 0;padding:0 max(20px,4vw) calc(30px + env(safe-area-inset-bottom,0px));opacity:0;pointer-events:none}
+.cap{will-change:opacity,transform;position:absolute;z-index:2;inset:auto 0 0;padding:0 max(20px,4vw) calc(30px + env(safe-area-inset-bottom,0px));opacity:0;pointer-events:none}
 .cap:first-of-type{opacity:1}
 .cap h1{font-size:clamp(42px,11.4vw,60px)}.cap h2{font-size:clamp(36px,9.4vw,52px)}
 .cap p{margin:14px 0 22px;max-width:36ch;font-size:18px;color:var(--mute)}
@@ -75,12 +75,12 @@ canvas.pr{opacity:0}canvas.pr.on{opacity:1}#still.off{visibility:hidden}
 </style>
 <main>
 <section id="top"><div class="stage">
-<div class="wall"></div><picture><source media="(min-width:900px)" srcset="seq/d/00.webp"><img id="still" class="pr" src="seq/m/00.webp" alt="" fetchpriority="high"></picture>
+<div class="wall"></div><picture><source media="(min-width:900px)" srcset="seq/d/000.webp"><img id="still" class="pr" src="seq/m/000.webp" alt="" fetchpriority="high"></picture>
 <canvas id="gl" class="pr" role="img" aria-label="An orange iPhone 17 Pro, a PlayStation 5 Pro and a JBL speaker on an orange shelf. The iPhone turns as you scroll."></canvas>
 <div class="cap" data-a="-1" data-b=".08"><h1>The gadgets you came for</h1><p>iPhone, Galaxy, PlayStation, Apple Watch and JBL, from Faithful Telecomms in Port Harcourt.</p><div class="row"><a class="btn" href="#shop">Shop gadgets</a><button class="btn l" data-chat><span class="bot"></span>AI order</button></div></div>
 <div class="cap" data-a=".15" data-b=".37"><h2>iPhone 17 Pro in Cosmic Orange</h2><div class="big"><div><b>48 MP</b><span>three rear cameras</span></div><div><b>8x zoom</b><span>optical quality</span></div></div></div>
 <div class="cap" data-a=".43" data-b=".59"><h2>A 6.3 inch screen that keeps up</h2><div class="big"><div><b>120 Hz</b><span>ProMotion</span></div><div><b>3,000 nits</b><span>peak outdoors</span></div></div></div>
-<div class="cap" data-a=".7" data-b="2"><h2>And the new iPhone 18 Pro</h2><p style="margin-bottom:14px">Black, Silver, Burgundy and Glacier.</p><div class="row"><button class="btn" data-open="ip18">See iPhone 18 Pro</button></div></div>
+<div class="cap" data-a=".65" data-b="2"><h2>And the new iPhone 18 Pro</h2><p style="margin-bottom:14px">Black, Silver, Burgundy and Glacier.</p><div class="row"><button class="btn" data-open="ip18">See iPhone 18 Pro</button></div></div>
 </div></section>
 
 <style>
@@ -97,7 +97,7 @@ canvas.pr{opacity:0}canvas.pr.on{opacity:1}#still.off{visibility:hidden}
 .card .ph{overflow:hidden;border-radius:18px;aspect-ratio:3/4;background:var(--sink)}
 .card.f{grid-column:span 2}.card.f .ph{aspect-ratio:1/1.05}
 .card img{width:100%;height:100%;object-fit:cover}
-@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.card img{animation:z linear both;animation-timeline:view()}@keyframes z{from{transform:scale(1.18)}to{transform:scale(1)}}}}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference) and (min-width:900px){.card img{animation:z linear both;animation-timeline:view()}@keyframes z{from{transform:scale(1.18)}to{transform:scale(1)}}}}
 .card h3{font-size:18px;margin:14px 2px 4px;letter-spacing:-.025em}.card.f h3{font-size:25px}
 .card span{margin:0 2px 14px;font-size:15px;color:var(--mute);line-height:1.4}
 @media(min-width:900px){.hd2{grid-template-columns:1.5fr 1fr;align-items:end}#grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.card.f{grid-row:span 2}.card.f .ph{flex:1;aspect-ratio:auto}.card span{margin-bottom:22px}}
@@ -107,20 +107,20 @@ canvas.pr{opacity:0}canvas.pr.on{opacity:1}#still.off{visibility:hidden}
 <div id="cats" role="group" aria-label="Category"></div><div id="grid"></div></div></section>
 
 <style>
-#play{height:330vh;background:#05070c;color:#fff}
-#play .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-#rail{display:flex;height:100%;will-change:transform}
-.sl{flex:none;width:86vw;height:100%;position:relative;overflow:hidden}
+#play{background:#05070c;color:#fff}
+#play .pin{height:92vh;height:92svh}
+#rail{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}#rail::-webkit-scrollbar{display:none}
+.sl{scroll-snap-align:start;flex:none;width:86vw;height:100%;position:relative;overflow:hidden}
 .sl:first-child{display:flex;flex-direction:column;justify-content:center;padding:0 24px;width:88vw}
 .sl:first-child p{margin-top:18px;font-size:18px;color:#b9c2d3;max-width:34ch}
 .sl img{width:100%;height:100%;object-fit:cover}
 .sl.wh{background:#e6ebf5;color:#0d1320}.sl.wh div{background:none}.sl.wh div p{color:#3d4759}.sl.wh img{mix-blend-mode:multiply;object-fit:contain;padding:13vh 8% 33vh}
 .sl div{position:absolute;inset:auto 0 0;padding:120px 24px calc(34px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#05070cf0 58%)}
 .sl h3{font-size:32px}.sl div p{margin:8px 0 18px;color:#cfd6e4}
-@media(min-width:900px){.sl{width:44vw}.sl:first-child{width:50vw;padding:0 4vw}.sl h3{font-size:40px}.sl div{padding-inline:36px}}
+@media(min-width:900px){#play{height:330vh}#play .pin{position:sticky;top:0;height:100vh;overflow:hidden}#rail{overflow:visible;will-change:transform}.sl{width:44vw}.sl:first-child{width:50vw;padding:0 4vw}.sl h3{font-size:40px}.sl div{padding-inline:36px}}
 </style>
 <section id="play"><div class="pin"><div id="rail">
-<div class="sl"><h2>Clear your evening</h2><p>Three PlayStation 5 consoles and the controller that goes with them.</p></div>
+<div class="sl"><h2>Clear your evening</h2><p>Three PlayStation 5 consoles and the controller that goes with them. Swipe to see each one.</p></div>
 <article class="sl wh"><img src="img/pro.webp" alt="PlayStation 5 Pro standing upright" loading="lazy" decoding="async"><div><h3>PS5 Pro</h3><p>2 TB of storage and a GPU about 45% faster than the PS5 Slim.</p><button class="btn" data-open="pro">See PS5 Pro</button></div></article>
 <article class="sl"><img src="img/slim.webp" alt="PlayStation 5 Slim with its DualSense controller on a blue background" loading="lazy" decoding="async"><div><h3>PS5 Slim Digital</h3><p>825 GB, a smaller body and 4K at up to 120 Hz.</p><button class="btn" data-open="slim">See PS5 Slim</button></div></article>
 <article class="sl"><img src="img/ps5.webp" alt="Original PlayStation 5 console, tilted" loading="lazy" decoding="async"><div><h3>PlayStation 5</h3><p>The original design, with an 825 GB SSD.</p><button class="btn" data-open="ps5">See PlayStation 5</button></div></article>
@@ -137,8 +137,8 @@ canvas.pr{opacity:0}canvas.pr.on{opacity:1}#still.off{visibility:hidden}
 <section id="sound"><img src="img/flip.webp" alt="JBL Flip 6 speaker standing on dark rock" loading="lazy" decoding="async"><div class="w"><h2>Loud, then louder</h2><div class="big"><div><b>30 W</b><span>JBL Flip 6</span></div><div><b>40 W</b><span>JBL Charge 5</span></div><div><b>20 hours</b><span>longest playtime</span></div></div><div class="row"><button class="btn" data-open="flip">See Flip 6</button><button class="btn l" data-open="charge">See Charge 5</button></div></div></section>
 
 <style>
-.scrub{height:230vh;position:relative}
-.scrub .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid}
+.scrub{position:relative}
+.scrub .pin{position:relative;height:100vh;height:100svh;overflow:hidden;display:grid}
 .scrub .v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .scrub .tx{position:relative;z-index:2;align-self:end;padding:150px 24px calc(38px + env(safe-area-inset-bottom,0px))}
 .scrub p{margin:16px 0 24px;font-size:18px;max-width:38ch}
@@ -146,8 +146,8 @@ canvas.pr{opacity:0}canvas.pr.on{opacity:1}#still.off{visibility:hidden}
 #visit{background:var(--or);color:#160700}#visit .tx{background:linear-gradient(transparent,var(--or) 40%)}
 @media(min-width:900px){.scrub .pin{grid-template-columns:1fr 1fr}.scrub .v{inset:0 0 0 auto;width:50%}.scrub .tx{align-self:center;padding:0 5vw 0 max(4vw,calc(50vw - 680px + 54px))}#deliver .tx,#visit .tx{background:none}#visit .v{left:0;right:auto}#visit .tx{grid-column:2;padding:0 4vw 0 5vw}}
 </style>
-<section class="scrub" id="deliver"><div class="pin"><img class="v" src="seq/map/00.webp" alt="" loading="lazy" decoding="async"><canvas class="v" data-seq="map" role="img" aria-label="Orange routes spreading from Port Harcourt to cities across Nigeria"></canvas><div class="tx"><h2>From Port Harcourt to your door</h2><p>Lagos, Abuja, Kano, Enugu, Jos, Calabar and beyond. Tell us the address once and the order goes out with it.</p><button class="btn" data-chat="I want to order for delivery">Order for delivery</button></div></div></section>
-<section class="scrub" id="visit"><div class="pin"><img class="v" src="seq/street/00.webp" alt="" loading="lazy" decoding="async"><canvas class="v" data-seq="street" role="img" aria-label="A drive through the city to the store"></canvas><div class="tx"><h2>Or drive over and hold it first</h2><p>Pick your gadget here, then collect it from the store in Port Harcourt.</p><button class="btn k" data-chat="I want to pick up at the store">Order for pickup</button></div></div></section>
+<section class="scrub" id="deliver"><div class="pin"><video class="v" muted playsinline preload="none" poster="img/map.jpg" data-src="map.mp4" aria-label="Orange routes spreading from Port Harcourt to cities across Nigeria"></video><div class="tx"><h2>From Port Harcourt to your door</h2><p>Lagos, Abuja, Kano, Enugu, Jos, Calabar and beyond. Tell us the address once and the order goes out with it.</p><button class="btn" data-chat="I want to order for delivery">Order for delivery</button></div></div></section>
+<section class="scrub" id="visit"><div class="pin"><video class="v" muted playsinline preload="none" poster="img/street.jpg" data-src="street.mp4" aria-label="A drive through the city to the store"></video><div class="tx"><h2>Or drive over and hold it first</h2><p>Pick your gadget here, then collect it from the store in Port Harcourt.</p><button class="btn k" data-chat="I want to pick up at the store">Order for pickup</button></div></div></section>
 
 <style>
 #ask .w{display:grid;gap:36px}
@@ -197,7 +197,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
 
 <style>
 /* the character rests while the page moves, so it never costs a frame */
-.mv .bot *,.mv .bot svg{animation-play-state:paused!important}#fab{contain:layout;position:fixed;z-index:15;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .2s}
+#fab.mv *{animation-play-state:paused!important}#fab{contain:layout;position:fixed;z-index:15;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .2s}
 #fab>*{pointer-events:auto}#fab.o{transform:translateY(130px);opacity:0;visibility:hidden}
 #fb{width:78px;display:grid;justify-items:center}#fb .bot{width:78px;height:78px}#fb b{margin-top:-9px;position:relative;padding:3px 10px;border-radius:9px;background:#15110e;color:#fff;font-size:13px;line-height:18px;white-space:nowrap;box-shadow:0 0 0 2px #fff}
 .bot{display:block;flex:none}.bot svg{width:100%;height:100%;overflow:visible}

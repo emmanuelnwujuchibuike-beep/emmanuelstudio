@@ -6,4 +6,6 @@ Products are the `P` list at the top of `public/app.js`. AI order replies are sc
 
 ## Deploying
 
-A push to this branch runs `.github/workflows/faithful.yml`: built on GitHub, uploaded to Vercel as a preview (never production). The subdomain is tied to this branch, so it follows by itself.
+Vercel project `faithful-telecomms` builds only this branch. The portfolio project does not serve it.
+
+The scroll scenes in `public/seq` are frames rendered ahead of time from a 3D scene, so phones only draw pictures.
